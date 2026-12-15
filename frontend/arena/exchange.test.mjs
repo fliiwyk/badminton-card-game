@@ -1,7 +1,42 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { cards, newGame, options, plays, step } from '../src/game/engine'
-import { directShot, isThirdDraw, lastDrawFrame, lastDrawMs } from './exchange.js'
+import { cards, newGame, options, play, plays, step } from '../src/game/engine'
+import { directShot, isThirdDraw, lastDrawFrame, lastDrawMs, reviewChoices } from './exchange.js'
+
+test('Avec Point gagnant, le même slice est joué seul ou avec la carte bonus', () => {
+  const game = newGame(7, true)
+  const { faces, bonus } = reviewChoices(game, 5)
+  assert.deepEqual(faces, [cards[5][1]])
+  assert.equal(bonus, 46)
+  const alone = step(game, play(faces[0]))
+  const together = step(game, play(faces[0], bonus))
+  assert.equal(alone.top.move, 'slice')
+  assert.deepEqual(together.top, { ...alone.top, winPoint: 46 })
+  assert.ok(alone.hands[0].includes(46))
+  assert.ok(!together.hands[0].includes(46))
+  const first = reviewChoices(game, 46)
+  assert.ok(first.isBonus && first.faces.includes(faces[0]))
+  assert.equal(first.bonus, undefined)
+  assert.equal(reviewChoices(game, 51).bonus, undefined)
+})
+
+test('Seul le Joker ouvre deux trajectoires sur la même carte technique', () => {
+  const game = newGame(7, true)
+  const doubles = []
+  for (const top of Object.values(cards).flat()) {
+    game.top = top
+    for (const [first] of Object.values(cards)) {
+      if (!first.from) continue
+      const { faces, bonus } = reviewChoices(game, first.id)
+      assert.equal(bonus, faces.length ? 46 : undefined)
+      if (faces.length < 2) continue
+      assert.equal(top.move, 'joker')
+      assert.deepEqual(faces.map((face) => face.from).sort(), ['midLeft', 'midRight'])
+      doubles.push(first.id)
+    }
+  }
+  assert.deepEqual(doubles, [11, 14, 18, 30, 34, 36, 42])
+})
 
 test('Le jeu rapide accepte uniquement le retour technique unique sans combinaison', () => {
   const g = newGame(5, true)

@@ -3,7 +3,7 @@ import { newGame, play, cards, step } from '../src/game/engine'
 export const lessons = [
   {
     title: 'L’amorti',
-    task: 'Le service arrive au fond à droite. Choisissez Lob / Amorti et renvoyez le volant juste derrière le filet.',
+    task: 'Le service arrive au fond à droite. Choisissez Lob / Amorti et gardez Point gagnant pour plus tard.',
     hint: 'Jouez un amorti au filet',
     move: 'drop',
     answer:
@@ -11,7 +11,7 @@ export const lessons = [
   },
   {
     title: 'Le slice gagnant',
-    task: 'Choisissez Slice, cochez « Ajouter Point gagnant » et jouez les deux cartes ensemble.',
+    task: 'Choisissez Slice puis « Oui, jouer les deux cartes » pour ajouter Point gagnant.',
     hint: 'Associez Slice et Point gagnant',
     move: 'slice',
     answer: 'Les deux cartes forment un seul coup. L’ordinateur n’avait aucun Challenge OUT pour le contrer.',

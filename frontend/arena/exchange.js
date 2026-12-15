@@ -1,4 +1,13 @@
-import { options, winPointInHand } from '../src/game/engine'
+import { cards, options, winningOptions, winPointInHand } from '../src/game/engine'
+
+// Selecting Point gagnant first already expresses the intent to use it.
+// Otherwise bind the optional bonus to a legal technique, never to a special.
+export function reviewChoices(game, id) {
+  const isBonus = cards[id][0].move === 'winPoint'
+  const faces = isBonus ? winningOptions(game) : options(game, id)
+  const bonus = !isBonus && faces[0]?.from ? winPointInHand(game) : undefined
+  return { faces, isBonus, bonus }
+}
 
 // A single legal face still needs a decision if a bonus can be attached.
 // Special cards have no starting zone and always keep their confirmation.

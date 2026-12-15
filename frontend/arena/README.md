@@ -21,11 +21,11 @@ L’export contient les images, le modèle, les polices et le code du jeu. Il ne
 - **Duel local** fait jouer deux personnes à tour de rôle sur un seul appareil. Le joueur 1 a le camp gauche et le joueur 2 le camp droit. Après un changement de joueur, les deux mains sont masquées. Le nouveau joueur choisit « Voir ma main » pour retrouver ses cartes en bas de l’écran. Le haut montre uniquement les dos de la main adverse.
 - **Entraînement** propose trois exercices avec des distributions préparées à partir des 53 cartes. Chaque défi se termine après une tentative. Le moteur valide l’action suivant les [mêmes règles](../../REGLES.md) qu’en match. Les défis abordent l’amorti, le slice accompagné de Point gagnant et la réponse avec Challenge OUT.
 
-La distribution d’ouverture dure 1,96 seconde. Entre les sets, la carte du point gagné reste affichée jusqu’au clic sur **Set suivant**. Un bandeau central annonce le vainqueur et le score du set. Les cartes se regroupent au filet, se séparent en deux paquets, se mélangent puis rejoignent les deux mains en 1,92 seconde. Le titre **Deuxième set** ou **Set décisif** apparaît avant le service. Espace ou Échap permet de passer chaque animation. Avec « Réduire les animations », le résultat du set figure directement sous celui du point. Les défis, la reprise et les échanges suivants démarrent directement.
+La distribution d’ouverture dure 1,96 seconde. Entre les sets, le jeu affiche le dernier point et sa carte décisive pendant 3,2 secondes, puis annonce automatiquement le vainqueur et le score du set dans un bandeau central. Les cartes se regroupent au filet, se séparent en deux paquets, se mélangent puis rejoignent les deux mains en 1,92 seconde. Le titre **Deuxième set** ou **Set décisif** apparaît avant le service. Espace ou Échap permet de passer le bandeau ou la distribution. Avec « Réduire les animations », le bandeau reste fixe deux secondes et le mélange est omis. Les défis, la reprise et les échanges suivants démarrent directement.
 
 Le bouton Collection ouvre le Smash de la page 14. Les flèches permettent ensuite de parcourir les 53 cartes. Pendant un échange, cliquer sur le dernier coup donne accès aux réponses possibles et à l’historique.
 
-Après un point, la dernière carte jouée s’agrandit à côté du score. Les deux cartes d’une combinaison restent visibles ensemble. Pour un Challenge OUT, le texte précise quel coup a été contesté. Choisissez « Échange suivant » ou « Set suivant » si le set vient de se terminer. Pour rejoindre le menu en cours de match, ouvrez la pause au moment de choisir une carte. En fin de match, vous pouvez rejouer, changer de format ou quitter. L’option « Réduire les animations » affiche directement ce résultat.
+Après un point, la dernière carte jouée s’agrandit à côté du score. Les deux cartes d’une combinaison restent visibles ensemble. Pour un Challenge OUT, le texte précise quel coup a été contesté. Dans un même set, choisissez « Échange suivant » pour reprendre le jeu. Pour rejoindre le menu en cours de match, ouvrez la pause au moment de choisir une carte. En fin de match, vous pouvez rejouer, changer de format ou quitter. L’option « Réduire les animations » affiche directement ce résultat.
 
 ## Niveau de l’ordinateur
 
@@ -57,7 +57,9 @@ Le bilan conserve les cartes décisives et compare les deux joueurs. Chaque segm
 
 Cliquez sur une carte dorée ou faites-la glisser sur le terrain avec la souris ou le doigt. Relâchez-la hors du terrain ou appuyez sur Échap pour annuler le geste. Les touches de 1 à 9 puis 0 sélectionnent les cartes de la main.
 
-« Jouer les coups simples en un clic » est activé par défaut dans les réglages. Un choix déjà mémorisé reste valable. Seule une carte technique avec un unique retour possible et sans Point gagnant disponible part directement. Une carte spéciale, une combinaison possible ou plusieurs trajectoires autorisées ouvrent toujours le choix du coup, même après un glisser-déposer.
+« Jouer les coups simples en un clic » est activé par défaut dans les réglages. Un choix déjà mémorisé reste valable. Seule une carte technique avec un unique retour possible et sans Point gagnant disponible part directement. Les cartes spéciales demandent confirmation.
+
+Avec **Point gagnant** en main, sélectionnez ou glissez votre carte technique. « Oui, jouer les deux cartes » ajoute le bonus. « Non, garder Point gagnant » joue la même frappe seule. Fermer la fenêtre annule le choix. Seul un Joker peut autoriser les deux tracés d’une même carte. Dans ce cas, choisissez d’abord la trajectoire. Vous pouvez aussi sélectionner Point gagnant en premier pour voir toutes les frappes auxquelles l’associer.
 
 Dans un même set, chaque joueur conserve toutes ses cartes d’un échange à l’autre. Le jeu complète uniquement les mains de moins de sept cartes. Sans retour possible, vous pouvez piocher jusqu’à trois fois, même avec dix cartes ou plus. Les cartes s’adaptent à l’espace disponible.
 

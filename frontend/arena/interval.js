@@ -16,7 +16,7 @@ const ease = (t, a, b) => {
   return u * u * (3 - 2 * u)
 }
 
-export function setBanner(stage, result, cue, onFinish) {
+export function setBanner(stage, result, cue, onFinish, reduced = false) {
   const layer = document.createElement('div')
   layer.id = 'setBanner'
   layer.setAttribute('role', 'status')
@@ -47,7 +47,7 @@ export function setBanner(stage, result, cue, onFinish) {
     line.style.clipPath = `inset(0 ${100 * (1 - wipe)}% 0 ${100 * leave}%)`
     line.style.transform = `translateX(${6 * (1 - wipe)}%) skewX(-9deg)`
     for (const cell of [won, lost]) cell.style.transform = `translateY(${100 * (1 - count)}%)`
-    if (!swept && t >= 0.08) {
+    if (!reduced && !swept && t >= 0.08) {
       swept = true
       cue('paper', { rate: 0.76, pan: -0.15 })
     }
@@ -56,6 +56,10 @@ export function setBanner(stage, result, cue, onFinish) {
     layer.remove()
     stage.inert = false
     onFinish()
+  }
+  if (reduced) {
+    render(0.5)
+    return { ms: 2000, finish }
   }
   render(0)
   return { ms: 2460, render, finish }

@@ -13,7 +13,7 @@ import { lessons, dealLesson, solves } from './lessons'
 import outfit from './media/Outfit-LICENSE.txt?raw'
 import { createCourt } from './court'
 import { bindDrag } from './drag'
-import { directShot, isThirdDraw, lastDrawFrame, lastDrawMs } from './exchange'
+import { directShot, isThirdDraw, lastDrawFrame, lastDrawMs, reviewChoices } from './exchange'
 import { shot } from './strokes'
 import { createCardTable } from '../gymnase/card-motion'
 import {
@@ -30,7 +30,6 @@ import {
   setWins,
   step,
   winningOptions,
-  winPointInHand,
   zones,
 } from '../src/game/engine'
 import { printOrder } from '../src/game/printed'
@@ -349,7 +348,7 @@ function syncMatch() {
     !training() &&
     !document.hidden &&
     !['opening', 'point', 'handoff', 'waiting'].includes(phase) &&
-    (!modal.open || modal.dataset.view === 'card')
+    (!modal.open || ['card', 'bonus'].includes(modal.dataset.view))
   timer.run(playing)
   // Keep the music continuous as the screen passes between players.
   matchMusic(!inMenu && Boolean(stage.dataset.match))
@@ -367,7 +366,10 @@ function setPhase(value, view) {
   syncMatch()
 }
 
-// Pause the timeline as well as the opponent while a dialog is open.
+// The last point of a set is part of the timeline. All interactive dialogs pause it.
+function canTick() {
+  return waiting && !inMenu && (!modal.open || modal.hasAttribute('data-set'))
+}
 function schedule(ms, done, render) {
   cancelAnimationFrame(raf)
   waiting = { ms, elapsed: 0, done, render }
@@ -375,12 +377,12 @@ function schedule(ms, done, render) {
 }
 function resumeClock() {
   cancelAnimationFrame(raf)
-  if (!waiting || modal.open || inMenu) return
+  if (!canTick()) return
   previous = performance.now()
   raf = requestAnimationFrame(tick)
 }
 function tick(now) {
-  if (!waiting || modal.open || inMenu) return
+  if (!canTick()) return
   waiting.elapsed += Math.max(0, Math.min(100, now - previous))
   if (reduced && waiting.render) waiting.elapsed = waiting.ms
   previous = now
@@ -660,6 +662,7 @@ function panel(view, title, id) {
   silenceDraw()
   $('pointCards')?.remove()
   modal.dataset.view = view
+  modal.toggleAttribute('data-set', view === 'point' && game.phase === 'set')
   modal.toggleAttribute('data-final', view === 'point' && game.phase === 'over')
   $('modalName').textContent = title
   $('close').hidden = ['point', 'handoff', 'brief', 'result', 'gift'].includes(view)
@@ -697,40 +700,43 @@ function button(text, run, style = 'confirm', parent = content) {
   el.onclick = run
   return el
 }
-function optionLine(f, active, bonus) {
-  const from = f.from ? zones[f.from] + ' → ' + zones[f.to] : nameOf(f)
-  const el = button('', () => submit(play(f, bonus)), 'choice')
-  el.disabled = !active
-  if (f.from) el.dataset.color = f.from.endsWith('Left') ? 'blue' : 'red'
-  add('strong', (active ? 'Jouer · ' : '') + shotName(f.move, f.from, bonus), el)
-  if (f.from) add('span', from, el)
-  return el
+function trajectory(face) {
+  return zones[face.from] + ' → ' + zones[face.to]
+}
+function askBonus(face, bonus) {
+  panel('bonus', 'Jouer Point gagnant ?')
+  const shot = add('p', '')
+  shot.className = 'selectedShot'
+  add('strong', label[face.move], shot)
+  add('span', trajectory(face), shot)
+  add('p', 'Seul un Challenge OUT peut contrer un coup gagnant.').className = 'hint'
+  button('Oui, jouer les deux cartes', () => submit(play(face, bonus)))
+  button('Non, garder Point gagnant', () => submit(play(face)), 'sub')
+  modal.focus({ preventScroll: true })
 }
 function review(id) {
-  const faces = cards[id]
-  const isBonus = faces[0].move === 'winPoint'
+  const { faces, isBonus, bonus } = reviewChoices(game, id)
+  if (faces.length === 1 && bonus !== undefined) return askBonus(faces[0], bonus)
+  const [first] = cards[id]
   panel('card', cardName(id), id)
-  if (faces[0].from && canChallenge(game.top)) {
+  if (first.from && canChallenge(game.top)) {
     add('p', 'Seul un Challenge OUT déjà en main peut contrer ce coup.')
-  } else if (faces[0].from) {
+  } else if (first.from) {
     add('p', 'Réception · ' + (game.top.to ? zones[game.top.to] : 'Mi-court au choix'))
-  } else add('p', effects[faces[0].move])
-  const valid = isBonus ? winningOptions(game) : options(game, id)
-  const bonus = winPointInHand(game)
-  // Both entry points submit exactly the same shot with its extra card.
-  const renderChoices = (withBonus) => {
-    content.querySelectorAll('.choice').forEach((el) => el.remove())
-    return (isBonus ? valid : faces).map((f) => {
-      const active = valid.includes(f)
-      return optionLine(f, active, isBonus ? id : active && withBonus ? bonus : undefined)
-    })
-  }
-  if (!isBonus && valid[0]?.from && bonus !== undefined) {
-    toggle('Ajouter « Point gagnant »', false, renderChoices)
-    add('p', 'Seul Challenge OUT peut contrer un coup gagnant.').className = 'hint'
-  }
-  const rows = renderChoices(false)
-  if (!valid.length) {
+  } else add('p', effects[first.move])
+  const rows = faces.map((face) => {
+    const attached = isBonus ? id : undefined
+    const choose = () => (bonus !== undefined ? askBonus(face, bonus) : submit(play(face, attached)))
+    const row = button('', choose, 'choice')
+    const verb = bonus !== undefined ? 'Choisir' : 'Jouer'
+    add('strong', verb + ' · ' + shotName(face.move, face.from, attached), row)
+    if (face.from) {
+      row.dataset.color = face.from.endsWith('Left') ? 'blue' : 'red'
+      add('span', trajectory(face), row)
+    }
+    return row
+  })
+  if (!faces.length) {
     add(
       'p',
       canDraw()
@@ -742,7 +748,7 @@ function review(id) {
     if (canDraw()) button('Piocher', () => submit({ type: 'draw' }))
     else button('Retour à la main', () => closePanel(), 'sub')
   }
-  rows.find((el) => !el.disabled)?.focus({ preventScroll: true })
+  rows[0]?.focus({ preventScroll: true })
 }
 function showPoint(animate = false) {
   const won = game.server === 0,
@@ -758,26 +764,18 @@ function showPoint(animate = false) {
   const result = endSet && setResult(game.sets.length, player[game.server], game.scores, game.server)
   if (endSet) title = won && !local() ? 'Point gagné !' : 'Point gagné par ' + result.who
   panel('point', title)
-  modal.toggleAttribute('data-set', endSet)
 
   if (!over) {
     const side = scoreState(game.scores, game.goal)
     const line = add('div', '')
     line.className = 'nextServe'
     if (side) add('strong', matchPointLabel(side, player, wins), line)
-    if (endSet && reduced) add('strong', result.title, line)
     const server = local() ? player[game.server] + ' sert' : won ? 'Vous servez' : 'L’ordinateur sert'
     line.append(server + (endSet ? ' au début du prochain set.' : ' au prochain échange.'))
   }
-  const next = button(over ? 'Revanche' : endSet ? 'Set suivant' : 'Échange suivant', () => {
-    if (over) return fresh(game.goal)
-    const proceed = () => submit({ type: 'next' })
-    if (!endSet || reduced) return proceed()
-    closePanel(false)
-    message('')
-    opening = setBanner(stage, result, cue, proceed)
-    schedule(opening.ms, opening.finish, opening.render)
-  })
+  const proceed = () => submit({ type: 'next' })
+  const next =
+    !endSet && button(over ? 'Revanche' : 'Échange suivant', over ? () => fresh(game.goal) : proceed)
   if (over) {
     const actions = add('div', '')
     actions.className = 'finalActions'
@@ -801,7 +799,13 @@ function showPoint(animate = false) {
         }
       : null,
   )
-  next.focus({ preventScroll: true })
+  if (!endSet) return next.focus({ preventScroll: true })
+  schedule(3200, () => {
+    closePanel(false)
+    message('')
+    opening = setBanner(stage, result, cue, proceed, reduced)
+    schedule(opening.ms, opening.finish, opening.render)
+  })
 }
 function inspectLast() {
   if (phase === 'placing' || phase === 'drawing') return
@@ -900,7 +904,7 @@ function rules() {
   )
   add(
     'p',
-    'Pour jouer un slice gagnant, choisissez Slice et cochez « Ajouter Point gagnant ». Seul un Challenge OUT déjà en main peut le contrer.',
+    'Pour jouer un slice gagnant, choisissez Slice puis « Oui, jouer les deux cartes ». Seul un Challenge OUT déjà en main peut le contrer.',
   )
   const spec = add('details', '')
   add('summary', 'Cartes spéciales', spec)

@@ -139,7 +139,7 @@ export function revealPoint(modal, summary, names, scores, winner, animate, stat
   if (!animate || !cards.animate) return
 
   // Project each face from its last position on the table into its final slot.
-  // Animations affect the presentation only. The result always waits for input.
+  // The match timeline controls how long the result stays on screen.
   for (const [i, card] of cards.querySelectorAll('.decisive').entries()) {
     const source = document.getElementById(i ? 'bonusCard' : 'playedCard')
     const from = source.getBoundingClientRect()

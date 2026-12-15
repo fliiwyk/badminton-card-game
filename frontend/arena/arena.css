@@ -605,8 +605,7 @@ body.still * {
   min-height: 46px;
 }
 #modal .sub,
-#modal select,
-#modal[data-view='card'] label {
+#modal select {
   background: #372a4da8;
   color: var(--fg);
   border: var(--metal);
@@ -619,10 +618,35 @@ body.still * {
 #modal select option {
   background: #261d39;
 }
-#modal .choice:disabled {
-  background: #140f217d;
-  color: #93acbd;
-  border: 1px solid #a7d6fa20;
+#modal[data-view='bonus'] .paperBox {
+  padding: clamp(24px, 4vw, 36px);
+}
+#modal[data-view='bonus'] section {
+  width: min(386px, 78vw);
+}
+#modal[data-view='bonus'] h2 {
+  font-size: clamp(21px, 5.6vw, 33px);
+  padding-right: 26px;
+}
+#modal[data-view='bonus'] #content {
+  gap: 12px;
+  margin-top: 18px;
+}
+#modal[data-view='bonus'] p {
+  margin: 0;
+  text-wrap: pretty;
+}
+#modal .selectedShot {
+  display: grid;
+  padding-left: 13px;
+  border-left: 3px solid var(--lilac);
+}
+.selectedShot strong {
+  color: #eadbff;
+  font-size: 21px;
+}
+#modal[data-view='bonus'] .hint {
+  margin-bottom: 6px;
 }
 #modal .choice strong {
   font: 670 20px/1.1 Outfit;
