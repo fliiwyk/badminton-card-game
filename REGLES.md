@@ -56,7 +56,7 @@ Un smash technique accompagné de **Point gagnant** peut être contesté par OUT
 - Si aucune réponse n’est possible et que vous ne pouvez plus piocher, votre adversaire gagne le point.
 - À la fin de l’échange, la carte de service retourne sous sa pioche et les cartes jouées rejoignent le bas du paquet principal.
 
-**Précision sur les sept cartes.** Le point 3 de la page 54 indique un minimum de sept cartes et suspend la pioche de remplacement au-dessus de ce minimum. Le point 5 décrit la remise des cartes jouées sous les pioches. La page fournie ne précise pas le sort des cartes supplémentaires encore en main. La version numérique remet actuellement les cartes au-delà de la septième sous la pioche au début de l’échange suivant.
+**Entre deux échanges, chaque joueur garde toutes ses cartes en main.** Si vous terminez avec neuf cartes, vous reprenez avec ces mêmes neuf cartes. Après deux coups d’une carte chacun, il vous en reste sept. Au coup suivant, vous passez à six et piochez une carte pour revenir à sept.
 
 ## Dans la version navigateur
 

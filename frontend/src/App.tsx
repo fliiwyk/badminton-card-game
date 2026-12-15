@@ -108,8 +108,9 @@ function Rules({ top }: { top: Face }) {
       <h3>Servir</h3>
       <p>
         Le gagnant du point sert. Le service est automatique, à droite si son score est pair, à gauche s’il
-        est impair. Chacun repart avec sept cartes. Pour gagner, atteignez au moins le score choisi avec
-        deux points d’avance. À 29–29, le prochain point décide du match.
+        est impair. Chacun garde sa main entre les échanges. Le jeu la complète uniquement si elle passe sous
+        sept cartes. Pour gagner, atteignez au moins le score choisi avec deux points d’avance. À 29–29, le
+        prochain point décide du match.
       </p>
       <details>
         <summary>Les cinq cartes spéciales</summary>

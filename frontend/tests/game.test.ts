@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import {
   cards,
   computer,
+  drawsLeft,
   legal,
   newGame,
   play,
@@ -63,10 +64,10 @@ test('100 matchs complets, conservation du paquet, parité, limite de main et fi
       if (g.phase === 'point') {
         assert.equal(after.turn, 1 - g.server)
         assert.equal(after.top.to?.endsWith('Right'), g.scores[g.server] % 2 === 0)
-        assert.deepEqual(
-          after.hands.map((h) => h.length),
-          [7, 7],
-        )
+        for (const [side, hand] of g.hands.entries()) {
+          assert.equal(after.hands[side].length, Math.max(7, hand.length))
+          assert.deepEqual(after.hands[side].slice(0, hand.length), hand)
+        }
       }
       g = after
     }
@@ -103,7 +104,80 @@ test('après trois pioches blanches, un seul point puis le gagnant sert', () => 
   assert.equal(next.server, 1)
   assert.equal(next.turn, 0)
   assert.equal(next.top.to?.endsWith('Left'), true)
+  assert.deepEqual(next.hands[0], [7, 8, 10, 11, 12, 14, 15, 17, 18, 20])
+  assert.deepEqual(next.deck, g.deck)
+})
+
+function remainingCards(hands: number[][]) {
+  const held = new Set(hands.flat())
+  return Object.keys(cards)
+    .map(Number)
+    .filter((id) => id > 4 && !held.has(id))
+}
+
+test('les deux joueurs gardent leurs neuf cartes, puis jouent jusqu’à sept sans remplacement', () => {
+  const g = newGame(5, true)
+  g.services = [4, 1, 3, 2]
+  g.hands = [
+    [5, 9, 13, 7, 8, 15, 12, 16, 11, 14],
+    [49, 44, 10, 20, 22, 23, 26, 29, 30, 31],
+  ]
+  g.deck = remainingCards(g.hands)
+  const point = step(step(g, play(cards[5][1])), play(cards[49][0]))
+  const next = step(point, { type: 'next' })
+  assert.deepEqual(next.hands, g.hands.map((hand) => hand.slice(1)))
+  assert.deepEqual(next.deck.slice(0, -2), g.deck)
+  assert.deepEqual(next.deck.slice(-2).sort((a, b) => a - b), [5, 49])
+
+  const eight = step(step(next, play(cards[9][0])), play(cards[29][0]))
+  assert.deepEqual(eight.hands.map((hand) => hand.length), [8, 8])
+  const seven = step(step(eight, play(cards[8][0])), play(cards[10][1]))
+  assert.deepEqual(seven.hands.map((hand) => hand.length), [7, 7])
+  assert.deepEqual(seven.deck, next.deck)
+  const refill = step(seven, play(cards[13][1]))
+  assert.deepEqual(refill.hands[0], [...seven.hands[0].slice(1), seven.deck[0]])
+  assert.deepEqual(refill.deck, seven.deck.slice(1))
+})
+
+test('au service suivant, seule la main incomplète pioche après recyclage des cartes jouées', () => {
+  const g = sliceDeal(false)
+  g.hands[1].push(...g.deck.splice(0, 2))
+  g.pile = g.deck.splice(0)
+  const point = step(g, play(cards[5][1], 46))
+  assert.equal(point.phase, 'point')
+  assert.equal(point.hands[0].length, 5)
+  const next = step(point, { type: 'next' })
+  assert.deepEqual(next.hands[1], point.hands[1])
+  assert.deepEqual(next.hands[0].slice(0, 5), point.hands[0])
   assert.equal(next.hands[0].length, 7)
+  assert.equal(next.deck.length, point.pile.length - 2)
+})
+
+test('dès le service, une main pleine peut jouer ou concéder le point sans bloquer la partie', () => {
+  const g = newGame(5, true)
+  g.phase = 'point'
+  g.scores = [1, 4]
+  g.services = [2, 1, 3, 4]
+  g.hands[0] = [7, 8, 10, 11, 12, 14, 15, 17, 18]
+  g.hands[1] = [6, 9, 13, 16, 19, 21, 22]
+  g.deck = remainingCards(g.hands)
+  const nine = step(g, { type: 'next' })
+  assert.equal(nine.phase, 'rally')
+  assert.equal(drawsLeft(nine), 1)
+  assert.deepEqual(plays(step(nine, { type: 'draw' })), [cards[5][1]])
+  g.hands[0].push(5)
+  g.deck = remainingCards(g.hands)
+  const playable = step(g, { type: 'next' })
+  assert.equal(playable.phase, 'rally')
+  assert.equal(drawsLeft(playable), 0)
+  assert.deepEqual(plays(playable), [cards[5][1]])
+  g.hands[0][9] = 20
+  g.deck = remainingCards(g.hands)
+  const blocked = step(g, { type: 'next' })
+  assert.equal(blocked.phase, 'over')
+  assert.deepEqual(blocked.scores, [1, 5])
+  assert.match(blocked.pointReason, /dix cartes/)
+  assert.deepEqual(blocked.hands, g.hands)
 })
 
 function sliceDeal(out: boolean) {
@@ -112,9 +186,7 @@ function sliceDeal(out: boolean) {
     [5, 46, 47, 51, 52, 53, 12],
     [8, 10, 14, 16, 20, 33, out ? 49 : 25],
   ]
-  g.deck = Object.keys(cards)
-    .map(Number)
-    .filter((id) => id > 4 && !g.hands.flat().includes(id))
+  g.deck = remainingCards(g.hands)
   return g
 }
 
@@ -237,6 +309,7 @@ test('Le complément de main respecte les cartes en surplus après un coup gagna
     const after = step(g, play(cards[5][1], 46))
     assert.equal(after.hands[0].length, Math.max(7, n - 2))
     assert.equal(g.deck.length - after.deck.length, Math.max(0, 9 - n))
+    assert.deepEqual(step(after, { type: 'next' }).hands, after.hands)
   }
 })
 

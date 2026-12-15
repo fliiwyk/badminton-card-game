@@ -596,12 +596,12 @@ function rules() {
   )
   add(
     'p',
-    'Après un coup, votre main est complétée jusqu’à sept cartes si nécessaire. Sans réponse possible, piochez une carte à la fois et arrêtez dès qu’un retour est possible. Vous pouvez avoir jusqu’à dix cartes en main.',
+    'Après un coup, le jeu complète votre main uniquement si elle passe sous sept cartes. Sans retour possible, piochez une carte à la fois, jusqu’à trois fois, sans dépasser dix cartes. Arrêtez dès que vous pouvez jouer.',
     rally,
   )
   add(
     'p',
-    'À la fin de chaque échange, les deux joueurs reviennent à sept cartes. Les cartes jouées retournent sous leurs pioches respectives.',
+    'Vous gardez toutes vos cartes en main d’un échange à l’autre. Si vous terminez avec neuf cartes, vous reprenez avec neuf. Seules les cartes jouées retournent sous leurs pioches respectives.',
     rally,
   )
   const detail = add('details', '')

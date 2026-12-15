@@ -108,6 +108,8 @@ function startRally(g: Game) {
   g.phase = 'rally'
   g.pointReason = ''
   g.history.push({ player: g.server, move: g.top.move, from: g.top.from, zone: g.top.to })
+  // The receiver may still have ten cards and no reply to this service.
+  checkBlocked(g)
 }
 
 export function newGame(goal = 21, intro = false): Game {
@@ -169,6 +171,10 @@ function checkBlocked(g: Game) {
   }
 }
 
+function refill(hand: number[], deck: number[]) {
+  while (hand.length < 7 && deck.length) hand.push(deck.shift()!)
+}
+
 // The reducer returns the same object on an invalid command. No card in the
 // shared catalogue ever holds turn-specific state.
 export function step(game: Game, action: Action): Game {
@@ -186,10 +192,7 @@ export function step(game: Game, action: Action): Game {
     // Recycle only when a rally has ended, with played cards at the back.
     g.deck.push(...shuffle(g.pile))
     g.pile = []
-    for (const hand of g.hands) {
-      if (hand.length > 7) g.deck.push(...hand.splice(7))
-      while (hand.length < 7 && g.deck.length) hand.push(g.deck.shift()!)
-    }
+    for (const hand of g.hands) refill(hand, g.deck)
     startRally(g)
     return g
   }
@@ -217,7 +220,7 @@ export function step(game: Game, action: Action): Game {
     }
     g.top = bonus === undefined ? face : { ...face, winPoint: bonus }
     g.history.push({ player: p, move: face.move, from: face.from, zone: face.to, winPoint: bonus })
-    while (hand.length < 7 && g.deck.length) hand.push(g.deck.shift()!)
+    refill(hand, g.deck)
     g.turn = other(p)
     g.draws = 0
     switch (face.move) {
