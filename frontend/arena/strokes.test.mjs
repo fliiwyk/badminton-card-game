@@ -68,6 +68,9 @@ test('Challenge OUT fige le dernier tracé et le Smash gagnant ne modifie aucune
   assert.deepEqual(visual.start, shot(lift, 0).end)
   assert.ok(visual.end[0] > 800)
   assert.equal(winner.to, undefined)
+  const playedSmash = { ...winner, smashFrom: lift.to }
+  assert.deepEqual(shot(playedSmash, 1), visual)
+  assert.deepEqual(shot(cards[49][0], 0, playedSmash).challenged, visual)
   assert.equal(shot(cards[51][0], 0).ms, 0)
   assert.equal(shot(cards[52][0], 1).ms, 0)
 })

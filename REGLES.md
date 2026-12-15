@@ -1,12 +1,12 @@
 # BadmintonCard · Règles de référence
 
-La face de la dernière carte du PDF `0jeu front fusion.pdf` (page 54, Badminton Card V3) présente les règles du jeu physique. Ce document les rassemble avec les précisions confirmées par le créateur. Les 53 pages précédentes correspondent aux cartes jouables.
+Ce document rassemble les règles officielles de Badminton Card V3 (édition 2024), les cartes physiques et les choix confirmés pour le jeu numérique. Le format intermédiaire passe à 15 points et le rush reste interdit sur un slice.
 
 ## But du jeu et service
 
-Chaque échange rapporte un point. Le joueur qui le remporte sert à l’échange suivant. Pour gagner, il faut atteindre **au moins 21 points avec deux points d’avance**. À 20–20, le joueur qui marque prend l’avantage et sert à 21–20. Il gagne à 22–20 si le point suivant lui revient. À 21–21, le jeu continue.
+Le premier joueur à gagner **deux sets** remporte le match. Choisissez des sets de **7, 15 ou 21 points**. Pour gagner un set, atteignez le score choisi avec deux points d’avance. À 6–6, 14–14 ou 20–20, le set continue. À 29–29, le premier à 30 gagne le set.
 
-À **29–29**, le premier à 30 gagne, conformément aux [articles 7.4 et 7.5 des règles de la FFBaD](https://frontwebservice.ffbad.org/storage/documents/pages/Pratiquer/Comment_jouer_au_badminton/vscfot-2409-regles-officielles-du-badminton-version-2024-08-30.pdf#page=7). Les formats courts de BadmintonCard appliquent le même principe dès 4–4 et 10–10.
+Chaque échange rapporte un point. Le joueur qui le remporte sert à l’échange suivant. Au début du set suivant, le vainqueur du précédent sert à 0–0 après une nouvelle distribution. Les résultats des sets terminés restent au tableau.
 
 Les quatre cartes de service rouges forment une pioche séparée. Les 41 cartes techniques et les huit cartes spéciales composent le paquet principal. Distribuez sept cartes par joueur en simple. En double, le jeu physique prévoit quatre cartes par joueur.
 
@@ -18,18 +18,20 @@ Chaque tracé part d’un pion et se termine au volant blanc. Pour jouer une car
 
 | Coup reçu | Retours techniques autorisés selon la zone |
 | --- | --- |
-| Service court | Mi-court, bloc, lift, attaque |
-| Service long | Dégagé ou lob, amorti ou contre-amorti, slice, smash |
-| Amorti ou contre-amorti | Amorti ou contre-amorti, lift, rush, mi-court |
-| Lift | Dégagé ou lob, amorti ou contre-amorti, slice, smash |
-| Mi-court | Mi-court, bloc, lift, attaque, défense, amorti ou contre-amorti |
-| Bloc | Amorti ou contre-amorti, lift, rush |
-| Dégagé ou lob | Dégagé ou lob, slice, smash, amorti ou contre-amorti |
-| Slice | Amorti ou contre-amorti, lift, mi-court |
-| Smash | Défense, bloc, lift |
-| Rush | Bloc, lift, défense, mi-court |
-| Attaque | Bloc, lift, défense, mi-court |
-| Défense | Dégagé ou lob, amorti ou contre-amorti, slice, smash |
+| Service court | Mi-court, bloc, lob, attaque |
+| Service long | Dégagé, amorti, slice, smash |
+| Amorti | Contre-amorti, lift, rush, mi-court |
+| Contre-amorti | Contre-amorti, lift, rush |
+| Lift ou lob | Dégagé, amorti, slice, smash |
+| Mi-court | Mi-court, bloc, lob, attaque, défense, amorti |
+| Bloc | Contre-amorti, lift, rush |
+| Dégagé | Dégagé, slice, smash, amorti |
+| Slice | Contre-amorti, lift, mi-court |
+| Smash | Défense, bloc, lob, lift |
+| Rush ou attaque | Bloc, lob, lift, défense, mi-court |
+| Défense | Dégagé, amorti, slice, smash |
+
+Sur les cartes, le **lob** part du mi-court, le **lift** du filet et le **dégagé** du fond. Le contre-amorti part du filet. La zone doit toujours correspondre à la réception.
 
 ## Point gagnant et Challenge OUT
 
@@ -37,7 +39,7 @@ Chaque tracé part d’un pion et se termine au volant blanc. Pour jouer une car
 
 **Exemple.** Vous jouez un slice avec Point gagnant. Si votre adversaire a déjà Challenge OUT en main, il peut le jouer, marquer le point et servir. Sinon, vous gagnez l’échange et servez. Il ne peut ni renvoyer le slice ni piocher pour chercher un OUT.
 
-Challenge OUT permet aussi de contester un coup technique ordinaire et de gagner le point.
+**Challenge OUT** est réservé à deux situations. Il annule une combinaison avec Point gagnant ou la carte spéciale Smash gagnant. Le joueur qui le pose marque et prend le service. Un coup ordinaire et un OUT sont incontestables.
 
 ## Les autres cartes spéciales
 
@@ -45,14 +47,14 @@ Challenge OUT permet aussi de contester un coup technique ordinaire et de gagner
 | --- | --- |
 | Joker | En réponse à un service ou à un coup technique ordinaire. L’adversaire doit repartir du mi-court gauche ou droit avec une carte technique. |
 | Faute de service | En réponse à un service adverse, court ou long. Le réceptionneur marque immédiatement. |
-| Smash gagnant | Sur un dégagé, un lob, un lift, une défense ou un service long. Cette carte spéciale donne immédiatement le point. |
+| Smash gagnant | Sur un dégagé, un lob, un lift, une défense ou un service long. Seul un Challenge OUT déjà en main peut annuler le point. |
 
-Un smash technique accompagné de **Point gagnant** peut être contesté par OUT. La carte spéciale **Smash gagnant** donne directement le point.
+Le **smash ordinaire** appelle une réponse technique ou un Joker. Le smash accompagné de **Point gagnant** et la carte **Smash gagnant** peuvent tous deux être contestés.
 
 ## Pioche et fin d’échange en simple
 
 - Après avoir joué, complétez votre main jusqu’à sept cartes si nécessaire. Avec sept cartes ou plus, vous ne piochez pas de remplacement.
-- Sans réponse possible, piochez une carte à la fois, jusqu’à trois fois, sans dépasser dix cartes en main. Dès qu’une réponse est possible, jouez. La troisième pioche peut encore sauver l’échange.
+- Sans réponse possible, piochez une carte à la fois, jusqu’à trois fois, même si vous avez déjà dix cartes ou plus. La seule limite de taille est le nombre de cartes disponibles. Dès qu’une réponse est possible, jouez. La troisième pioche peut encore sauver l’échange.
 - Si aucune réponse n’est possible et que vous ne pouvez plus piocher, votre adversaire gagne le point.
 - À la fin de l’échange, la carte de service retourne sous sa pioche et les cartes jouées rejoignent le bas du paquet principal.
 
@@ -60,6 +62,4 @@ Un smash technique accompagné de **Point gagnant** peut être contesté par OUT
 
 ## Dans la version navigateur
 
-Vous jouez en simple contre l’ordinateur. Il sert en premier. Les formats courts en 5 et 11 points suivent les mêmes règles que le format en 21 points. Le bouton **Pause**, puis **Nouvelle partie**, permet de changer de format.
-
-La première main permet d’essayer la combinaison. Choisissez **Slice**, cochez **Ajouter « Point gagnant »**, puis cliquez sur **Jouer · Slice gagnant**. Vous pouvez aussi sélectionner **Point gagnant** pour afficher les coups auxquels l’associer.
+Le solo et le duel local utilisent les mêmes formats. L’ordinateur sert en premier en solo. En duel, le joueur 2 sert en premier et chaque joueur découvre uniquement sa propre main. L’entraînement permet notamment d’essayer la combinaison Slice + Point gagnant et la réponse avec Challenge OUT.

@@ -1,6 +1,6 @@
 /* The banner fits inside the scoreboard. The shading stays behind the
    lines, net, trajectory and shuttle, even as the court shakes. */
-#matchFlag {
+#stage[data-match]:not([data-match='']) #scoreFormat {
   display: none;
 }
 .matchShade {
@@ -22,16 +22,7 @@
     opacity: 1;
   }
   #score > rect {
-    y: 3px;
-    height: 125px;
     stroke: var(--flag);
-  }
-  .scoreDigits {
-    transform: translateY(-18px);
-  }
-  #matchFlag {
-    display: block;
-    fill: var(--flag);
   }
 }
 #stage:is([data-match='left'], [data-match='both']) #score0 {
@@ -142,7 +133,7 @@
 }
 .pointStrip {
   display: flex;
-  gap: 3px;
+  gap: 1px;
   height: clamp(6px, 1dvh, 10px);
   border-radius: 2px;
   overflow: hidden;
@@ -150,6 +141,24 @@
 .pointStrip span {
   flex: 1;
   background: var(--side-a);
+}
+.pointStrip .setBreak {
+  margin-right: 6px;
+}
+#modal .setTable tbody tr:first-child :is(th, .leading) {
+  color: #d3baff;
+}
+#modal .setTable tbody tr:last-child :is(th, .leading) {
+  color: #ffbe7a;
+}
+#modal[data-final] #content {
+  gap: clamp(5px, 1.15dvh, 14px);
+}
+#modal[data-final] .pointScore strong {
+  font-size: clamp(38px, 7.8dvh, 76px);
+}
+#modal[data-final] .rallyRecord {
+  padding-block: 0.8dvh 0;
 }
 .pointStrip [data-side='1'] {
   background: var(--side-b);
@@ -206,6 +215,13 @@
   border-color: #cfb3ff;
 }
 @media (max-aspect-ratio: 1/1) {
+  #modal[data-set][data-view='point'] .decisive {
+    width: min(38vw, 21dvh, 243px);
+  }
+  #modal[data-set][data-view='point'] .paperBox {
+    padding-block: 1.6dvh;
+    gap: 1.6dvh;
+  }
   #modal[data-final] .paperBox {
     gap: 2.2dvh;
     padding-block: 2dvh;
@@ -217,7 +233,7 @@
   }
   #modal[data-final] .decisive,
   #modal[data-final] .combination .decisive {
-    width: min(32vw, 18dvh, 260px);
+    width: min(32vw, 16dvh, 260px);
   }
   #modal[data-final] section {
     width: min(92vw, 510px);

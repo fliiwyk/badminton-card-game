@@ -3,6 +3,8 @@ import { isReply, type Shot } from '../../../backend/src/data/replies'
 import { shotName } from './labels'
 
 export type Side = 0 | 1
+export type Score = [number, number]
+export const formats = [7, 15, 21] as const
 export type Special = 'winPoint' | 'calledOut' | 'joker' | 'serveOut' | 'winningSmash'
 export type Move = Shot | Special
 export const zones = {
@@ -16,7 +18,7 @@ export const zones = {
 export type Zone = keyof typeof zones
 export type Face = { id: number; move: Move; from?: Zone; to?: Zone }
 // A winner is one shot with an optional second physical card, never two turns.
-type PlayedFace = Face & { winPoint?: number }
+type PlayedFace = Face & { winPoint?: number; smashFrom?: Zone }
 export type Action =
   | { type: 'play'; card: number; face: number; winPoint?: number }
   | { type: 'draw' | 'next' }
@@ -26,6 +28,7 @@ export type Entry = {
   from?: Zone
   zone?: Zone
   score?: string
+  set?: number
   winPoint?: number
 }
 export interface Game {
@@ -33,13 +36,14 @@ export interface Game {
   deck: number[]
   services: number[]
   pile: number[]
-  scores: [number, number]
+  scores: Score
+  sets: Score[]
   goal: number
   turn: Side
   top: PlayedFace
   draws: number
   server: Side
-  phase: 'rally' | 'point' | 'over'
+  phase: 'rally' | 'point' | 'set' | 'over'
   pointReason: string
   history: Entry[]
 }
@@ -67,20 +71,21 @@ function shuffle<T>(input: T[]): T[] {
 
 export const other = (side: Side): Side => (side === 0 ? 1 : 0)
 const isService = (face: Face) => face.move === 'short_serv' || face.move === 'long_serv'
+export const canChallenge = (face: PlayedFace) => face.winPoint !== undefined || face.move === 'winningSmash'
 export function legal(top: PlayedFace, face: Face) {
   if (isService(face) || face.move === 'winPoint') return false
-  if (top.winPoint !== undefined) return face.move === 'calledOut'
+  if (canChallenge(top)) return face.move === 'calledOut'
   if (top.move === 'joker') return !!face.from?.startsWith('mid')
   if (!top.to) return false
   switch (face.move) {
     case 'serveOut':
       return isService(top)
     case 'calledOut':
-      return !isService(top)
+      return false
     case 'joker':
       return true
     case 'winningSmash':
-      return ['clear', 'lift', 'defense', 'long_serv'].includes(top.move)
+      return ['clear', 'lob', 'lift', 'defense', 'long_serv'].includes(top.move)
     default:
       return face.from === top.to && isReply(top.move, face.move)
   }
@@ -108,11 +113,10 @@ function startRally(g: Game) {
   g.phase = 'rally'
   g.pointReason = ''
   g.history.push({ player: g.server, move: g.top.move, from: g.top.from, zone: g.top.to })
-  // The receiver may still have ten cards and no reply to this service.
   checkBlocked(g)
 }
 
-export function newGame(goal = 21, intro = false): Game {
+export function newGame(goal = 21, intro = false, server: Side = 1): Game {
   // The guided first hand lets the player try Slice + Point gagnant.
   const opening = intro ? [9, 15, 12, 16, 5, 46, 51] : []
   const ids = allCards.filter((c) => c.type !== 'serve').map((c) => c.id)
@@ -124,11 +128,12 @@ export function newGame(goal = 21, intro = false): Game {
     services: intro ? [2, ...shuffle([1, 3, 4])] : shuffle([1, 2, 3, 4]),
     pile: [],
     scores: [0, 0],
+    sets: [],
     goal,
     turn: 0,
     top: cards[2][1],
     draws: 0,
-    server: 1,
+    server,
     phase: 'rally',
     pointReason: '',
     history: [],
@@ -138,11 +143,20 @@ export function newGame(goal = 21, intro = false): Game {
 }
 
 export function drawsLeft(g: Game) {
-  return Math.max(0, Math.min(3 - g.draws, 10 - g.hands[g.turn].length, g.deck.length))
+  return Math.max(0, Math.min(3 - g.draws, g.deck.length))
 }
 
-// The same rule decides the rally's outcome and whether the next point
-// could end the game. At 29–29 the next point is decisive for either side.
+export function setWins(sets: Score[]): Score {
+  const wins: Score = [0, 0]
+  for (const [a, b] of sets) wins[a > b ? 0 : 1]++
+  return wins
+}
+
+export function setNumber(g: Game) {
+  return g.sets.length + (g.phase === 'over' || g.phase === 'set' ? 0 : 1)
+}
+
+// Each set needs a two-point lead, except at 29–29.
 export function hasWon(score: number, opponent: number, goal: number) {
   return score >= goal && (score - opponent >= 2 || score >= 30)
 }
@@ -151,23 +165,19 @@ function point(g: Game, winner: Side, reason: string) {
   g.scores[winner]++
   g.server = winner
   g.pointReason = reason
-  g.history.push({ player: winner, move: 'point', score: g.scores.join(' – ') })
-  g.phase = hasWon(g.scores[winner], g.scores[other(winner)], g.goal) ? 'over' : 'point'
+  g.history.push({ player: winner, move: 'point', score: g.scores.join(' – '), set: g.sets.length + 1 })
+  g.phase = 'point'
+  if (hasWon(g.scores[winner], g.scores[other(winner)], g.goal)) {
+    g.sets = [...g.sets, g.scores]
+    g.phase = setWins(g.sets)[winner] === 2 ? 'over' : 'set'
+  }
 }
 function checkBlocked(g: Game) {
   if (plays(g).length) return
-  if (g.top.winPoint !== undefined) {
+  if (canChallenge(g.top)) {
     point(g, other(g.turn), shotName(g.top.move, g.top.from, g.top.winPoint) + ' · Aucun Challenge OUT')
   } else if (drawsLeft(g) === 0) {
-    point(
-      g,
-      other(g.turn),
-      g.draws === 3
-        ? 'Trois pioches sans réponse'
-        : g.deck.length
-          ? 'Aucun retour possible avec dix cartes'
-          : 'Pioche épuisée',
-    )
+    point(g, other(g.turn), g.draws === 3 ? 'Trois pioches sans réponse' : 'Pioche épuisée')
   }
 }
 
@@ -178,6 +188,10 @@ function refill(hand: number[], deck: number[]) {
 // The reducer returns the same object on an invalid command. No card in the
 // shared catalogue ever holds turn-specific state.
 export function step(game: Game, action: Action): Game {
+  if (action.type === 'next' && game.phase === 'set') {
+    const next = newGame(game.goal, false, game.server)
+    return { ...next, sets: game.sets, history: [...game.history, ...next.history] }
+  }
   const g: Game = {
     ...game,
     scores: [...game.scores],
@@ -218,7 +232,12 @@ export function step(game: Game, action: Action): Game {
       hand.splice(hand.indexOf(bonus), 1)
       g.pile.push(bonus)
     }
-    g.top = bonus === undefined ? face : { ...face, winPoint: bonus }
+    g.top =
+      face.move === 'winningSmash'
+        ? { ...face, smashFrom: game.top.to }
+        : bonus === undefined
+          ? face
+          : { ...face, winPoint: bonus }
     g.history.push({ player: p, move: face.move, from: face.from, zone: face.to, winPoint: bonus })
     refill(hand, g.deck)
     g.turn = other(p)
@@ -227,16 +246,11 @@ export function step(game: Game, action: Action): Game {
       case 'serveOut':
         point(g, p, 'Faute de service')
         break
-      case 'winningSmash':
-        point(g, p, 'Smash gagnant')
-        break
       case 'calledOut':
         point(
           g,
           p,
-          game.top.winPoint !== undefined
-            ? 'Challenge OUT sur ' + shotName(game.top.move, game.top.from, game.top.winPoint).toLowerCase()
-            : 'Volant annoncé dehors',
+          'Challenge OUT sur ' + shotName(game.top.move, game.top.from, game.top.winPoint).toLowerCase(),
         )
         break
       default:

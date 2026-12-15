@@ -16,13 +16,20 @@ export function scoreState(scores, goal) {
   return side
 }
 
-export function matchPointLabel(side, names) {
+export function pointCaption(side, wins) {
+  if (side === 'deuce') return 'Égalité'
+  if (side === 'both') return 'Point décisif'
+  if (!side) return ''
+  return wins[side === 'left' ? 0 : 1] ? 'Balle de match' : 'Balle de set'
+}
+
+export function matchPointLabel(side, names, wins) {
   if (!side) return ''
   if (side === 'deuce') return 'Égalité · Deux points d’écart pour gagner'
   if (side === 'both') return 'Point décisif · Le premier à 30 gagne'
   const name = names[side === 'left' ? 0 : 1]
   const who = name === 'Vous' ? 'vous' : name === 'Ordinateur' ? 'l’ordinateur' : 'le ' + name.toLowerCase()
-  return 'Balle de match pour ' + who
+  return pointCaption(side, wins) + ' pour ' + who
 }
 
 // Use the public log, never the hands. A service and a winning smash are

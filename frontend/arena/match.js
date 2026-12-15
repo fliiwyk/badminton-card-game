@@ -3,7 +3,8 @@ import { startDeal } from './deal'
 import { prepareReview, startReview } from './review'
 import { mount } from './skin'
 import { describePoint, revealPoint } from './point'
-import { matchClock, matchPointLabel, matchStats, scoreState } from './result'
+import { matchClock, matchPointLabel, matchStats, pointCaption, scoreState } from './result'
+import { setTable } from '../gymnase/sets'
 import { icon } from './home'
 import { lessons, dealLesson, solves } from './lessons'
 import outfit from './media/Outfit-LICENSE.txt?raw'
@@ -13,13 +14,17 @@ import { directShot, isThirdDraw, lastDrawFrame, lastDrawMs } from './exchange'
 import { shot } from './strokes'
 import { createCardTable } from '../gymnase/card-motion'
 import {
+  canChallenge,
   cards,
   computer,
   drawsLeft,
+  formats as matchFormats,
   newGame,
   options,
   play,
   plays,
+  setNumber,
+  setWins,
   step,
   winningOptions,
   winPointInHand,
@@ -73,7 +78,7 @@ function savePrefs() {
     /* File storage can be disabled. */
   }
 }
-let game = newGame(5, true),
+let game = newGame(7, true),
   sound = prefs.sound ?? true,
   music = prefs.music ?? true,
   musicVolume = Number.isFinite(prefs.musicVolume) ? Math.max(1, Math.min(100, prefs.musicVolume)) : 45,
@@ -136,10 +141,10 @@ function layout() {
   pose('headerBand', `translate(0 ${header - 77})`)
   pose('surface', `translate(800 ${top}) scale(${zoom}) translate(-800 -129)`)
   pose('mat', `translate(0 ${floorEnd - 652})`)
-  const headerCenter = tall ? 68 : 60
+  const headerCenter = tall ? 96 : 60
   const cluster = tall ? 305 : narrow ? 173 : Math.min(boardWidth * 0.147, 287)
-  const scoreScale = tall ? 1.06 : narrow ? 0.71 : 0.83
-  const toolScale = tall ? 1.18 : narrow ? 0.91 : 1
+  const scoreScale = tall ? 1.34 : narrow ? 0.76 : 0.83
+  const toolScale = tall ? 1.42 : narrow ? 0.91 : 1
   const uiX = 1600 - start - cluster
   pose('score', `translate(${start + cluster} ${headerCenter - 66 * scoreScale}) scale(${scoreScale})`)
   pose(
@@ -170,6 +175,7 @@ function layout() {
     boardWidth,
     baseHeight,
     header,
+    headerTop: tall ? 190 : 0,
     strip,
     trayTop: floorEnd + strip,
     left: { x: narrow ? 310 : 800 - sideX, y: centerY, angle: 0, scale: narrow ? 1 : sideScale },
@@ -251,21 +257,32 @@ function updateBoard({
   scores = game.scores,
 } = {}) {
   const side = training() || phase === 'point' ? '' : scoreState(scores, game.goal)
+  // The reducer may already know the result while the shuttle is flying.
+  const index = setNumber(game) - 1
+  const wins = setWins(phase === 'point' ? game.sets : game.sets.slice(0, index))
   stage.dataset.match = side
-  $('matchCaption').textContent =
-    side === 'deuce' ? 'ÉGALITÉ' : side === 'both' ? 'POINT DÉCISIF' : 'BALLE DE MATCH'
+  $('matchCaption').textContent = pointCaption(side, wins).toUpperCase()
+  $('setColumns').setAttribute('display', training() ? 'none' : 'inline')
+  pose('liveSet', 'translate(' + (training() ? 77 : -18 + index * 61) + ' 0)')
+  $('liveLabel').textContent = training() ? 'PTS' : 'S' + (index + 1)
+  for (let i = 0; i < 3; i++) {
+    $('setColumn' + i).setAttribute('display', i === index ? 'none' : 'inline')
+    $('past' + i + 'a').textContent = game.sets[i]?.[0] ?? '–'
+    $('past' + i + 'b').textContent = game.sets[i]?.[1] ?? '–'
+  }
+  const progress = training() ? '' : 'Set ' + (index + 1) + '. Sets gagnés ' + wins.join(' à ') + '.'
   $('board').setAttribute(
     'aria-label',
-    `${player[0]} ${scores[0]}, ${player[1]} ${scores[1]}. ${caption()}. ${matchPointLabel(side, player)}`.trim(),
+    `${player[0]} ${scores[0]}, ${player[1]} ${scores[1]}. ${caption()}. ${progress} ${matchPointLabel(side, player, wins)}`.trim(),
   )
   scores.forEach((value, i) => {
     $('name' + i).textContent = player[i]
-    $('name' + i).setAttribute('font-size', player[i].length > 8 ? '19' : '23')
+    $('name' + i).setAttribute('font-size', player[i].length > 8 ? '24' : '26')
+    $('sets' + i).textContent = wins[i]
     $('score' + i).textContent = value
-    $('score' + i).setAttribute('font-size', value >= 10 ? '49' : '61')
   })
   $('goal').textContent = training() ? lesson + 1 : game.goal
-  $('goal').nextElementSibling.textContent = training() ? 'DÉFI' : 'PTS'
+  $('goal').nextElementSibling.textContent = training() ? ' / 3  ·  DÉFI' : ' PTS'
   const name = nameOf(top)
   $('prevName').textContent = name
   table.show(top)
@@ -302,8 +319,10 @@ function highlight() {
     const n = drawsLeft(game)
     const count = n + (n === 1 ? ' essai restant' : ' essais restants')
     message(game.draws === 2 ? 'Piocher · Dernière chance' : 'Piocher · ' + count, true)
-  } else if (game.top.winPoint !== undefined) {
+  } else if (canChallenge(game.top)) {
     message(nameOf(game.top) + ' · Jouez Challenge OUT')
+  } else if (game.top.move === 'joker' && hovered === null) {
+    message('Joker · Repartez du mi-court gauche ou droit')
   } else if (hovered !== null && cards[hovered][0].move === 'winPoint') {
     message(
       winningOptions(game).length ? 'Associez Point gagnant à votre coup' : 'Aucun coup technique à associer',
@@ -502,6 +521,10 @@ function submit(action, drop) {
   drag.cancel()
   closePanel(false)
   game = next
+  if (before.phase === 'set') {
+    openSet()
+    return
+  }
   const source = before.hands[seat],
     final = game.hands[seat]
   const remaining = source.filter((id) => final.includes(id))
@@ -594,6 +617,9 @@ function fresh(goal, nextMode = mode, index = 0) {
   timer = matchClock()
   showStage()
   if (training()) return lessonBrief()
+  openSet()
+}
+function openSet() {
   const serve = () => {
     opening = null
     if (local()) handoff(true)
@@ -681,7 +707,9 @@ function review(id) {
   const faces = cards[id]
   const isBonus = faces[0].move === 'winPoint'
   panel('card', cardName(id), id)
-  if (faces[0].from) {
+  if (faces[0].from && canChallenge(game.top)) {
+    add('p', 'Seul un Challenge OUT déjà en main peut contrer ce coup.')
+  } else if (faces[0].from) {
     add('p', 'Réception · ' + (game.top.to ? zones[game.top.to] : 'Mi-court au choix'))
   } else add('p', effects[faces[0].move])
   const valid = isBonus ? winningOptions(game) : options(game, id)
@@ -715,36 +743,29 @@ function review(id) {
 }
 function showPoint(animate = false) {
   const won = game.server === 0,
-    over = game.phase === 'over'
-  panel(
-    'point',
-    local()
-      ? over
-        ? player[game.server] + ' gagne !'
-        : 'Point pour le joueur ' + (game.server + 1)
-      : over
-        ? won
-          ? 'Victoire !'
-          : 'Défaite'
-        : won
-          ? 'Point pour vous !'
-          : 'Point pour l’ordinateur',
-  )
+    over = game.phase === 'over',
+    endSet = game.phase === 'set',
+    wins = setWins(game.sets)
+  let title = won ? 'Point pour vous !' : 'Point pour l’ordinateur'
+  if (endSet) title = won ? 'Set gagné !' : 'Set perdu'
+  if (over) title = won ? 'Victoire !' : 'Défaite'
+  if (local()) {
+    const name = player[game.server]
+    title = over ? name + ' gagne !' : (endSet ? 'Set' : 'Point') + ' pour le ' + name.toLowerCase()
+  }
+  panel('point', title)
+  modal.toggleAttribute('data-set', endSet)
 
   if (!over) {
     const side = scoreState(game.scores, game.goal)
     const line = add('div', '')
     line.className = 'nextServe'
-    if (side) add('strong', matchPointLabel(side, player), line)
-    line.append(
-      local()
-        ? player[game.server] + ' sert au prochain échange.'
-        : won
-          ? 'Vous servez au prochain échange.'
-          : 'L’ordinateur sert au prochain échange.',
-    )
+    if (side) add('strong', matchPointLabel(side, player, wins), line)
+    if (endSet) add('strong', game.sets.length === 2 ? 'Set décisif' : 'Deuxième set', line)
+    const server = local() ? player[game.server] + ' sert' : won ? 'Vous servez' : 'L’ordinateur sert'
+    line.append(server + (endSet ? ' en premier.' : ' au prochain échange.'))
   }
-  const next = button(over ? 'Revanche' : 'Échange suivant', () =>
+  const next = button(over ? 'Revanche' : endSet ? 'Set suivant' : 'Échange suivant', () =>
     over ? fresh(game.goal) : submit({ type: 'next' }),
   )
   if (over) {
@@ -757,10 +778,19 @@ function showPoint(animate = false) {
     modal,
     describePoint(game, player),
     player,
-    game.scores,
+    over || endSet ? wins : game.scores,
     game.server,
     animate === true && !reduced,
-    over ? { ...matchStats(game.history), time: timer.display(), mode: caption(), goal: game.goal } : null,
+    over
+      ? {
+          ...matchStats(game.history),
+          time: timer.display(),
+          mode: caption(),
+          goal: game.goal,
+          sets: game.sets,
+        }
+      : null,
+    endSet ? game.sets : null,
   )
   next.focus({ preventScroll: true })
 }
@@ -806,7 +836,7 @@ function historyPanel() {
   for (const entry of game.history.slice().reverse()) {
     const text =
       entry.move === 'point'
-        ? 'Point · ' + entry.score
+        ? 'Set ' + entry.set + ' · ' + entry.score
         : entry.move === 'draw'
           ? 'Pioche'
           : shotName(entry.move, entry.from, entry.winPoint) + (entry.zone ? ' · ' + zones[entry.zone] : '')
@@ -857,7 +887,7 @@ function rules() {
   )
   add(
     'p',
-    'Pour gagner, atteignez au moins le score choisi (5, 11 ou 21) avec deux points d’avance. À 20–20, vous pouvez gagner 22–20. À 29–29, le prochain point décide du match.',
+    'Gagnez deux sets de 7, 15 ou 21 points. Il faut deux points d’avance, sauf à 29–29 où le prochain point décide du set. Le vainqueur du set sert en premier après une nouvelle distribution.',
   )
   add(
     'p',
@@ -879,7 +909,7 @@ function rules() {
   )
   add(
     'p',
-    'Après un coup, le jeu complète votre main uniquement si elle passe sous sept cartes. Sans retour possible, piochez une carte à la fois, jusqu’à trois fois, sans dépasser dix cartes. Arrêtez dès que vous pouvez jouer.',
+    'Après un coup, le jeu complète votre main uniquement si elle passe sous sept cartes. Sans retour possible, piochez jusqu’à trois fois, même avec dix cartes ou plus. Arrêtez dès que vous pouvez jouer.',
     rally,
   )
   add(
@@ -915,7 +945,7 @@ function formats(complete = false) {
   else $('close').hidden = true
   const choices = add('div', '')
   choices.className = 'pages'
-  for (const n of [5, 11, 21]) button(n + ' points', () => fresh(n), 'sub', choices)
+  for (const n of matchFormats) button(n + ' points', () => fresh(n), 'sub', choices)
   button('Annuler', complete ? showPoint : pause, 'sub')
 }
 function pause() {
@@ -935,6 +965,7 @@ function pause() {
           game.goal +
           ' points',
   )
+  if (!training()) content.append(setTable(player, [...game.sets.slice(0, setNumber(game) - 1), game.scores]))
   switches()
   button('Reprendre', () => closePanel())
   const row = add('div', '')
@@ -1119,7 +1150,7 @@ function menu(keep) {
   if (keep) {
     $('resumeGame').querySelector('small').textContent = training()
       ? lessons[lesson].title
-      : caption() + ' · ' + game.scores.join(' – ')
+      : caption() + ' · Set ' + setNumber(game) + ' · ' + game.scores.join(' – ')
     $('resumeGame').focus({ preventScroll: true })
   } else {
     waiting = null
@@ -1141,12 +1172,10 @@ function startMode(kind) {
       ? 'L’ordinateur sert en premier. Il faut deux points d’avance pour gagner, sauf à 29–29.'
       : 'Joueur 1 à gauche, joueur 2 à droite. Passez-vous l’écran entre les tours, les mains seront masquées.',
   )
-  for (const [n, title] of [
-    [5, 'Match express'],
-    [11, 'Demi-set'],
-    [21, 'Jeu original'],
-  ]) {
-    const pick = button('', () => fresh(n, kind), n === 5 ? 'pickSize confirm' : 'pickSize sub')
+  add('strong', 'Deux sets gagnants').className = 'modeNote'
+  for (const [i, n] of matchFormats.entries()) {
+    const title = ['Match express', 'Match club', 'Match classique'][i]
+    const pick = button('', () => fresh(n, kind), i === 0 ? 'pickSize confirm' : 'pickSize sub')
     add('b', title, pick)
     add('span', n + ' points', pick)
   }
@@ -1157,7 +1186,8 @@ function handoff(service = false, scores = game.scores) {
   setPhase('handoff', { handIds: [], rivalCount: 0, scores })
   message('')
   panel('handoff', player[seat])
-  if (stage.dataset.match) add('strong', matchPointLabel(stage.dataset.match, player)).className = 'modeNote'
+  if (stage.dataset.match)
+    add('strong', matchPointLabel(stage.dataset.match, player, setWins(game.sets))).className = 'modeNote'
   add('p', 'Passez l’écran au joueur ' + (seat + 1) + '. Votre camp est à ' + (seat ? 'droite.' : 'gauche.'))
   button('Voir ma main', () => {
     closePanel(false)
@@ -1197,7 +1227,7 @@ function lessonResult(ok) {
   add('p', ok ? lessons[lesson].answer : lessons[lesson].task)
   if (!ok) button('Réessayer', () => fresh(5, mode, lesson))
   else if (lesson < 2) button('Défi suivant', () => fresh(5, mode, lesson + 1))
-  else button('Jouer en solo', () => fresh(5, 'solo'))
+  else button('Jouer en solo', () => fresh(matchFormats[0], 'solo'))
   button('Menu principal', () => menu(false), 'sub')
 }
 

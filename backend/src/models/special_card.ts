@@ -11,26 +11,21 @@ export class SpecialCard extends Card {
 
   public isCardPlayable(card: Card): boolean {
     if (card instanceof SpecialCard) {
-      if (this.getDescription() === "winPoint") {
-        // si la carte au dessus est une winPoint
-        return card.getDescription() === "calledOut";
-      } else {
-        return false;
-      }
+      return this.description === "calledOut" &&
+        (card.description === "winPoint" || card.description === "winningSmash");
     } else if (card instanceof TechnicalShot) {
       if (this.getDescription() === "serveOut") {
         return card.getType() === "serve";
-      } else if (this.getDescription() === "calledOut") {
-        return card.getType() === "technical";
       } else if (this.getDescription() === "winningSmash") {
         return (
           card.current_shot === "clear" ||
+          card.current_shot === "lob" ||
           card.current_shot === "lift" ||
           card.current_shot === "defense" ||
           card.current_shot === "long_serv"
         );
       } else if (this.getDescription() === "joker") {
-        return card.getType() === "technical";
+        return card.getType() === "technical" || card.getType() === "serve";
       } else if (this.getDescription() === "winPoint") {
         return false;
       }

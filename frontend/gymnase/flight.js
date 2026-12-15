@@ -62,7 +62,7 @@ export function createCourt() {
       const u = 1 - (1 - t) ** (face.move === 'smash' ? 1.8 : 1.43)
       const x = start[0] + dx * u,
         y = start[1] + dy * u
-      const loft = ['clear', 'long_serv', 'defense', 'lift'].includes(face.move)
+      const loft = ['clear', 'lob', 'long_serv', 'defense', 'lift'].includes(face.move)
         ? 1
         : face.move === 'smash'
           ? 0.38

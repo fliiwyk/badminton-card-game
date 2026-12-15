@@ -127,12 +127,8 @@ export class Match {
     } else if (topCard instanceof SpecialCard) {
       const topDescription = topCard.getDescription();
   
-      if (topDescription === "winPoint") {
-        if (card instanceof SpecialCard) {
-          card.isPlayable = card.getDescription() === "calledOut";
-        } else {
-          card.isPlayable = false;
-        }
+      if (topDescription === "winPoint" || topDescription === "winningSmash") {
+        card.isPlayable = card instanceof SpecialCard && card.isCardPlayable(topCard);
       } else if (topDescription === "joker") {
         if (card instanceof TechnicalShot) {
           const positions = [
@@ -140,7 +136,7 @@ export class Match {
             card.getsecondPosition()
           ];
           card.isPlayable =
-            positions.includes("middleLeft") || positions.includes("middleRight");
+            card.getType() === "technical" && (positions.includes("midLeft") || positions.includes("midRight"));
         } else {
           card.isPlayable = false;
         }

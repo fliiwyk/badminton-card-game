@@ -1,5 +1,6 @@
 import { shotName } from '../src/game/labels'
 import { icon } from './home'
+import { setTable } from '../gymnase/sets'
 
 // The public top card remains the scoring stroke even if the rally ends on a draw.
 // OUT, on the other hand, is itself the last card. Its target is in the public log.
@@ -34,13 +35,13 @@ export function describePoint(game, names) {
     case 'winningSmash':
       return single(
         (previousName ? 'Après « ' + previousName + ' », cette' : 'Cette') +
-          ' carte spéciale donne immédiatement le point.',
+          ' carte spéciale remporte le point en l’absence de Challenge OUT.',
       )
     default:
       if (game.draws === 3)
         return single(loser + (you ? ' n’avez' : ' n’a') + ' trouvé aucun retour en trois pioches.')
       if (!game.deck.length) return single('La pioche est vide et aucun retour n’est possible.')
-      return single(loser + (you ? ' avez' : ' a') + ' dix cartes en main et aucun retour possible.')
+      return single(game.pointReason)
   }
 }
 
@@ -59,12 +60,18 @@ function finalScore(stats, names, score, cards, info) {
   strip.className = 'pointStrip'
   strip.setAttribute('role', 'img')
   strip.setAttribute('aria-label', 'Points dans l’ordre du match. ' + points.map((p) => names[p]).join(', '))
-  const tally = [0, 0]
+  let tally = [0, 0],
+    set = 0
   for (const p of points) {
     tally[p]++
     const mark = document.createElement('span')
     mark.dataset.side = p
-    mark.title = names[p] + ' · ' + tally.join(' – ')
+    mark.title = 'Set ' + (set + 1) + ' · ' + names[p] + ' · ' + tally.join(' – ')
+    if (tally.every((v, i) => stats.sets[set][i] === v)) {
+      tally = [0, 0]
+      set++
+      if (set < stats.sets.length) mark.className = 'setBreak'
+    }
     strip.append(mark)
   }
   const rows = document.createElement('div')
@@ -87,10 +94,10 @@ function finalScore(stats, names, score, cards, info) {
   const record = document.createElement('div')
   record.className = 'rallyRecord'
   record.innerHTML = `Plus long échange · <b>${longest} coup${longest > 1 ? 's' : ''}</b>`
-  score.after(strip, rows, record)
+  score.after(setTable(names, stats.sets), strip, rows, record)
 }
 
-export function revealPoint(modal, summary, names, scores, winner, animate, stats) {
+export function revealPoint(modal, summary, names, scores, winner, animate, stats, sets) {
   const box = modal.querySelector('.paperBox')
   const cards = document.createElement('div')
   cards.id = 'pointCards'
@@ -129,6 +136,7 @@ export function revealPoint(modal, summary, names, scores, winner, animate, stat
   info.append(title, detail)
   content.prepend(result, info)
   if (stats) finalScore(stats, names, result, cards, info)
+  else if (sets) result.after(setTable(names, sets))
   if (!animate || !cards.animate) return
 
   // Project each face from its last position on the table into its final slot.

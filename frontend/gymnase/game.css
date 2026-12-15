@@ -185,6 +185,37 @@ button:focus-visible {
   fill: #102c3b;
   fill-opacity: 0.31;
 }
+.setTable {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+  font-size: clamp(14px, 2dvh, 19px);
+}
+.setTable :is(th, td) {
+  padding: clamp(2px, 0.4dvh, 5px) 4px;
+  text-align: center;
+}
+.setTable th:first-child {
+  text-align: left;
+}
+.setTable thead th {
+  text-transform: uppercase;
+  font-size: 0.8em;
+  letter-spacing: 0.05em;
+  opacity: 0.8;
+}
+.setTable tr {
+  border-bottom: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 18%, transparent);
+}
+.setTable td {
+  width: 19%;
+  opacity: 0.68;
+}
+.setTable td.leading {
+  opacity: 1;
+  font-weight: 800;
+}
 #hand .lift {
   transition: transform 0.16s ease-out;
 }

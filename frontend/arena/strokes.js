@@ -19,17 +19,12 @@ const strokes = {
   winningSmash: { time: 385, height: 0.13, drag: 1.25, spin: 2.6 },
   slice: { time: 800, height: 0.32, drag: 1.84, spin: 4.75 },
 }
-function kindOf({ move, from }) {
-  if (move === 'drop' && from.startsWith('short')) return 'netDrop'
-  if (move === 'clear' && from.startsWith('mid')) return 'lob'
-  return move
-}
 function point(zone, side) {
   const { x, y } = position(zone, side)
   return [260 + x * 1080, 150 + y * 454]
 }
 export function shot(face, receiver, previous) {
-  const kind = kindOf(face)
+  const kind = face.move
   if (kind === 'calledOut') return { kind, ms: 0, challenged: shot(previous, 1 - receiver) }
   if (kind === 'serveOut' && previous) {
     const service = shot(previous, 1 - receiver)
@@ -44,7 +39,7 @@ export function shot(face, receiver, previous) {
   const smash = kind === 'smash' || kind === 'winningSmash'
   // Card 53 has no destination on paper. Its illustration gets a straight
   // finish from the actual reception point. Never assign a zone to the game.
-  const from = face.from ?? previous.to
+  const from = face.from ?? face.smashFrom ?? previous.to
   const to = face.to ?? (from.endsWith('Left') ? 'midRight' : 'midLeft')
   const start = point(from, 1 - receiver)
   const end = point(to, receiver)

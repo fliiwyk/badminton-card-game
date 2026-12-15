@@ -6,7 +6,7 @@ import { matchClock, matchPoint, matchPointLabel, matchStats, scoreState } from 
 import { musicLevel } from './mix.js'
 
 test('Chaque format annonce les balles de match des deux côtés avant le point décisif', () => {
-  for (const goal of [5, 11, 21]) {
+  for (const goal of [7, 15, 21]) {
     const n = goal - 1
     assert.equal(matchPoint([n - 1, n - 1], goal), '')
     assert.equal(matchPoint([n, 0], goal), 'left')
@@ -20,9 +20,11 @@ test('Chaque format annonce les balles de match des deux côtés avant le point 
     assert.equal(matchPoint([n, goal + 1], goal), '')
   }
   const solo = ['Vous', 'Ordinateur']
-  assert.equal(matchPointLabel('left', solo), 'Balle de match pour vous')
-  assert.equal(matchPointLabel('right', solo), 'Balle de match pour l’ordinateur')
-  assert.equal(matchPointLabel('right', ['Joueur 1', 'Joueur 2']), 'Balle de match pour le joueur 2')
+  assert.equal(matchPointLabel('left', solo, [0, 0]), 'Balle de set pour vous')
+  assert.equal(matchPointLabel('right', solo, [1, 0]), 'Balle de set pour l’ordinateur')
+  assert.equal(matchPointLabel('left', solo, [1, 0]), 'Balle de match pour vous')
+  assert.equal(matchPointLabel('right', solo, [0, 1]), 'Balle de match pour l’ordinateur')
+  assert.equal(matchPointLabel('right', ['Joueur 1', 'Joueur 2'], [1, 1]), 'Balle de match pour le joueur 2')
   assert.match(matchPointLabel('deuce', solo), /Égalité/)
   assert.equal(scoreState([28, 28], 21), 'deuce')
   assert.equal(scoreState([28, 29], 21), 'right')
@@ -53,9 +55,25 @@ test('Le OUT annule le point gagnant, sans ajouter de frappe au service, à l’
   })
 })
 
+test('Un OUT sur Smash gagnant conserve la frappe et attribue le point et le challenge au réceptionneur', () => {
+  const game = newGame(7, true)
+  game.hands[0] = [53, 7, 8, 10, 11, 12, 14]
+  game.hands[1] = [50, 6, 9, 13, 15, 16, 17]
+  const smash = step(game, play(cards[53][0]))
+  const res = step(smash, play(cards[50][0]))
+  assert.deepEqual(matchStats(res.history), {
+    hits: [1, 1],
+    winners: [0, 0],
+    outs: [0, 1],
+    longest: 2,
+    points: [1],
+  })
+})
+
 test('Le smash spécial compte pour une frappe gagnante, les pioches et décisions pour aucune', () => {
   const g = newGame(5, true)
   g.hands[0] = [53, 7, 8, 10, 11, 12, 14]
+  g.hands[1] = [5, 6, 9, 13, 15, 16, 17]
   const first = step(g, play(cards[53][0]))
   const next = newGame(5, true)
   next.hands[0] = [7, 8, 10, 11, 12, 14, 15]
@@ -77,7 +95,7 @@ test('Les segments du bilan correspondent au score et à l’ordre des points d�
   let g = newGame(21)
   const expected = []
   for (let i = 0; i < 3000 && g.phase !== 'over'; i++) {
-    g = step(g, g.phase === 'point' ? { type: 'next' } : computer(g))
+    g = step(g, g.phase === 'rally' ? computer(g) : { type: 'next' })
     if (g.phase !== 'rally') expected.push(g.server)
   }
   assert.equal(g.phase, 'over')
@@ -85,8 +103,9 @@ test('Les segments du bilan correspondent au score et à l’ordre des points d�
   assert.deepEqual(points, expected)
   assert.ok(longest >= 1 && longest <= hits[0] + hits[1])
   for (const side of [0, 1]) {
-    assert.equal(points.filter((s) => s === side).length, g.scores[side])
-    assert.ok(winners[side] + outs[side] <= g.scores[side])
+    const total = g.sets.reduce((sum, score) => sum + score[side], 0)
+    assert.equal(points.filter((s) => s === side).length, total)
+    assert.ok(winners[side] + outs[side] <= total)
   }
 })
 

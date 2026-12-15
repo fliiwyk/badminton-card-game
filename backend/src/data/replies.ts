@@ -1,16 +1,18 @@
 // Each card face must satisfy both the received shot and the landing zone.
 export const replies = {
-  short_serv: ["drive", "block", "lift", "attack"],
+  short_serv: ["drive", "block", "lob", "attack"],
   long_serv: ["clear", "drop", "slice", "smash"],
-  drop: ["drop", "lift", "rush", "drive"],
+  drop: ["netDrop", "lift", "rush", "drive"],
+  netDrop: ["netDrop", "lift", "rush"],
   lift: ["clear", "drop", "slice", "smash"],
-  drive: ["drive", "block", "lift", "attack", "defense", "drop"],
-  block: ["drop", "lift", "rush"],
+  lob: ["clear", "drop", "slice", "smash"],
+  drive: ["drive", "block", "lob", "attack", "defense", "drop"],
+  block: ["netDrop", "lift", "rush"],
   clear: ["clear", "slice", "smash", "drop"],
-  slice: ["drop", "lift", "drive"],
-  smash: ["defense", "block", "lift"],
-  rush: ["block", "lift", "defense", "drive"],
-  attack: ["block", "lift", "defense", "drive"],
+  slice: ["netDrop", "lift", "drive"],
+  smash: ["defense", "block", "lob", "lift"],
+  rush: ["block", "lob", "lift", "defense", "drive"],
+  attack: ["block", "lob", "lift", "defense", "drive"],
   defense: ["clear", "drop", "slice", "smash"],
 } as const;
 

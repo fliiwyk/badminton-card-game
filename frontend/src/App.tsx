@@ -21,12 +21,15 @@ import {
   cards,
   computer,
   drawsLeft,
+  formats,
   legal,
   newGame,
   options,
   other,
   play,
   plays,
+  setWins,
+  setNumber,
   step,
   zones,
   type Action,
@@ -101,7 +104,7 @@ function Rules({ top }: { top: Face }) {
       </p>
       <h3>Remporter le point</h3>
       <p>
-        Sans réponse, piochez une carte à la fois, jusqu’à trois fois, sans dépasser dix cartes. Si aucun
+        Sans réponse, piochez une carte à la fois, jusqu’à trois fois, même au-delà de dix cartes. Si aucun
         retour ne convient, le point va à l’adversaire. Certaines cartes spéciales permettent aussi de
         conclure l’échange.
       </p>
@@ -109,8 +112,7 @@ function Rules({ top }: { top: Face }) {
       <p>
         Le gagnant du point sert. Le service est automatique, à droite si son score est pair, à gauche s’il
         est impair. Chacun garde sa main entre les échanges. Le jeu la complète uniquement si elle passe sous
-        sept cartes. Pour gagner, atteignez au moins le score choisi avec deux points d’avance. À 29–29, le
-        prochain point décide du match.
+        sept cartes. Gagnez deux sets avec deux points d’avance. À 29–29, le prochain point décide du set.
       </p>
       <details>
         <summary>Les cinq cartes spéciales</summary>
@@ -208,7 +210,7 @@ function Score({ game }: { game: Game }) {
       <strong key={'me' + game.scores[0]}>{game.scores[0]}</strong>
       <span className="goal">
         <Trophy />
-        {game.goal} pts
+        Set {setNumber(game)} · {game.goal} pts
       </span>
       <strong key={'ai' + game.scores[1]}>{game.scores[1]}</strong>
       <div className="team ai">
@@ -382,7 +384,7 @@ function App() {
       if (
         e.key === ' ' &&
         (showPoint || !(e.target instanceof HTMLButtonElement)) &&
-        (draw || (showPoint && phase === 'point'))
+        (draw || (showPoint && (phase === 'point' || phase === 'set')))
       ) {
         e.preventDefault()
         submit({ type: draw ? 'draw' : 'next' })
@@ -610,7 +612,7 @@ function App() {
           <div className="newMatch">
             <h3>Nouvelle partie</h3>
             <div className="scores">
-              {[5, 11, 21].map((n) => (
+              {formats.map((n) => (
                 <button key={n} aria-pressed={goal === n} onClick={() => setGoal(n)}>
                   {n} points
                 </button>
@@ -681,20 +683,29 @@ function App() {
               ? game.server === 0
                 ? 'Victoire !'
                 : 'Défaite'
-              : game.server === 0
-                ? 'Point pour vous !'
-                : 'Point pour l’IA'
+              : phase === 'set'
+                ? game.server === 0
+                  ? 'Set gagné !'
+                  : 'Set perdu'
+                : game.server === 0
+                  ? 'Point pour vous !'
+                  : 'Point pour l’IA'
           }
         >
           <div className="result">
             <p>{game.pointReason}</p>
             <Score game={game} />
+            {game.sets.length > 0 && (
+              <p>
+                Sets {setWins(game.sets).join(' – ')} · {game.sets.map((s) => s.join(' – ')).join(' / ')}
+              </p>
+            )}
             {phase !== 'over' && <p>{game.server === 0 ? 'À vous de servir.' : 'L’IA prend le service.'}</p>}
             <button
               className="primary"
               onClick={() => (phase === 'over' ? restart() : submit({ type: 'next' }))}
             >
-              {phase === 'over' ? 'Rejouer' : 'Échange suivant'}
+              {phase === 'over' ? 'Rejouer' : phase === 'set' ? 'Set suivant' : 'Échange suivant'}
             </button>
           </div>
         </Modal>

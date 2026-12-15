@@ -94,7 +94,7 @@ export function buildArena(host: HTMLDivElement) {
       a.set((from.x - 0.5) * 1000, (0.5 - from.y) * 500, 0)
       b.set((to.x - 0.5) * 1000, (0.5 - to.y) * 500, 0)
       instant = reduce
-      loft = ['long_serv', 'lift', 'clear', 'defense'].includes(face.move) ? 1.05 : 0.45
+      loft = ['long_serv', 'lift', 'lob', 'clear', 'defense'].includes(face.move) ? 1.05 : 0.45
       start = performance.now()
       render()
     },

@@ -56,18 +56,26 @@ export function createCardTable() {
   }
   function inHand(i, n) {
     const { narrow, baseHeight, boardWidth, trayTop } = layout
-    if (narrow) {
-      const height = baseHeight - trayTop - (layout.tall ? 104 : 75)
-      const single = Math.min(1165 / (n * 383), height / 590)
-      const double = Math.min(1165 / (Math.ceil(n / 2) * 383), height / 1150)
-      const oneRow = single >= double
-      const cols = oneRow ? n : Math.ceil(n / 2)
-      const scale = Math.max(single, double)
-      const rowH = Math.min(height / 2, scale * 590)
-      const count = i < cols ? cols : n - cols
+    // Fit all cards, even after several unsuccessful runs of three draws.
+    if (narrow || n > 10) {
+      const height = baseHeight - trayTop - (layout.tall ? 104 : narrow ? 75 : 60)
+      const width = narrow ? 1165 : boardWidth - 94
+      let scale = 0,
+        cols = n
+      for (let rows = 1; rows <= n; rows++) {
+        const columns = Math.ceil(n / rows)
+        const fit = Math.min(width / (columns * 392), height / (rows * 590))
+        if (fit > scale) {
+          scale = fit
+          cols = columns
+        }
+        if (height / (rows * 590) <= scale) break
+      }
+      const row = Math.floor(i / cols)
+      const count = Math.min(cols, n - row * cols)
       return {
         x: 800 + ((i % cols) - (count - 1) / 2) * scale * 392,
-        y: trayTop + height / 2 + (oneRow ? 0 : ((i < cols ? -1 : 1) * rowH) / 2),
+        y: trayTop + height / 2 + (row - (Math.ceil(n / cols) - 1) / 2) * scale * 590,
         angle: 0,
         scale,
       }
@@ -87,15 +95,16 @@ export function createCardTable() {
   // Never pass the opponent's card identities to this view. A played card
   // leaves from the left of the fan and replacements join on the right.
   function rivalPose(i, n) {
-    const { header, boardWidth, tall, narrow } = layout
+    const { header, headerTop = 140, boardWidth, tall, narrow } = layout
     const available = tall ? boardWidth - 108 : narrow ? boardWidth - 718 : boardWidth - 902
-    const scale = Math.min(tall ? (header - 154) / 545 : 0.19, available / (n * 345))
+    const scale = Math.min(tall ? (header - headerTop - 16) / 545 : 0.19, available / (n * 345))
     const d = i - (n - 1) / 2
     const spacing = Math.min(scale * 405, (available - 380 * scale) / Math.max(1, n - 1))
+    const fan = d * Math.min(1, 9 / Math.max(1, n - 1))
     return {
       x: 800 + d * spacing,
-      y: (tall ? (header + 140) / 2 : 64) - d * d * 0.39,
-      angle: -d * 1.35,
+      y: (tall ? (header + headerTop) / 2 : 64) - fan * fan * 0.39,
+      angle: -fan * 1.35,
       scale,
     }
   }

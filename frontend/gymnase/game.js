@@ -1,14 +1,19 @@
 import { mountBoard, cardName, nameOf } from './artwork'
 import { createCourt } from './flight'
 import { createCardTable } from './card-motion'
+import { setTable } from './sets'
 import {
+  canChallenge,
   cards,
   computer,
   drawsLeft,
+  formats as matchFormats,
   newGame,
   options,
   play,
   plays,
+  setWins,
+  setNumber,
   step,
   winningOptions,
   winPointInHand,
@@ -33,7 +38,7 @@ const modal = $('modal'),
   hand = $('hand'),
   content = $('content')
 const player = ['Vous', 'Ordinateur']
-let game = newGame(5, true),
+let game = newGame(7, true),
   sound = true,
   quick = false,
   reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -180,7 +185,9 @@ function updateBoard({
     'aria-label',
     'Badminton. Vous ' + scores[0] + ', Ordinateur ' + scores[1] + '. Partie en ' + game.goal + ' points.',
   )
+  const wins = setWins(phase === 'point' ? game.sets : game.sets.slice(0, setNumber(game) - 1))
   scores.forEach((value, i) => {
+    $('sets' + i).textContent = wins[i] + (wins[i] > 1 ? ' SETS' : ' SET')
     $('score' + i).textContent = value
     $('score' + i).setAttribute('font-size', value >= 10 ? '60' : '80')
   })
@@ -218,7 +225,7 @@ function highlight() {
   if (canDraw()) {
     const n = drawsLeft(game)
     message('Piocher · ' + n + (n === 1 ? ' essai restant' : ' essais restants'), true)
-  } else if (game.top.winPoint !== undefined) {
+  } else if (canChallenge(game.top)) {
     message(nameOf(game.top) + ' · Jouez Challenge OUT')
   } else if (hovered !== null && cards[hovered][0].move === 'winPoint') {
     message(
@@ -319,6 +326,7 @@ function submit(action) {
   if (next === before) return
   closePanel(false)
   game = next
+  if (before.phase === 'set') return receive()
   const source = before.hands[0],
     final = game.hands[0]
   const remaining = source.filter((id) => final.includes(id))
@@ -381,7 +389,7 @@ function fresh(goal) {
 function selectCard(id) {
   if (!isHuman() || !game.hands[0].includes(id)) return
   const valid = options(game, id)
-  if (quick && valid.length === 1 && (!valid[0].from || winPointInHand(game) === undefined)) {
+  if (quick && valid.length === 1 && valid[0].from && winPointInHand(game) === undefined) {
     submit(play(valid[0]))
     return
   }
@@ -439,7 +447,9 @@ function review(id) {
   const faces = cards[id]
   const isBonus = faces[0].move === 'winPoint'
   panel('card', cardName(id), id)
-  if (faces[0].from) {
+  if (faces[0].from && canChallenge(game.top)) {
+    add('p', 'Seul un Challenge OUT déjà en main peut contrer ce coup.')
+  } else if (faces[0].from) {
     add('p', 'Réception · ' + (game.top.to ? zones[game.top.to] : 'Mi-court au choix'))
   } else add('p', effects[faces[0].move])
   const valid = isBonus ? winningOptions(game) : options(game, id)
@@ -474,11 +484,26 @@ function review(id) {
 function showPoint() {
   const won = game.server === 0,
     over = game.phase === 'over'
-  panel('point', over ? (won ? 'Victoire !' : 'Défaite') : won ? 'Point pour vous !' : 'Point pour l’ordinateur')
-  add('div', game.scores.join(' – ')).className = 'bigScore'
+  const endSet = game.phase === 'set'
+  panel(
+    'point',
+    over
+      ? won
+        ? 'Victoire !'
+        : 'Défaite'
+      : endSet
+        ? won
+          ? 'Set gagné !'
+          : 'Set perdu'
+        : won
+          ? 'Point pour vous !'
+          : 'Point pour l’ordinateur',
+  )
+  add('div', (over || endSet ? setWins(game.sets) : game.scores).join(' – ')).className = 'bigScore'
+  if (over || endSet) content.append(setTable(player, game.sets))
   add('p', game.pointReason)
   if (!over) add('p', won ? 'Vous servez au prochain échange.' : 'L’ordinateur sert au prochain échange.')
-  button(over ? 'Rejouer' : 'Échange suivant', () =>
+  button(over ? 'Rejouer' : endSet ? 'Set suivant' : 'Échange suivant', () =>
     over ? fresh(game.goal) : submit({ type: 'next' }),
   ).focus({ preventScroll: true })
   if (over) button('Changer de format', () => formats(true), 'sub')
@@ -525,7 +550,7 @@ function historyPanel() {
   for (const entry of game.history.slice().reverse()) {
     const text =
       entry.move === 'point'
-        ? 'Point · ' + entry.score
+        ? 'Set ' + entry.set + ' · ' + entry.score
         : entry.move === 'draw'
           ? 'Pioche'
           : shotName(entry.move, entry.from, entry.winPoint) + (entry.zone ? ' · ' + zones[entry.zone] : '')
@@ -572,9 +597,9 @@ function rules() {
   )
   add(
     'p',
-    'Sans retour possible, piochez jusqu’à trois fois. Si vous restez bloqué, votre adversaire marque. Pour gagner, atteignez au moins ' +
+    'Sans retour possible, piochez jusqu’à trois fois. Si vous restez bloqué, votre adversaire marque. Pour gagner, remportez deux sets de ' +
       game.goal +
-      ' points avec deux points d’avance. À 29–29, le prochain point décide du match.',
+      ' points avec deux points d’avance. À 29–29, le prochain point décide du set.',
   )
   add(
     'p',
@@ -596,7 +621,7 @@ function rules() {
   )
   add(
     'p',
-    'Après un coup, le jeu complète votre main uniquement si elle passe sous sept cartes. Sans retour possible, piochez une carte à la fois, jusqu’à trois fois, sans dépasser dix cartes. Arrêtez dès que vous pouvez jouer.',
+    'Après un coup, le jeu complète votre main uniquement si elle passe sous sept cartes. Sans retour possible, piochez jusqu’à trois fois, même avec dix cartes ou plus. Arrêtez dès que vous pouvez jouer.',
     rally,
   )
   add(
@@ -631,12 +656,13 @@ function formats(complete = false) {
   else $('close').hidden = true
   const choices = add('div', '')
   choices.className = 'pages'
-  for (const n of [5, 11, 21]) button(n + ' points', () => fresh(n), 'sub', choices)
+  for (const n of matchFormats) button(n + ' points', () => fresh(n), 'sub', choices)
   button('Annuler', complete ? showPoint : pause, 'sub')
 }
 function pause() {
   panel('pause', 'Temps mort')
   add('p', 'Vous ' + game.scores[0] + ' – ' + game.scores[1] + ' Ordinateur · ' + game.goal + ' points')
+  content.append(setTable(player, [...game.sets.slice(0, setNumber(game) - 1), game.scores]))
   toggle('Jouer en un clic si le choix est unique', quick, (value) => (quick = value))
   toggle('Réduire les animations', reduced, (value) => (reduced = value))
   button('Reprendre', () => closePanel())

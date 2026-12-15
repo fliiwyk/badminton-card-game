@@ -17,26 +17,28 @@ L’export contient les images, le modèle, les polices et le code du jeu. Il ne
 
 ## Modes
 
-- **Jouer en solo** lance une partie en 5, 11 ou 21 points contre l’ordinateur. La distribution est aléatoire.
+- **Jouer en solo** lance un match en deux sets gagnants de 7, 15 ou 21 points contre l’ordinateur. La distribution est aléatoire.
 - **Duel local** fait jouer deux personnes à tour de rôle sur un seul appareil. Le joueur 1 a le camp gauche et le joueur 2 le camp droit. Après un changement de joueur, les deux mains sont masquées. Le nouveau joueur choisit « Voir ma main » pour retrouver ses cartes en bas de l’écran. Le haut montre uniquement les dos de la main adverse.
 - **Entraînement** propose trois exercices avec des distributions préparées à partir des 53 cartes. Chaque défi se termine après une tentative. Le moteur valide l’action suivant les [mêmes règles](../../REGLES.md) qu’en match. Les défis abordent l’amorti, le slice accompagné de Point gagnant et la réponse avec Challenge OUT.
 
-Au début du match ou d’une revanche, la distribution dure 1,96 seconde. Espace ou Échap permet de la passer. L’option « Réduire les animations » la désactive. Les défis, la reprise et les échanges suivants démarrent directement.
+Au début de chaque set, la distribution dure 1,96 seconde. Espace ou Échap permet de la passer. L’option « Réduire les animations » la désactive. Les défis, la reprise et les échanges suivants démarrent directement.
 
 Le bouton Collection ouvre le Smash de la page 14. Les flèches permettent ensuite de parcourir les 53 cartes. Pendant un échange, cliquer sur le dernier coup donne accès aux réponses possibles et à l’historique.
 
-Après un point, la dernière carte jouée s’agrandit à côté du score. Les deux cartes d’une combinaison restent visibles ensemble. Pour un Challenge OUT, le texte précise quel coup a été contesté. Seul « Échange suivant » permet de poursuivre. Pour rejoindre le menu en cours de match, ouvrez la pause au moment de choisir une carte. En fin de match, vous pouvez rejouer, changer de format ou quitter. L’option « Réduire les animations » affiche directement ce résultat.
+Après un point, la dernière carte jouée s’agrandit à côté du score. Les deux cartes d’une combinaison restent visibles ensemble. Pour un Challenge OUT, le texte précise quel coup a été contesté. Choisissez « Échange suivant » ou « Set suivant » si le set vient de se terminer. Pour rejoindre le menu en cours de match, ouvrez la pause au moment de choisir une carte. En fin de match, vous pouvez rejouer, changer de format ou quitter. L’option « Réduire les animations » affiche directement ce résultat.
 
-## Balle de match et bilan
+## Tableau des sets et bilan
 
-En solo et en duel, le tableau annonce **Balle de match** quand un joueur peut conclure au prochain point. La couleur indique ce joueur. À **20–20**, l’annonce devient **Égalité**. À 21–20, le joueur en tête a balle de match. Il peut l’emporter 22–20 ou revenir à égalité à 21–21. À 29–29, le **Point décisif** donne la victoire au premier à 30. Les formats courts appliquent aussi les deux points d’écart à partir de 4–4 et 10–10.
+En solo et en duel, le premier à remporter deux sets gagne. Le tableau affiche les points de chaque set et le total des sets gagnés. À chaque nouveau set, le vainqueur du précédent sert à 0–0 avec une nouvelle distribution de sept cartes par joueur.
+
+Le tableau annonce **Balle de set** ou **Balle de match** selon que le prochain point permet de conclure le premier ou le deuxième set du joueur concerné. À 6–6, 14–14 ou 20–20 selon le format, le jeu continue jusqu’à deux points d’écart. À 29–29, le **Point décisif** attribue le set au premier à 30.
 
 Pendant les balles de match et les égalités de fin de partie, le parquet s’assombrit, les lignes restent claires et la musique devient plus sourde.
 
 Le bilan conserve les cartes décisives et compare les deux joueurs. Chaque segment sous le score représente un point dans l’ordre du match, en violet pour le camp gauche ou en orange pour le camp droit. Survolez un segment pour retrouver le score à cet instant.
 
 - Les coups comprennent les services, les frappes techniques et le Smash gagnant. Le plus long échange se mesure en coups. Les pioches, le Joker et les décisions d’arbitrage ne sont pas des frappes.
-- Une combinaison avec Point gagnant compte pour un seul coup. Le bilan crédite un point gagnant si la combinaison aboutit ou si la carte Smash gagnant est jouée. Un Challenge OUT réussi crédite uniquement le joueur qui a contesté le coup.
+- Une combinaison avec Point gagnant compte pour un seul coup. Le bilan crédite un point gagnant si la combinaison ou le Smash gagnant aboutissent. Un Challenge OUT réussi crédite uniquement le joueur qui a contesté le coup.
 - Le chrono cumule les échanges du service au résultat, choix des cartes inclus. Il s’arrête pendant les pauses, les consultations hors du choix de carte, le passage de main en duel, les intervalles entre points et lorsque l’onglet est masqué.
 
 **Revanche** relance le même mode et le même format avec une nouvelle distribution, un score vierge et le chrono à zéro.
@@ -47,7 +49,9 @@ Cliquez sur une carte dorée ou faites-la glisser sur le terrain avec la souris 
 
 « Jouer les coups simples en un clic » est activé par défaut dans les réglages. Un choix déjà mémorisé reste valable. Seule une carte technique avec un unique retour possible et sans Point gagnant disponible part directement. Une carte spéciale, une combinaison possible ou plusieurs trajectoires autorisées ouvrent toujours le choix du coup, même après un glisser-déposer.
 
-Chaque joueur conserve sa main d’un échange à l’autre. Le jeu la complète uniquement si elle passe sous sept cartes. Sans retour possible, vous pouvez piocher jusqu’à trois fois, sans dépasser dix cartes en main. Avec dix cartes et aucun retour possible, l’adversaire marque le point, même sur un service.
+Dans un même set, chaque joueur conserve toutes ses cartes d’un échange à l’autre. Le jeu complète uniquement les mains de moins de sept cartes. Sans retour possible, vous pouvez piocher jusqu’à trois fois, même avec dix cartes ou plus. Les cartes s’adaptent à l’espace disponible.
+
+Le lob permet de renvoyer un service court depuis le bon mi-court. Après un Joker, le joueur choisit un coup technique depuis le mi-court gauche ou droit. Seuls Point gagnant et Smash gagnant ouvrent la possibilité de jouer un Challenge OUT déjà en main. Voir les [règles détaillées](../../REGLES.md).
 
 La troisième pioche de secours marque un temps d’arrêt au-dessus du terrain. Après un battement de cœur, votre carte se retourne en 0,90 s et reste visible de face pendant 0,32 s avant de rejoindre la main. La séquence dure 2,16 s au total. Celle de l’ordinateur reste face cachée. Le score reste inchangé à l’écran jusqu’à la fin de la pioche. Les deux premières pioches et les cartes de remplacement gardent leur rythme habituel. Le mode « Réduire les animations » supprime cette attente.
 
