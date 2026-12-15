@@ -17,17 +17,20 @@ L’export contient les images, le modèle, les polices et le code du jeu. Il ne
 
 ## Modes
 
-- **Jouer en solo** lance une partie en 5, 11 ou 21 points contre Inès. La distribution est aléatoire.
+- **Jouer en solo** lance une partie en 5, 11 ou 21 points contre l’ordinateur. La distribution est aléatoire.
 - **Duel local** fait jouer deux personnes à tour de rôle sur un seul appareil. Le joueur 1 a le camp gauche et le joueur 2 le camp droit. Après un changement de joueur, les deux mains sont masquées. Le nouveau joueur choisit « Voir ma main » pour retrouver ses cartes en bas de l’écran. Le haut montre uniquement les dos de la main adverse.
 - **Entraînement** propose trois exercices avec des distributions préparées à partir des 53 cartes. Chaque défi se termine après une tentative. Le moteur valide l’action suivant les [mêmes règles](../../REGLES.md) qu’en match. Les défis abordent l’amorti, le slice accompagné de Point gagnant et la réponse avec Challenge OUT.
 
+Au début du match ou d’une revanche, la distribution dure 1,96 seconde. Espace ou Échap permet de la passer. L’option « Réduire les animations » la désactive. Les défis, la reprise et les échanges suivants démarrent directement.
+
 Le bouton Collection ouvre le Smash de la page 14. Les flèches permettent ensuite de parcourir les 53 cartes. Pendant un échange, cliquer sur le dernier coup donne accès aux réponses possibles et à l’historique.
 
-Après un point, la dernière carte jouée s’agrandit à côté du score. Les deux cartes d’une combinaison restent visibles ensemble. Pour un Challenge OUT, le texte précise quel coup a été contesté. Le résultat reste affiché jusqu’à la prochaine action. L’option « Réduire les animations » affiche directement ce résultat.
+Après un point, la dernière carte jouée s’agrandit à côté du score. Les deux cartes d’une combinaison restent visibles ensemble. Pour un Challenge OUT, le texte précise quel coup a été contesté. Seul « Échange suivant » permet de poursuivre. Pour rejoindre le menu en cours de match, ouvrez la pause au moment de choisir une carte. En fin de match, vous pouvez rejouer, changer de format ou quitter. L’option « Réduire les animations » affiche directement ce résultat.
 
 ## Fabrication
 
 - `match.js` orchestre la présentation locale de cette maquette. La logique reste dans [le moteur partagé](../src/game/engine.ts). Le déplacement des cartes, le volant Three.js, ses coordonnées et les tracés imprimés viennent du [gymnase](../gymnase).
+- `deal-scene.js` définit le plan 3D de distribution. `deal.js` utilise Three.js et CSS3DRenderer pour placer les dessins vectoriels des cartes dans ce plan, puis les raccorder au plateau lors du premier service. Seules les cartes visibles sont identifiées. Les sons suivent les mouvements dans le champ stéréo.
 - `lessons.js` prépare les trois situations sans modifier le catalogue. La troisième démarre après deux actions jouées par le moteur.
 - `media/BadmintonCard.svg` contient le lettrage vectoriel et le symbole du volant. `finish.svg` définit le vernis, le dos et les matières. `skin.js` habille les tracés du gymnase.
 - La salle a été rendue avec Blender 5.3. Pour la reconstruire depuis la racine du dépôt, exécuter `blender -b --factory-startup -P tools/arena.py`. Le jeu livré utilise les rendus intégrés et fonctionne sans Blender.

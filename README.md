@@ -2,7 +2,7 @@
 
 ## Essayer la nouvelle interface
 
-La [maquette Arena](frontend/arena/README.md) possède son propre menu et reprend le moteur et les 53 cartes du gymnase. Elle propose un match contre Inès, un duel à deux sur le même appareil et trois défis guidés.
+La [maquette Arena](frontend/arena/README.md) possède son propre menu et reprend le moteur et les 53 cartes du gymnase. Elle propose un match contre l’ordinateur, un duel à deux sur le même appareil et trois défis guidés.
 
 Depuis le dossier `frontend`, exécuter `npm ci`, puis `npm run arena` pour ouvrir le serveur de développement. La commande `npm run arena:build` produit le fichier autonome `frontend/arena/dist/index.html`. Il suffit de l’ouvrir dans un navigateur. Les parties restent locales.
 
@@ -12,7 +12,7 @@ Ce prototype permet de jouer en simple contre l’ordinateur, sans compte ni ser
 
 ## Jouer
 
-Ouvrir `BadmintonCard.html` dans un navigateur récent pour lancer une partie en 5 points contre Inès. Le fichier fonctionne hors ligne. WebGL 2 anime le volant en 3D. Si le navigateur ne peut pas créer le contexte graphique, un rendu transparent du volant suit la même trajectoire.
+Ouvrir `BadmintonCard.html` dans un navigateur récent pour lancer une partie en 5 points contre l’ordinateur. Le fichier fonctionne hors ligne. WebGL 2 anime le volant en 3D. Si le navigateur ne peut pas créer le contexte graphique, un rendu transparent du volant suit la même trajectoire.
 
 1. Un service long arrive au fond à droite. Survoler la quatrième carte, **Lob / Amorti** (page 19 du jeu imprimé). Les pointillés indiquent le retour vers le filet. Sélectionner la carte puis **Jouer · Amorti**.
 2. Sur chaque carte, suivre les pointillés du pion de départ jusqu’au volant blanc. Le bleu correspond à un départ à gauche, le rouge à un départ à droite. Le terrain principal montre la même action vue de haut, après un quart de tour dans le sens horaire. Vous jouez à gauche de l’écran.

@@ -56,6 +56,6 @@ Un smash technique accompagné de **Point gagnant** peut être contesté par OUT
 
 ## Dans la version navigateur
 
-Vous jouez en simple contre Inès. Elle sert la première. Les formats courts en 5 et 11 points suivent les mêmes règles que le format en 21 points. Le bouton **Pause**, puis **Nouvelle partie**, permet de changer de format.
+Vous jouez en simple contre l’ordinateur. Il sert en premier. Les formats courts en 5 et 11 points suivent les mêmes règles que le format en 21 points. Le bouton **Pause**, puis **Nouvelle partie**, permet de changer de format.
 
 La première main permet d’essayer la combinaison. Choisissez **Slice**, cochez **Ajouter « Point gagnant »**, puis cliquez sur **Jouer · Slice gagnant**. Vous pouvez aussi sélectionner **Point gagnant** pour afficher les coups auxquels l’associer.

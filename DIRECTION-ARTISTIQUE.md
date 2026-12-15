@@ -19,6 +19,8 @@ Cartoon de club de badminton, parquet mat, terrain vert, score à volets, lettra
 - Logo blanc et violet, dans la teinte des cartes techniques. Conserver le pictogramme du volant et supprimer les traits dorés. Appliquer le même traitement au dos des cartes et à l’icône du jeu. Le liseré doré en main reste un repère de jouabilité.
 - L’accueil montre les trois cartes en éventail. Le gros volant décoratif disparaît. Le volant de l’échange et les volants des schémas imprimés conservent leur rôle.
 - À chaque point, montrer en grand la carte décisive à côté du score. Un coup avec Point gagnant montre ses deux cartes côte à côte. Le résultat reste lisible jusqu’à l’action du joueur, y compris si les animations sont réduites.
+- À l’ouverture d’un match ou d’une revanche, le paquet s’ouvre en deux éventails. En moins de deux secondes, les cartes rejoignent leurs emplacements réels, la pioche à droite et le service à gauche. Le volant part ensuite. En duel local, garder les deux mains masquées jusqu’à « Voir ma main ».
+- En solo, nommer l’adversaire « Ordinateur ». Entre deux échanges, conserver uniquement « Échange suivant ». Le menu est accessible par la pause au choix des cartes et à la fin du match.
 
 ## Vérifications avant livraison
 

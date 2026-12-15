@@ -32,7 +32,7 @@ const modal = $('modal'),
   stage = $('stage'),
   hand = $('hand'),
   content = $('content')
-const player = ['Vous', 'Inès']
+const player = ['Vous', 'Ordinateur']
 let game = newGame(5, true),
   sound = true,
   quick = false,
@@ -178,7 +178,7 @@ function updateBoard({
 } = {}) {
   $('board').setAttribute(
     'aria-label',
-    'Badminton. Vous ' + scores[0] + ', Inès ' + scores[1] + '. Partie en ' + game.goal + ' points.',
+    'Badminton. Vous ' + scores[0] + ', Ordinateur ' + scores[1] + '. Partie en ' + game.goal + ' points.',
   )
   scores.forEach((value, i) => {
     $('score' + i).textContent = value
@@ -270,12 +270,12 @@ function tick(now) {
 function landed() {
   if (game.phase !== 'rally') {
     setPhase('point')
-    message(game.server === 0 ? 'Point pour vous' : 'Point pour Inès')
+    message(game.server === 0 ? 'Point pour vous' : 'Point pour l’ordinateur')
     cue(game.server === 0 ? 'win' : 'lose')
     schedule(reduced ? 80 : 490, showPoint)
   } else if (game.turn === 1) {
     setPhase('opponent')
-    message(game.draws ? 'Inès pioche…' : 'Au tour d’Inès')
+    message(game.draws ? 'L’ordinateur pioche…' : 'Au tour de l’ordinateur')
     schedule(reduced ? 240 : game.draws ? 520 : 770, () => submit(computer(game)))
   } else {
     setPhase('ready')
@@ -342,7 +342,7 @@ function submit(action) {
       return
     }
     setPhase('drawing', { handIds: remaining, rivalCount, scores: before.scores })
-    message(away ? 'Inès pioche…' : '')
+    message(away ? 'L’ordinateur pioche…' : '')
     cue('paper')
     const duration = (away ? 310 : action.type === 'draw' ? 550 : 425) + (incoming + away - 1) * 130
     moveCards(duration, table.deal(remaining, final, away), landed)
@@ -474,10 +474,10 @@ function review(id) {
 function showPoint() {
   const won = game.server === 0,
     over = game.phase === 'over'
-  panel('point', over ? (won ? 'Victoire !' : 'Défaite') : won ? 'Point pour vous !' : 'Point pour Inès')
+  panel('point', over ? (won ? 'Victoire !' : 'Défaite') : won ? 'Point pour vous !' : 'Point pour l’ordinateur')
   add('div', game.scores.join(' – ')).className = 'bigScore'
   add('p', game.pointReason)
-  if (!over) add('p', won ? 'Vous servez au prochain échange.' : 'Inès sert au prochain échange.')
+  if (!over) add('p', won ? 'Vous servez au prochain échange.' : 'L’ordinateur sert au prochain échange.')
   button(over ? 'Rejouer' : 'Échange suivant', () =>
     over ? fresh(game.goal) : submit({ type: 'next' }),
   ).focus({ preventScroll: true })
@@ -564,7 +564,7 @@ function rules() {
   panel('help', 'Comment jouer')
   add(
     'p',
-    'Vous êtes à gauche, Inès à droite. Sur la carte, le coup part du bas. Suivez les pointillés du pion jusqu’au volant blanc.',
+    'Vous êtes à gauche, l’ordinateur à droite. Sur la carte, le coup part du bas. Suivez les pointillés du pion jusqu’au volant blanc.',
   )
   add(
     'p',
@@ -636,7 +636,7 @@ function formats(complete = false) {
 }
 function pause() {
   panel('pause', 'Temps mort')
-  add('p', 'Vous ' + game.scores[0] + ' – ' + game.scores[1] + ' Inès · ' + game.goal + ' points')
+  add('p', 'Vous ' + game.scores[0] + ' – ' + game.scores[1] + ' Ordinateur · ' + game.goal + ' points')
   toggle('Jouer en un clic si le choix est unique', quick, (value) => (quick = value))
   toggle('Réduire les animations', reduced, (value) => (reduced = value))
   button('Reprendre', () => closePanel())

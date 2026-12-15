@@ -4,7 +4,8 @@ import { shotName } from '../src/game/labels'
 // OUT, on the other hand, is itself the last card. Its target is in the public log.
 export function describePoint(game, names) {
   const { top, server, history } = game
-  const loser = names[1 - server]
+  const subject = (name) => (name === 'Ordinateur' ? 'L’ordinateur' : name)
+  const loser = subject(names[1 - server])
   const you = loser === 'Vous'
   const previous = history.slice(0, -2).findLast((e) => e.move !== 'draw' && e.move !== 'point')
   const previousName = previous && shotName(previous.move, previous.from, previous.winPoint)
@@ -21,7 +22,7 @@ export function describePoint(game, names) {
     case 'calledOut':
       return single(
         previousName
-          ? (names[server] === 'Vous' ? 'Vous avez' : names[server] + ' a') +
+          ? (names[server] === 'Vous' ? 'Vous avez' : subject(names[server]) + ' a') +
               ' contré « ' +
               previousName +
               ' » en annonçant le volant dehors.'

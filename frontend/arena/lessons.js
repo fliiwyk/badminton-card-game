@@ -14,11 +14,11 @@ export const lessons = [
     task: 'Choisissez Slice, cochez « Ajouter Point gagnant » et jouez les deux cartes ensemble.',
     hint: 'Associez Slice et Point gagnant',
     move: 'slice',
-    answer: 'Les deux cartes forment un seul coup. Inès n’avait aucun Challenge OUT pour le contrer.',
+    answer: 'Les deux cartes forment un seul coup. L’ordinateur n’avait aucun Challenge OUT pour le contrer.',
   },
   {
     title: 'Le contre',
-    task: 'Inès a ajouté Point gagnant à son lift. Vous avez déjà la seule carte qui peut la contrer. À vous de la trouver.',
+    task: 'L’ordinateur a ajouté Point gagnant à son lift. Vous avez déjà la seule carte qui peut la contrer. À vous de la trouver.',
     hint: 'Contrez le lift gagnant',
     move: 'calledOut',
     answer:

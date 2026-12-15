@@ -108,7 +108,7 @@ export function createCardTable() {
   function showRival(count) {
     if (rival.children.length === count) return
     rival.innerHTML = '<g><use href="#backClub" transform="scale(1.73 1.715)"/></g>'.repeat(count)
-    rival.setAttribute('aria-label', `Main d’Inès · ${count} cartes face cachée`)
+    rival.setAttribute('aria-label', `Main de l’ordinateur · ${count} cartes face cachée`)
     arrangeRival()
   }
   function onPile(pair, behind) {

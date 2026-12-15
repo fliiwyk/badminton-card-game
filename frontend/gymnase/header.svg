@@ -2,7 +2,7 @@
 <path fill="#28484c" d="M-750 73H2350V80H-750Z"/>
 <path fill="#997147" d="M-750 74H2350V77H-750Z"/>
 </g>
-<g id="rivalHand" role="img" aria-label="Main d’Inès" pointer-events="none"></g>
+<g id="rivalHand" role="img" aria-label="Main de l’ordinateur" pointer-events="none"></g>
 <g id="mark" aria-label="BadmintonCard" transform="translate(52 37)">
  <g fill="#f3e5c4" transform="rotate(39) scale(.63)">
   <path d="M-35 -20L-26 -34L-12 11H-17ZM-21 -38L-8 -43L-4 11H-9ZM-3 -46H8L4 11H-1ZM13 -43L25 -37L11 11H8ZM29 -33L36 -24L18 11H15ZM-16 16H16V21H-16ZM-16 25H16Q14 42 0 42Q-14 42 -16 25Z"/>
@@ -15,7 +15,7 @@
  <path fill="#0b222c" d="M-214 113H214V123Q214 132 204 132H-204Q-214 132 -214 122Z"/>
  <path fill="#254851" d="M-216 74H216V113H-216Z"/>
  <g font-size="26" letter-spacing="1.8" fill="#f5e9c9">
-  <text x="-148" y="70">VOUS</text><text x="149" y="70">INÈS</text>
+  <text x="-148" y="70">VOUS</text><text x="149" y="70" font-size="21" letter-spacing=".1">ORDINATEUR</text>
  </g>
  <path d="M-184 81H-112" stroke="#6fb29b" stroke-width="5"/><path d="M114 81H184" stroke="#d67953" stroke-width="5"/>
  <text y="71" font-size="23" letter-spacing=".5" fill="#e8b66b" id="goal">5</text>

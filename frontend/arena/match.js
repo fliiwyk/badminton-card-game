@@ -1,4 +1,5 @@
 import { cardName, nameOf } from '../gymnase/artwork'
+import { startDeal } from './deal'
 import { mount } from './skin'
 import { describePoint, revealPoint } from './point'
 import { icon } from './home'
@@ -39,7 +40,7 @@ const modal = $('modal'),
   hand = $('hand'),
   content = $('content')
 const home = $('home')
-let player = ['Vous', 'Inès'],
+let player = ['Vous', 'Ordinateur'],
   mode = 'solo',
   seat = 0,
   lesson = 0,
@@ -71,13 +72,14 @@ let game = newGame(5, true),
 let phase = 'waiting',
   hovered = null,
   galleryPage = 0
+let opening = null
 let waiting = null,
   raf = 0,
   previous = 0
 const isHuman = () => !inMenu && phase === 'ready' && game.phase === 'rally' && game.turn === seat
 const canDraw = () => isHuman() && !plays(game).length
-const cue = (kind) => {
-  if (sound) chime(kind)
+const cue = (kind, motion) => {
+  if (sound) chime(kind, motion)
 }
 const pose = (id, str) => $(id).setAttribute('transform', str)
 
@@ -151,6 +153,7 @@ function layout() {
   })
   // Keep the current frame anchored to the table even when paused.
   if ($('prevName').textContent) sizeLast()
+  opening?.resize()
   if (waiting?.render) waiting.render(Math.min(1, waiting.elapsed / waiting.ms))
   court.repaint()
 }
@@ -224,6 +227,7 @@ function updateBoard({
   )
   scores.forEach((value, i) => {
     $('name' + i).textContent = player[i]
+    $('name' + i).setAttribute('font-size', player[i].length > 8 ? '19' : '23')
     $('score' + i).textContent = value
     $('score' + i).setAttribute('font-size', value >= 10 ? '49' : '61')
   })
@@ -335,7 +339,7 @@ function landed() {
         ? 'Point pour ' + player[game.server]
         : game.server === 0
           ? 'Point pour vous'
-          : 'Point pour Inès',
+          : 'Point pour l’ordinateur',
     )
     cue(game.server === 0 ? 'win' : 'lose')
     schedule(reduced ? 50 : 680, () => showPoint(true))
@@ -343,7 +347,7 @@ function landed() {
     handoff()
   } else if (!local() && game.turn === 1) {
     setPhase('opponent')
-    message(game.draws ? 'Inès pioche…' : 'Au tour d’Inès')
+    message(game.draws ? 'L’ordinateur pioche…' : 'Au tour de l’ordinateur')
     schedule(reduced ? 240 : game.draws ? 520 : 770, () => submit(computer(game)))
   } else {
     setPhase('ready')
@@ -410,7 +414,7 @@ function submit(action) {
       return
     }
     setPhase('drawing', { handIds: remaining, rivalCount, scores: before.scores })
-    message(away ? 'Inès pioche…' : '')
+    message(away ? 'L’ordinateur pioche…' : '')
     cue('paper')
     const duration = (away ? 310 : action.type === 'draw' ? 550 : 425) + (incoming + away - 1) * 130
     moveCards(duration, table.deal(remaining, final, away), landed)
@@ -450,12 +454,28 @@ function fresh(goal, nextMode = mode, index = 0) {
   mode = nextMode
   lesson = index
   seat = 0
-  player = local() ? ['Joueur 1', 'Joueur 2'] : ['Vous', 'Inès']
+  player = local() ? ['Joueur 1', 'Joueur 2'] : ['Vous', 'Ordinateur']
   game = training() ? dealLesson(lesson) : newGame(goal)
   showStage()
-  if (local()) handoff(true)
-  else if (training()) lessonBrief()
-  else receive()
+  if (training()) return lessonBrief()
+  const serve = () => {
+    opening = null
+    if (local()) handoff(true)
+    else {
+      cue('hit')
+      receive()
+    }
+  }
+  if (reduced) return serve()
+  setPhase('opening', local() ? { handIds: [] } : {})
+  if (local()) {
+    // Anonymous landing slots until the first player has the screen.
+    hand.innerHTML = '<g></g>'.repeat(game.hands[seat].length)
+    table.arrange()
+  }
+  message('')
+  opening = startDeal(stage, game.top.id, cue, serve)
+  schedule(opening.ms, opening.finish, opening.render)
 }
 function selectCard(id) {
   if (!isHuman() || !game.hands[seat].includes(id)) return
@@ -571,7 +591,7 @@ function showPoint(animate = false) {
           : 'Défaite'
         : won
           ? 'Point pour vous !'
-          : 'Point pour Inès',
+          : 'Point pour l’ordinateur',
   )
 
   if (!over)
@@ -581,13 +601,15 @@ function showPoint(animate = false) {
         ? player[game.server] + ' sert au prochain échange.'
         : won
           ? 'Vous servez au prochain échange.'
-          : 'Inès sert au prochain échange.',
+          : 'L’ordinateur sert au prochain échange.',
     ).className = 'nextServe'
   const next = button(over ? 'Rejouer' : 'Échange suivant', () =>
     over ? fresh(game.goal) : submit({ type: 'next' }),
   )
-  if (over) button('Changer de format', () => formats(true), 'sub')
-  button('Menu principal', () => menu(!over), 'sub')
+  if (over) {
+    button('Changer de format', () => formats(true), 'sub')
+    button('Menu principal', () => menu(false), 'sub')
+  }
   revealPoint(
     modal,
     describePoint(game, player),
@@ -679,7 +701,7 @@ function rules() {
   panel('help', 'Comment jouer')
   add(
     'p',
-    'En solo, vous êtes à gauche et Inès à droite. En duel, le joueur 1 joue à gauche, le joueur 2 à droite. Sur la carte, suivez les pointillés du pion jusqu’au volant blanc.',
+    'En solo, vous êtes à gauche et l’ordinateur à droite. En duel, le joueur 1 joue à gauche, le joueur 2 à droite. Sur la carte, suivez les pointillés du pion jusqu’au volant blanc.',
   )
   add(
     'p',
@@ -723,7 +745,7 @@ function rules() {
     add('p', family[move] + ' → ' + ls.map((m) => family[m]).join(', '), detail)
   add(
     'p',
-    'Touches 1 à 9 puis 0 pour les cartes. Espace pour piocher ou poursuivre. Échap pour la pause.',
+    'Touches 1 à 9 puis 0 pour les cartes. Espace pour passer la distribution, piocher ou poursuivre. Échap pour la pause. Pour retrouver le menu, mettez le jeu en pause au moment de choisir une carte.',
   ).className = 'hint'
   const license = add('details', '')
   add('summary', 'Licences', license)
@@ -771,8 +793,8 @@ function pause() {
   button('Historique', historyPanel, 'sub', row)
   button('Collection', () => gallery(), 'sub', row)
   if (training()) button('Recommencer le défi', () => fresh(5, mode, lesson), 'sub')
-  else button('Nouvelle partie', () => formats(), 'sub')
-  button('Menu principal', () => menu(true), 'sub')
+  else if (isHuman()) button('Nouvelle partie', () => formats(), 'sub')
+  if (isHuman()) button('Menu principal', () => menu(true), 'sub')
 }
 function dismiss() {
   if (['point', 'gift', 'handoff', 'brief', 'result'].includes(modal.dataset.view)) return
@@ -811,6 +833,15 @@ window.addEventListener('keydown', (e) => {
     return
   }
   if (inMenu) return
+  if (opening) {
+    if (e.key === 'Escape' || e.key === ' ') {
+      e.preventDefault()
+      cancelAnimationFrame(raf)
+      waiting = null
+      opening.finish()
+    }
+    return
+  }
   if (sound) unlock()
   if (e.key === 'Escape') {
     e.preventDefault()
@@ -892,9 +923,7 @@ function menu(keep) {
 }
 function resume() {
   showStage()
-  if (phase === 'handoff') handoff(serviceAfterPass)
-  else if (phase === 'point' && !waiting) showPoint()
-  else if (local() && phase === 'ready') handoff()
+  if (local() && phase === 'ready') handoff()
   else if (isHuman()) highlight()
   else resumeClock()
 }
@@ -903,7 +932,7 @@ function startMode(kind) {
   add(
     'p',
     kind === 'solo'
-      ? 'Inès sert en premier. Choisissez le nombre de points à atteindre.'
+      ? 'L’ordinateur sert en premier. Choisissez le nombre de points à atteindre.'
       : 'Joueur 1 à gauche, joueur 2 à droite. Passez-vous l’écran entre les tours, les mains seront masquées.',
   )
   for (const [n, title] of [
@@ -917,9 +946,7 @@ function startMode(kind) {
   }
   if (suspended) add('p', 'Un nouveau match remplacera la partie en pause.').className = 'hint'
 }
-let serviceAfterPass = false
 function handoff(service = false) {
-  serviceAfterPass = service
   seat = game.turn
   setPhase('handoff', { handIds: [], rivalCount: 0 })
   message('')
@@ -927,13 +954,14 @@ function handoff(service = false) {
   add('p', 'Passez l’écran au joueur ' + (seat + 1) + '. Votre camp est à ' + (seat ? 'droite.' : 'gauche.'))
   button('Voir ma main', () => {
     closePanel(false)
-    if (service) receive()
-    else {
+    if (service) {
+      cue('hit')
+      receive()
+    } else {
       setPhase('ready')
       highlight()
     }
   }).focus({ preventScroll: true })
-  button('Menu principal', () => menu(true), 'sub')
 }
 function challengeMenu() {
   panel('training', 'Entraînement')

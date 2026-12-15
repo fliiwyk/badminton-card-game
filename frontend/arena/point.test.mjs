@@ -4,7 +4,7 @@ import { cards, newGame, play, step } from '../src/game/engine'
 import { dealLesson } from './lessons.js'
 import { describePoint } from './point.js'
 
-const solo = ['Vous', 'Inès']
+const solo = ['Vous', 'Ordinateur']
 
 test('Le récapitulatif garde les deux cartes du coup gagnant et le bon tracé', () => {
   const match = step(dealLesson(1), play(cards[5][1], 46))
@@ -12,7 +12,7 @@ test('Le récapitulatif garde les deux cartes du coup gagnant et le bon tracé',
   const summary = describePoint(match, solo)
   assert.deepEqual(summary.ids, [5, 46])
   assert.equal(summary.title, 'Slice + Point gagnant')
-  assert.match(summary.detail, /Inès n’avait pas/)
+  assert.match(summary.detail, /L’ordinateur n’avait pas/)
   assert.deepEqual(match, before)
 })
 

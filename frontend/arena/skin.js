@@ -78,7 +78,7 @@ export function mount() {
     `<rect x="-209" y="14" width="418" height="103" rx="20" fill="url(#glass)" stroke="#504064" stroke-width="2"/>
    <g font-family="Outfit" font-weight="600" font-size="23" letter-spacing=".65">
    <text id="name0" x="-148" y="73" fill="#cbb2ff">Vous</text>
-   <text id="name1" x="148" y="73" fill="#ffb365">Inès</text>
+   <text id="name1" x="148" y="73" letter-spacing="0" fill="#ffb365">Ordinateur</text>
    <g fill="#fff" font-weight="750" font-variant-numeric="tabular-nums"><text id="score0" x="-66" y="87">0</text><text id="score1" x="66" y="87">0</text></g>
    <g fill="#abc2d1"><text id="goal" y="62">5</text><text y="81" font-size="13" letter-spacing="2">PTS</text></g></g>`,
   )
