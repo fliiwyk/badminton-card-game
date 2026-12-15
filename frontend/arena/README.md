@@ -1,0 +1,34 @@
+# BadmintonCard · Arena
+
+Cette maquette est un deuxième point d’entrée pour le jeu. Les fichiers du gymnase classique, les trajectoires, les règles et le jeu de 53 cartes sont conservés.
+
+## Lancer le jeu
+
+Avec Node.js 22 et npm, depuis le dossier `frontend` après `npm ci`.
+
+| Commande | Fonction |
+| --- | --- |
+| `npm run arena` | Développement de cette interface |
+| `npm run arena:build` | Fichier autonome `arena/dist/index.html`, à ouvrir par double-clic |
+| `npm test` | Règles, coordonnées, parties complètes simulées et défis |
+| `npm run dev` ou `npm run offline` | Interface classique et export classique, indépendants d’Arena |
+
+L’export contient les images, le modèle, les polices et le code du jeu. Il ne demande ni connexion ni serveur. Le menu permet de reprendre une partie tant que cet onglet reste ouvert. Une actualisation ou un nouveau match remplace la partie. Les préférences sont conservées si le navigateur autorise le stockage local.
+
+## Modes
+
+- **Jouer en solo** lance une partie en 5, 11 ou 21 points contre Inès. La distribution est aléatoire.
+- **Duel local** fait jouer deux personnes à tour de rôle sur un seul appareil. Le joueur 1 a le camp gauche et le joueur 2 le camp droit. Après un changement de joueur, les deux mains sont masquées. Le nouveau joueur choisit « Voir ma main » pour retrouver ses cartes en bas de l’écran. Le haut montre uniquement les dos de la main adverse.
+- **Entraînement** propose trois exercices avec des distributions préparées à partir des 53 cartes. Chaque défi se termine après une tentative. Le moteur valide l’action suivant les [mêmes règles](../../REGLES.md) qu’en match. Les défis abordent l’amorti, le slice accompagné de Point gagnant et la réponse avec Challenge OUT.
+
+Le bouton Collection ouvre le Smash de la page 14. Les flèches permettent ensuite de parcourir les 53 cartes. Pendant un échange, cliquer sur le dernier coup donne accès aux réponses possibles et à l’historique.
+
+## Fabrication
+
+- `match.js` orchestre la présentation locale de cette maquette. La logique reste dans [le moteur partagé](../src/game/engine.ts). Le déplacement des cartes, le volant Three.js, ses coordonnées et les tracés imprimés viennent du [gymnase](../gymnase).
+- `lessons.js` prépare les trois situations sans modifier le catalogue. La troisième démarre après deux actions jouées par le moteur.
+- `media/BadmintonCard.svg` contient le lettrage vectoriel et le symbole du volant. `finish.svg` définit le vernis, le dos et les matières. `skin.js` habille les tracés du gymnase.
+- La salle et le gros plan du volant ont été rendus avec Blender 5.3. Pour les reconstruire depuis la racine du dépôt, exécuter `blender -b --factory-startup -P tools/arena.py`. Le jeu livré utilise les rendus intégrés et fonctionne sans Blender.
+- Les notices de Three.js et des polices figurent dans les règles du jeu. La police Outfit est distribuée sous [licence SIL OFL](media/Outfit-LICENSE.txt).
+
+L’export peut être hébergé tel quel sur un serveur statique. Un duel entre deux appareils demanderait un service de parties en réseau supplémentaire.

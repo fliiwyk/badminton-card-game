@@ -1,0 +1,1010 @@
+import { cardName, nameOf } from '../gymnase/artwork'
+import { mount } from './skin'
+import { icon } from './home'
+import { lessons, dealLesson, solves } from './lessons'
+import outfit from './media/Outfit-LICENSE.txt?raw'
+import { createCourt } from '../gymnase/flight'
+import { createCardTable } from '../gymnase/card-motion'
+import {
+  cards,
+  computer,
+  drawsLeft,
+  newGame,
+  options,
+  play,
+  plays,
+  step,
+  winningOptions,
+  winPointInHand,
+  zones,
+} from '../src/game/engine'
+import { printOrder } from '../src/game/printed'
+import { effects, family, label, shotName } from '../src/game/labels'
+import { replies } from '../../backend/src/data/replies'
+import { chime, unlock } from '../src/game/sound'
+import notices from '../src/NOTICE.txt?raw'
+import atkinson from '../gymnase/fonts/atkinson-hyperlegible-LICENSE.txt?raw'
+import barlow from '../gymnase/fonts/barlow-condensed-LICENSE.txt?raw'
+import '../gymnase/game.css'
+import '../gymnase/bird.css'
+import './arena.css'
+
+const $ = (id) => document.getElementById(id)
+mount()
+const court = createCourt()
+const table = createCardTable()
+const modal = $('modal'),
+  stage = $('stage'),
+  hand = $('hand'),
+  content = $('content')
+const home = $('home')
+let player = ['Vous', 'Inès'],
+  mode = 'solo',
+  seat = 0,
+  lesson = 0,
+  inMenu = true,
+  suspended = false
+const local = () => mode === 'duo'
+const training = () => mode === 'training'
+const caption = () => (local() ? 'Duel local' : training() ? 'Entraînement' : 'Match solo')
+const prefs = readPrefs()
+function readPrefs() {
+  try {
+    return JSON.parse(localStorage.getItem('badminton-options')) || {}
+  } catch {
+    return {}
+  }
+}
+function savePrefs() {
+  document.body.classList.toggle('still', reduced)
+  try {
+    localStorage.setItem('badminton-options', JSON.stringify({ sound, quick, reduced }))
+  } catch {
+    /* File storage can be disabled. */
+  }
+}
+let game = newGame(5, true),
+  sound = prefs.sound ?? true,
+  quick = prefs.quick ?? false,
+  reduced = prefs.reduced ?? matchMedia('(prefers-reduced-motion: reduce)').matches
+let phase = 'waiting',
+  hovered = null,
+  galleryPage = 0
+let waiting = null,
+  raf = 0,
+  previous = 0
+const isHuman = () => !inMenu && phase === 'ready' && game.phase === 'rally' && game.turn === seat
+const canDraw = () => isHuman() && !plays(game).length
+const cue = (kind) => {
+  if (sound) chime(kind)
+}
+const pose = (id, str) => $(id).setAttribute('transform', str)
+
+function layout() {
+  const aspect = innerWidth / innerHeight
+  const narrow = aspect < 1.12
+  const tall = aspect < 0.79
+  const boardWidth = narrow ? 1240 : Math.min(2400, Math.max(1550, aspect * 1000))
+  const baseHeight = Math.min(2850, Math.max(1000, boardWidth / aspect))
+  const start = 800 - boardWidth / 2
+  const viewBox = [start, 0, boardWidth, baseHeight].join(' ')
+  stage.classList.toggle('compact', narrow)
+  $('board').setAttribute('viewBox', viewBox)
+  $('cardMotion').setAttribute('viewBox', viewBox)
+
+  // Keep the opponent in the scoreboard band on desktop. The court is a
+  // single uniform transform, shared by the lines, targets and 3D shuttle.
+  const header = tall ? Math.min(392, Math.max(262, baseHeight * 0.15)) : 122
+  const top = header + 16
+  const zoom = narrow
+    ? (boardWidth - 84) / 1128
+    : Math.min((boardWidth - 370) / 1128, (baseHeight - 302 - top - 18) / 503)
+  const courtWidth = 1128 * zoom
+  const floorEnd = top + 503 * zoom + 18
+  pose('headerBand', `translate(0 ${header - 77})`)
+  pose('surface', `translate(800 ${top}) scale(${zoom}) translate(-800 -129)`)
+  pose('mat', `translate(0 ${floorEnd - 652})`)
+  const headerCenter = tall ? 68 : 60
+  const cluster = tall ? 305 : narrow ? 173 : Math.min(boardWidth * 0.147, 287)
+  const scoreScale = tall ? 1.06 : narrow ? 0.71 : 0.83
+  const toolScale = tall ? 1.18 : narrow ? 0.91 : 1
+  const uiX = 1600 - start - cluster
+  pose('score', `translate(${start + cluster} ${headerCenter - 66 * scoreScale}) scale(${scoreScale})`)
+  pose(
+    'mark',
+    `translate(${uiX - 98 * toolScale} ${headerCenter - 26 * toolScale}) scale(${toolScale * 0.81})`,
+  )
+  pose(
+    'tools',
+    `translate(${uiX} ${headerCenter + 31 * toolScale}) scale(${toolScale * 0.94}) translate(-1420 -39)`,
+  )
+  pose(
+    'prompt',
+    `translate(800 ${baseHeight - (tall ? 55 : narrow ? 38 : 29)}) scale(${tall ? 1.44 : narrow ? 1.15 : 1})`,
+  )
+
+  const sideWidth = (boardWidth - courtWidth) / 2
+  const sideX = courtWidth / 2 + Math.min(sideWidth / 2, 174)
+  const strip = narrow
+    ? tall
+      ? Math.min(290, baseHeight * 0.14)
+      : Math.min(176, (baseHeight - floorEnd) * 0.32)
+    : 0
+  const centerY = narrow ? floorEnd + strip / 2 + 4 : top + zoom * 248
+  const sideScale = Math.min(1.04, sideWidth / 225)
+  table.configure({
+    narrow,
+    tall,
+    boardWidth,
+    baseHeight,
+    header,
+    strip,
+    trayTop: floorEnd + strip,
+    left: { x: narrow ? 310 : 800 - sideX, y: centerY, angle: 0, scale: narrow ? 1 : sideScale },
+    right: {
+      x: narrow ? 1143 : 800 + sideX,
+      y: centerY,
+      angle: 0,
+      scale: narrow ? (tall ? 1.23 : 0.92) : Math.min(1.09, sideWidth / 205),
+    },
+  })
+  // Keep the current frame anchored to the table even when paused.
+  if ($('prevName').textContent) sizeLast()
+  if (waiting?.render) waiting.render(Math.min(1, waiting.elapsed / waiting.ms))
+  court.repaint()
+}
+function drawHand(ids) {
+  hand.innerHTML = ids
+    .map((id, i) => {
+      const bonus = cards[id][0].move === 'winPoint'
+      const available = isHuman() && (bonus ? winningOptions(game) : options(game, id)).length > 0
+      return (
+        '<g class="handCard button ' +
+        (available ? 'playable' : 'muted') +
+        '" data-id="' +
+        id +
+        '" role="button" aria-label="' +
+        (i + 1) +
+        ' · ' +
+        cardName(id) +
+        ', ' +
+        (available ? (bonus ? 'à associer à un coup technique' : 'jouable') : 'indisponible') +
+        '" tabindex="' +
+        (isHuman() ? 0 : -1) +
+        '"><g class="lift"><g transform="translate(-180 -257)"><rect class="edge" x="-5" y="-5" width="370" height="527" rx="22"/><use href="#face-' +
+        id +
+        '"/><rect class="shade" width="360" height="514" rx="20"/><rect class="glint" width="360" height="514" rx="20" fill="url(#varnish)"/></g></g></g>'
+      )
+    })
+    .join('')
+  table.arrange()
+  for (const node of hand.children) {
+    const id = Number(node.dataset.id)
+    const inspect = () => {
+      if (isHuman() && !modal.open) {
+        hovered = id
+        highlight()
+      }
+    }
+    const uninspect = () => {
+      if (hovered === id) {
+        hovered = null
+        highlight()
+      }
+    }
+    node.addEventListener('mouseenter', inspect)
+    node.addEventListener('mouseleave', uninspect)
+    node.addEventListener('focus', inspect)
+    node.addEventListener('blur', uninspect)
+    node.onpointermove = (ev) => {
+      if (reduced || ev.pointerType !== 'mouse') return
+      const rect = node.getBoundingClientRect()
+      node.style.setProperty('--tip', ((ev.clientX - rect.x - rect.width / 2) / rect.width) * 4 + 'deg')
+    }
+    node.onclick = () => selectCard(id)
+  }
+}
+
+function sizeLast() {
+  const name = $('prevName').textContent
+  const compact = stage.classList.contains('compact')
+  $('prevName').setAttribute('font-size', Math.min(compact ? 43 : 27, (compact ? 755 : 258) / name.length))
+}
+function updateBoard({
+  top = game.top,
+  handIds = game.hands[seat],
+  rivalCount = game.hands[1 - seat].length,
+  stock = game.deck.length,
+  scores = game.scores,
+} = {}) {
+  $('board').setAttribute(
+    'aria-label',
+    player[0] + ' ' + scores[0] + ', ' + player[1] + ' ' + scores[1] + '. ' + caption() + '.',
+  )
+  scores.forEach((value, i) => {
+    $('name' + i).textContent = player[i]
+    $('score' + i).textContent = value
+    $('score' + i).setAttribute('font-size', value >= 10 ? '49' : '61')
+  })
+  $('goal').textContent = training() ? lesson + 1 : game.goal
+  $('goal').nextElementSibling.textContent = training() ? 'DÉFI' : 'PTS'
+  const name = nameOf(top)
+  $('prevName').textContent = name
+  table.show(top)
+  table.showRival(rivalCount)
+  $('rivalHand').setAttribute('aria-label', player[1 - seat] + ' · ' + rivalCount + ' cartes face cachée')
+  sizeLast()
+  const arrival = top.to ? zones[top.to] : top.move === 'joker' ? 'Mi-court' : 'Spéciale'
+  $('arrival').textContent = arrival
+  $('arrival').setAttribute('font-size', arrival.length > 13 ? 18 : 21)
+  $('previous').setAttribute('aria-label', 'Dernier coup, ' + name + ', ' + arrival)
+  $('pileCount').textContent = (canDraw() ? 'PIOCHER' : 'PIOCHE') + ' · ' + stock
+  $('deck').classList.toggle('available', canDraw())
+  $('deck').setAttribute('aria-label', canDraw() ? 'Piocher' : 'Voir la pioche')
+  drawHand(handIds)
+}
+function message(text, button = false) {
+  const el = $('prompt')
+  $('status').textContent = text.toUpperCase()
+  el.classList.toggle('button', button)
+  if (button) {
+    el.setAttribute('role', 'button')
+    el.setAttribute('tabindex', '0')
+    el.setAttribute('aria-label', text)
+  } else {
+    for (const attr of ['role', 'tabindex', 'aria-label']) el.removeAttribute(attr)
+  }
+  $('announce').textContent = text
+}
+function highlight() {
+  if (!isHuman() || modal.open) return
+  const f = hovered === null ? null : options(game, hovered)[0]
+  court.show(game.top, game.turn, 1, f)
+  if (canDraw()) {
+    const n = drawsLeft(game)
+    message('Piocher · ' + n + (n === 1 ? ' essai restant' : ' essais restants'), true)
+  } else if (game.top.winPoint !== undefined) {
+    message(nameOf(game.top) + ' · Jouez Challenge OUT')
+  } else if (hovered !== null && cards[hovered][0].move === 'winPoint') {
+    message(
+      winningOptions(game).length ? 'Associez Point gagnant à votre coup' : 'Aucun coup technique à associer',
+    )
+  } else if (f) {
+    message(nameOf(f) + (f.to ? ' → ' + zones[f.to] : ''))
+  } else if (hovered !== null) {
+    message('Cette carte ne répond pas au coup')
+  } else {
+    message(
+      training()
+        ? lessons[lesson].hint
+        : local()
+          ? player[seat] + ' · ' + (seat ? 'Camp droit' : 'Camp gauche') + ' · À vous de jouer'
+          : 'À vous de jouer · Choisissez une carte dorée',
+    )
+  }
+}
+function setPhase(value, view) {
+  phase = value
+  stage.dataset.phase = value
+  stage.classList.toggle('flight', phase === 'flight')
+  stage.classList.toggle('interactive', phase === 'ready')
+  hovered = null
+  updateBoard(view)
+}
+
+// Pause the timeline as well as the opponent while a dialog is open.
+function schedule(ms, done, render) {
+  cancelAnimationFrame(raf)
+  waiting = { ms, elapsed: 0, done, render }
+  resumeClock()
+}
+function resumeClock() {
+  cancelAnimationFrame(raf)
+  if (!waiting || modal.open || inMenu) return
+  previous = performance.now()
+  raf = requestAnimationFrame(tick)
+}
+function tick(now) {
+  if (!waiting || modal.open || inMenu) return
+  waiting.elapsed += Math.max(0, Math.min(100, now - previous))
+  if (reduced && waiting.render) waiting.elapsed = waiting.ms
+  previous = now
+  const t = Math.min(1, waiting.elapsed / waiting.ms)
+  waiting.render?.(t)
+  if (t < 1) raf = requestAnimationFrame(tick)
+  else {
+    const finish = waiting.done
+    waiting = null
+    finish()
+  }
+}
+function landed() {
+  if (training() && game.turn === 1) {
+    setPhase('point')
+    message('')
+    const ok = solves(lesson, game.top)
+    cue(ok ? 'win' : 'click')
+    schedule(reduced ? 30 : 350, () => lessonResult(ok))
+    return
+  }
+  if (game.phase !== 'rally') {
+    setPhase('point')
+    message(
+      local()
+        ? 'Point pour ' + player[game.server]
+        : game.server === 0
+          ? 'Point pour vous'
+          : 'Point pour Inès',
+    )
+    cue(game.server === 0 ? 'win' : 'lose')
+    schedule(reduced ? 80 : 490, showPoint)
+  } else if (local() && game.turn !== seat) {
+    handoff()
+  } else if (!local() && game.turn === 1) {
+    setPhase('opponent')
+    message(game.draws ? 'Inès pioche…' : 'Au tour d’Inès')
+    schedule(reduced ? 240 : game.draws ? 520 : 770, () => submit(computer(game)))
+  } else {
+    setPhase('ready')
+    highlight()
+  }
+}
+function receive(done = landed, view) {
+  setPhase('flight', view)
+  const f = game.top
+  const draw = (t) => {
+    if (f.move !== 'calledOut') court.show(f, game.turn, t)
+  }
+  if (!f.from || reduced) {
+    draw(1)
+    done()
+    return
+  }
+  message(f.winPoint !== undefined ? nameOf(f) : '')
+  draw(0)
+  const duration =
+    f.move === 'smash' ? 620 : ['drive', 'block', 'rush', 'attack'].includes(f.move) ? 700 : 940
+  schedule(duration, done, draw)
+}
+
+// Card motion shares the match clock with the shuttle. The engine is stepped
+// once, while the table reveals the result in play, flight and draw order.
+function moveCards(ms, render, done) {
+  render(0)
+  schedule(
+    ms,
+    () => {
+      table.clear()
+      done()
+    },
+    render,
+  )
+}
+function submit(action) {
+  const before = game
+  const next = step(before, action)
+  if (next === before) return
+  closePanel(false)
+  game = next
+  const source = before.hands[seat],
+    final = game.hands[seat]
+  const remaining = source.filter((id) => final.includes(id))
+  const incoming = final.length - remaining.length
+  // Only the number of cards drawn by the opponent is shown.
+  const spent = action.type === 'play' ? (action.winPoint ? 2 : 1) : 0
+  const away =
+    before.turn !== seat && action.type !== 'next'
+      ? Math.max(0, game.hands[1 - seat].length - before.hands[1 - seat].length + spent)
+      : 0
+  const rivalCount = game.hands[1 - seat].length - away
+  const view = {
+    handIds: remaining,
+    rivalCount,
+    stock: action.type === 'next' ? game.deck.length : before.deck.length,
+    scores: before.scores,
+  }
+  function refill() {
+    if (reduced || !(incoming || away)) {
+      landed()
+      return
+    }
+    setPhase('drawing', { handIds: remaining, rivalCount, scores: before.scores })
+    message(away ? 'Inès pioche…' : '')
+    cue('paper')
+    const duration = (away ? 310 : action.type === 'draw' ? 550 : 425) + (incoming + away - 1) * 130
+    moveCards(duration, table.deal(remaining, final, away), landed)
+  }
+  if (local() && action.type === 'next' && game.turn !== seat) {
+    handoff(true)
+    return
+  }
+  if (action.type === 'draw') {
+    if (reduced) cue('click')
+    refill()
+    return
+  }
+  function strike() {
+    if (game.top.from) cue('hit')
+    else cue('click')
+    receive(refill, view)
+  }
+  if (reduced || action.type === 'next') {
+    strike()
+    return
+  }
+  setPhase('placing', { ...view, top: before.top })
+  message('')
+  cue('paper')
+  // Clear a hover preview without moving the shuttle before contact.
+  court.show(before.top, before.turn, 1)
+  const opponent = before.turn !== seat
+  const ms = (opponent ? 410 : 540) + (game.top.winPoint ? 110 : 0)
+  moveCards(ms, table.place(game.top, source, remaining, opponent), strike)
+}
+function fresh(goal, nextMode = mode, index = 0) {
+  waiting = null
+  cancelAnimationFrame(raf)
+  table.clear()
+  closePanel(false)
+  mode = nextMode
+  lesson = index
+  seat = 0
+  player = local() ? ['Joueur 1', 'Joueur 2'] : ['Vous', 'Inès']
+  game = training() ? dealLesson(lesson) : newGame(goal)
+  showStage()
+  if (local()) handoff(true)
+  else if (training()) lessonBrief()
+  else receive()
+}
+function selectCard(id) {
+  if (!isHuman() || !game.hands[seat].includes(id)) return
+  const valid = options(game, id)
+  if (!training() && quick && valid.length === 1 && (!valid[0].from || winPointInHand(game) === undefined)) {
+    submit(play(valid[0]))
+    return
+  }
+  review(id)
+}
+function mainAction() {
+  if (!isHuman()) return
+  if (canDraw()) submit({ type: 'draw' })
+  else if (hovered !== null) selectCard(hovered)
+}
+
+// Dialogs inspect the current match. All actual moves go through the engine.
+function panel(view, title, id) {
+  cancelAnimationFrame(raf)
+  modal.dataset.view = view
+  $('modalName').textContent = title
+  $('close').hidden = ['point', 'handoff', 'brief', 'result', 'gift'].includes(view)
+  $('enlarge').hidden = !id
+  if (id) $('largeFace').setAttribute('href', '#face-' + id)
+  content.replaceChildren()
+  if (!modal.open) modal.showModal()
+  modal.scrollTop = 0
+}
+function closePanel(resume = true) {
+  if (!modal.open) return
+  modal.close()
+  if (resume && !inMenu) {
+    hovered = null
+    if (isHuman()) highlight()
+    resumeClock()
+  }
+}
+function add(tag, text, parent = content) {
+  const element = document.createElement(tag)
+  element.textContent = text
+  parent.appendChild(element)
+  return element
+}
+function button(text, run, style = 'confirm', parent = content) {
+  const el = add('button', text, parent)
+  el.className = style
+  el.onclick = run
+  return el
+}
+function optionLine(f, active, bonus) {
+  const from = f.from ? zones[f.from] + ' → ' + zones[f.to] : nameOf(f)
+  const el = button('', () => submit(play(f, bonus)), 'choice')
+  el.disabled = !active
+  if (f.from) el.dataset.color = f.from.endsWith('Left') ? 'blue' : 'red'
+  add('strong', (active ? 'Jouer · ' : '') + shotName(f.move, f.from, bonus), el)
+  if (f.from) add('span', from, el)
+  return el
+}
+function review(id) {
+  const faces = cards[id]
+  const isBonus = faces[0].move === 'winPoint'
+  panel('card', cardName(id), id)
+  if (faces[0].from) {
+    add('p', 'Réception · ' + (game.top.to ? zones[game.top.to] : 'Mi-court au choix'))
+  } else add('p', effects[faces[0].move])
+  const valid = isBonus ? winningOptions(game) : options(game, id)
+  const bonus = winPointInHand(game)
+  // Both entry points submit exactly the same shot with its extra card.
+  const renderChoices = (withBonus) => {
+    content.querySelectorAll('.choice').forEach((el) => el.remove())
+    return (isBonus ? valid : faces).map((f) => {
+      const active = valid.includes(f)
+      return optionLine(f, active, isBonus ? id : active && withBonus ? bonus : undefined)
+    })
+  }
+  if (!isBonus && valid[0]?.from && bonus !== undefined) {
+    toggle('Ajouter « Point gagnant »', false, renderChoices)
+    add('p', 'Seul Challenge OUT peut contrer un coup gagnant.').className = 'hint'
+  }
+  const rows = renderChoices(false)
+  if (!valid.length) {
+    add(
+      'p',
+      canDraw()
+        ? 'Aucun retour possible dans votre main. Piochez pour continuer.'
+        : isBonus
+          ? 'Vous n’avez aucun coup technique valable à associer.'
+          : 'Cette carte ne permet pas de répondre à ce coup.',
+    ).className = 'hint'
+    if (canDraw()) button('Piocher', () => submit({ type: 'draw' }))
+    else button('Retour à la main', () => closePanel(), 'sub')
+  }
+  rows.find((el) => !el.disabled)?.focus({ preventScroll: true })
+}
+function showPoint() {
+  const won = game.server === 0,
+    over = game.phase === 'over'
+  panel(
+    'point',
+    local()
+      ? over
+        ? 'Victoire du joueur ' + (game.server + 1) + ' !'
+        : 'Point pour le joueur ' + (game.server + 1)
+      : over
+        ? won
+          ? 'Victoire !'
+          : 'Défaite'
+        : won
+          ? 'Point pour vous !'
+          : 'Point pour Inès',
+  )
+  add('div', game.scores.join(' – ')).className = 'bigScore'
+  add('p', game.pointReason)
+  if (!over)
+    add(
+      'p',
+      local()
+        ? player[game.server] + ' sert au prochain échange.'
+        : won
+          ? 'Vous servez au prochain échange.'
+          : 'Inès sert au prochain échange.',
+    )
+  button(over ? 'Rejouer' : 'Échange suivant', () =>
+    over ? fresh(game.goal) : submit({ type: 'next' }),
+  ).focus({ preventScroll: true })
+  if (over) button('Changer de format', () => formats(true), 'sub')
+  button('Menu principal', () => menu(!over), 'sub')
+}
+function inspectLast() {
+  if (phase === 'placing' || phase === 'drawing') return
+  const top = game.top
+  panel('last', nameOf(top), top.id)
+  add(
+    'p',
+    player[1 - game.turn] + ' · ' + (top.from ? zones[top.from] + ' → ' + zones[top.to] : label[top.move]),
+  )
+  if (top.winPoint !== undefined)
+    add('p', 'Carte Point gagnant ajoutée. Seule la carte Challenge OUT peut contrer ce coup.')
+  else if (!top.from) add('p', effects[top.move])
+  else
+    add(
+      'p',
+      'Retours possibles selon la zone · ' +
+        replies[top.move].map((m) => family[m].toLowerCase()).join(', ') +
+        '.',
+    )
+  button('Retour au match', () => closePanel())
+  button('Historique', historyPanel, 'sub')
+}
+function pile() {
+  if (phase === 'placing' || phase === 'drawing') return
+  if (canDraw()) {
+    submit({ type: 'draw' })
+    return
+  }
+  panel('pile', 'Pioche')
+  add('p', game.deck.length + ' cartes en réserve. Les quatre services circulent dans un paquet séparé.')
+  add(
+    'p',
+    'Vous pouvez piocher quand aucune carte de votre main ne permet de répondre. Vous avez alors jusqu’à trois essais.',
+  )
+  button('Retour au match', () => closePanel())
+}
+function historyPanel() {
+  panel('log', 'Historique')
+  const list = add('ol', '')
+  list.className = 'history'
+  for (const entry of game.history.slice().reverse()) {
+    const text =
+      entry.move === 'point'
+        ? 'Point · ' + entry.score
+        : entry.move === 'draw'
+          ? 'Pioche'
+          : shotName(entry.move, entry.from, entry.winPoint) + (entry.zone ? ' · ' + zones[entry.zone] : '')
+    const line = add('li', '', list)
+    add('b', player[entry.player], line)
+    add('span', text, line)
+  }
+  button('Retour au match', () => closePanel())
+}
+function gallery(index = 0) {
+  galleryPage = (index + printOrder.length) % printOrder.length
+  const id = printOrder[galleryPage],
+    pair = cards[id]
+  panel('gallery', cardName(id), id)
+  add('p', 'Carte ' + (galleryPage + 1) + ' sur ' + printOrder.length)
+  for (const f of pair) {
+    if (f.from) {
+      const row = add('p', nameOf(f) + ' · ' + zones[f.from] + ' → ' + zones[f.to])
+      row.className = 'printRow ' + (f.from.endsWith('Left') ? 'blue' : 'red')
+    } else add('p', effects[f.move])
+  }
+  const navigation = add('div', '')
+  navigation.className = 'pages'
+  button('← Précédente', () => gallery(galleryPage - 1), 'sub', navigation)
+  button('Suivante →', () => gallery(galleryPage + 1), 'sub', navigation)
+  const browse = add('select', '')
+  browse.setAttribute('aria-label', 'Aller à la carte')
+  printOrder.forEach((card, i) => {
+    const entry = add('option', i + 1 + ' · ' + cardName(card), browse)
+    entry.value = i
+  })
+  browse.value = galleryPage
+  browse.onchange = () => gallery(Number(browse.value))
+}
+function rules() {
+  panel('help', 'Comment jouer')
+  add(
+    'p',
+    'En solo, vous êtes à gauche et Inès à droite. En duel, le joueur 1 joue à gauche, le joueur 2 à droite. Sur la carte, suivez les pointillés du pion jusqu’au volant blanc.',
+  )
+  add(
+    'p',
+    'Survolez une carte bordée de doré pour voir la cible. Cliquez dessus et choisissez un retour autorisé depuis la zone où le volant vient de tomber.',
+  )
+  add(
+    'p',
+    'Sans retour possible, piochez jusqu’à trois fois. Si vous restez bloqué, votre adversaire marque. Le premier à atteindre le score choisi (5, 11 ou 21) gagne, même avec un seul point d’avance.',
+  )
+  add(
+    'p',
+    'Pour jouer un slice gagnant, choisissez Slice et cochez « Ajouter Point gagnant ». Seul un Challenge OUT déjà en main peut le contrer.',
+  )
+  const spec = add('details', '')
+  add('summary', 'Cartes spéciales', spec)
+  for (const [move, text] of Object.entries(effects)) {
+    const line = add('p', '', spec)
+    add('b', label[move] + ' · ', line)
+    line.append(text)
+  }
+  const rally = add('details', '')
+  add('summary', 'Service et pioche', rally)
+  add(
+    'p',
+    'Le gagnant de l’échange sert. Le service part à droite si son score est pair, à gauche s’il est impair. Les quatre cartes de service ont leur propre pioche.',
+    rally,
+  )
+  add(
+    'p',
+    'Après un coup, votre main est complétée jusqu’à sept cartes si nécessaire. Sans réponse possible, piochez une carte à la fois et arrêtez dès qu’un retour est possible. Vous pouvez avoir jusqu’à dix cartes en main.',
+    rally,
+  )
+  add(
+    'p',
+    'À la fin de chaque échange, les deux joueurs reviennent à sept cartes. Les cartes jouées retournent sous leurs pioches respectives.',
+    rally,
+  )
+  const detail = add('details', '')
+  add('summary', 'Table des retours', detail)
+  for (const [move, ls] of Object.entries(replies))
+    add('p', family[move] + ' → ' + ls.map((m) => family[m]).join(', '), detail)
+  add(
+    'p',
+    'Touches 1 à 9 puis 0 pour les cartes. Espace pour piocher ou poursuivre. Échap pour la pause.',
+  ).className = 'hint'
+  const license = add('details', '')
+  add('summary', 'Licences', license)
+  add('pre', [notices.split('\nreact\n')[0], atkinson, barlow, outfit].join('\n'), license)
+  button(inMenu ? 'Retour au menu' : 'Retour au match', () => closePanel())
+  button('Voir les 53 cartes', () => gallery(), 'sub')
+}
+function toggle(text, state, change) {
+  const field = add('label', text)
+  const input = add('input', '', field)
+  input.type = 'checkbox'
+  input.checked = state
+  input.onchange = () => change(input.checked)
+}
+function formats(complete = false) {
+  panel('formats', 'Nouvelle partie')
+  if (!complete) add('p', 'Choisissez la durée du match. La partie en cours sera remplacée.')
+  else $('close').hidden = true
+  const choices = add('div', '')
+  choices.className = 'pages'
+  for (const n of [5, 11, 21]) button(n + ' points', () => fresh(n), 'sub', choices)
+  button('Annuler', complete ? showPoint : pause, 'sub')
+}
+function pause() {
+  panel('pause', 'Temps mort')
+  add(
+    'p',
+    training()
+      ? lessons[lesson].title
+      : player[0] +
+          ' ' +
+          game.scores[0] +
+          ' – ' +
+          game.scores[1] +
+          ' ' +
+          player[1] +
+          ' · ' +
+          game.goal +
+          ' points',
+  )
+  switches()
+  button('Reprendre', () => closePanel())
+  const row = add('div', '')
+  row.className = 'pages'
+  button('Historique', historyPanel, 'sub', row)
+  button('Collection', () => gallery(), 'sub', row)
+  if (training()) button('Recommencer le défi', () => fresh(5, mode, lesson), 'sub')
+  else button('Nouvelle partie', () => formats(), 'sub')
+  button('Menu principal', () => menu(true), 'sub')
+}
+function dismiss() {
+  if (['point', 'gift', 'handoff', 'brief', 'result'].includes(modal.dataset.view)) return
+  if (modal.dataset.view === 'formats' && game.phase === 'over') {
+    showPoint()
+    return
+  }
+  closePanel()
+}
+modal.addEventListener('cancel', (e) => {
+  e.preventDefault()
+  dismiss()
+})
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) dismiss()
+})
+$('close').onclick = dismiss
+$('info').onclick = rules
+$('pause').onclick = pause
+$('deck').onclick = pile
+$('previous').onclick = inspectLast
+$('prompt').onclick = mainAction
+$('audio').onclick = () => {
+  toggleSound()
+}
+document.addEventListener('pointerdown', () => {
+  if (sound) unlock()
+})
+window.addEventListener('keydown', (e) => {
+  if (e.altKey || e.metaKey || e.ctrlKey || e.repeat) return
+  if (modal.open) {
+    if (modal.dataset.view === 'gallery' && !e.target.matches('select')) {
+      if (e.key === 'ArrowRight') gallery(galleryPage + 1)
+      if (e.key === 'ArrowLeft') gallery(galleryPage - 1)
+    }
+    return
+  }
+  if (inMenu) return
+  if (sound) unlock()
+  if (e.key === 'Escape') {
+    e.preventDefault()
+    pause()
+    return
+  }
+  if ((e.key === ' ' || e.key === 'Enter') && e.target.matches('[role=button]')) {
+    e.preventDefault()
+    e.target.onclick?.()
+    return
+  }
+  if (!isHuman()) return
+  if (e.key === ' ') {
+    e.preventDefault()
+    mainAction()
+  }
+  if (/^\d$/.test(e.key)) {
+    const id = game.hands[seat][(Number(e.key) || 10) - 1]
+    if (id) selectCard(id)
+  }
+})
+
+function switches() {
+  toggle('Jouer en un clic si le choix est unique', quick, (value) => {
+    quick = value
+    savePrefs()
+  })
+  toggle('Réduire les animations', reduced, (value) => {
+    reduced = value
+    savePrefs()
+  })
+}
+function syncSound() {
+  for (const id of ['music', 'audio']) {
+    $(id).setAttribute('aria-pressed', String(sound))
+    $(id).setAttribute('aria-label', sound ? 'Couper le son' : 'Activer le son')
+  }
+  $('music').firstElementChild.innerHTML = icon(sound ? 'volume' : 'mute')
+}
+function toggleSound() {
+  sound = !sound
+  syncSound()
+  savePrefs()
+  if (sound) {
+    unlock()
+    cue('click')
+  }
+}
+
+function showStage() {
+  inMenu = false
+  suspended = false
+  home.hidden = true
+  stage.inert = false
+  stage.removeAttribute('aria-hidden')
+  layout()
+}
+function menu(keep) {
+  cancelAnimationFrame(raf)
+  suspended = keep
+  inMenu = true
+  closePanel(false)
+  hovered = null
+  stage.inert = true
+  stage.setAttribute('aria-hidden', 'true')
+  home.hidden = false
+  $('resumeGame').hidden = !keep
+  $('solo').classList.toggle('primary', !keep)
+  $('resumeGame').classList.toggle('primary', keep)
+  if (keep) {
+    $('resumeGame').querySelector('small').textContent = training()
+      ? lessons[lesson].title
+      : caption() + ' · ' + game.scores.join(' – ')
+    $('resumeGame').focus({ preventScroll: true })
+  } else {
+    waiting = null
+    table.clear()
+  }
+}
+function resume() {
+  showStage()
+  if (phase === 'handoff') handoff(serviceAfterPass)
+  else if (phase === 'point' && !waiting) showPoint()
+  else if (local() && phase === 'ready') handoff()
+  else if (isHuman()) highlight()
+  else resumeClock()
+}
+function startMode(kind) {
+  panel('start', kind === 'solo' ? 'Jouer en solo' : 'Duel local')
+  add(
+    'p',
+    kind === 'solo'
+      ? 'Inès sert en premier. Choisissez le nombre de points à atteindre.'
+      : 'Joueur 1 à gauche, joueur 2 à droite. Passez-vous l’écran entre les tours, les mains seront masquées.',
+  )
+  for (const [n, title] of [
+    [5, 'Match express'],
+    [11, 'Demi-set'],
+    [21, 'Jeu original'],
+  ]) {
+    const pick = button('', () => fresh(n, kind), n === 5 ? 'pickSize confirm' : 'pickSize sub')
+    add('b', title, pick)
+    add('span', n + ' points', pick)
+  }
+  if (suspended) add('p', 'Un nouveau match remplacera la partie en pause.').className = 'hint'
+}
+let serviceAfterPass = false
+function handoff(service = false) {
+  serviceAfterPass = service
+  seat = game.turn
+  setPhase('handoff', { handIds: [], rivalCount: 0 })
+  message('')
+  panel('handoff', player[seat])
+  add('p', 'Passez l’écran au joueur ' + (seat + 1) + '. Votre camp est à ' + (seat ? 'droite.' : 'gauche.'))
+  button('Voir ma main', () => {
+    closePanel(false)
+    if (service) receive()
+    else {
+      setPhase('ready')
+      highlight()
+    }
+  }).focus({ preventScroll: true })
+  button('Menu principal', () => menu(true), 'sub')
+}
+function challengeMenu() {
+  panel('training', 'Entraînement')
+  add('p', 'Trois situations du jeu papier. Trouvez le bon coup pour réussir chaque défi.')
+  lessons.forEach(({ title }, i) => {
+    const pick = button('', () => fresh(5, 'training', i), i ? 'pickSize sub' : 'pickSize confirm')
+    add('b', title, pick)
+    add('span', 'Défi ' + (i + 1), pick)
+  })
+  if (suspended) add('p', 'Un défi remplacera la partie en pause.').className = 'hint'
+}
+function lessonBrief() {
+  setPhase('brief')
+  message('')
+  court.show(game.top, game.turn, 0)
+  panel('brief', lessons[lesson].title)
+  add('div', 'Défi ' + (lesson + 1) + ' sur 3').className = 'modeNote'
+  add('p', lessons[lesson].task)
+  button('À moi de jouer', () => {
+    closePanel(false)
+    receive()
+  }).focus({ preventScroll: true })
+  button('Menu principal', () => menu(false), 'sub')
+}
+function lessonResult(ok) {
+  panel('result', ok ? 'Bien joué !' : 'Encore un essai ?')
+  add('div', 'Défi ' + (lesson + 1) + ' sur 3').className = 'modeNote'
+  add('p', ok ? lessons[lesson].answer : lessons[lesson].task)
+  if (!ok) button('Réessayer', () => fresh(5, mode, lesson))
+  else if (lesson < 2) button('Défi suivant', () => fresh(5, mode, lesson + 1))
+  else button('Jouer en solo', () => fresh(5, 'solo'))
+  button('Menu principal', () => menu(false), 'sub')
+}
+
+$('solo').onclick = () => startMode('solo')
+$('duo').onclick = () => startMode('duo')
+$('training').onclick = challengeMenu
+$('collection').onclick = () => gallery(13)
+$('help').onclick = rules
+$('music').onclick = toggleSound
+$('resumeGame').onclick = resume
+$('prefs').onclick = () => {
+  panel('settings', 'Réglages')
+  toggle('Son du jeu', sound, toggleSound)
+  switches()
+  button('Terminé', () => closePanel())
+}
+window.addEventListener('resize', layout)
+layout()
+menu(false)
+syncSound()
+document.body.classList.toggle('still', reduced)
+
+// A personal message, if present, only lives in the recipient's offline copy.
+const dedication = $('keepsake')
+if (dedication) {
+  const note = JSON.parse(dedication.textContent)
+  const letter = $('letter')
+  letter.hidden = false
+  letter.querySelector('span').textContent = note.title
+  letter.onclick = () => {
+    panel('gift', note.title)
+    add('p', note.message)
+    button('Découvrir le jeu', () => {
+      closePanel()
+      cue('win')
+      if (!reduced)
+        home.animate(
+          [
+            { opacity: 0.12, transform: 'scale(1.026)' },
+            { opacity: 1, transform: 'scale(1)' },
+          ],
+          { duration: 480, easing: 'ease-out' },
+        )
+      try {
+        sessionStorage.setItem('bc-unwrapped', '1')
+      } catch {
+        /* Offline mode */
+      }
+    }).focus({ preventScroll: true })
+  }
+  let opened = false
+  try {
+    opened = sessionStorage.getItem('bc-unwrapped') === '1'
+  } catch {
+    /* Offline mode */
+  }
+  if (!opened) letter.click()
+}

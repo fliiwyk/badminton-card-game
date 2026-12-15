@@ -1,5 +1,13 @@
 # BadmintonCard · jeu navigateur
 
+## Essayer la nouvelle interface
+
+La [maquette Arena](frontend/arena/README.md) possède son propre menu et reprend le moteur et les 53 cartes du gymnase. Elle propose un match contre Inès, un duel à deux sur le même appareil et trois défis guidés.
+
+Depuis le dossier `frontend`, exécuter `npm ci`, puis `npm run arena` pour ouvrir le serveur de développement. La commande `npm run arena:build` produit le fichier autonome `frontend/arena/dist/index.html`. Il suffit de l’ouvrir dans un navigateur. Les parties restent locales.
+
+## Gymnase classique
+
 Ce prototype permet de jouer en simple contre l’ordinateur, sans compte ni serveur de jeu. Le match reste en mémoire jusqu’à la fermeture ou l’actualisation de la page.
 
 ## Jouer

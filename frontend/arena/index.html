@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#04151e" />
+    <title>BadmintonCard</title>
+    <link rel="icon" type="image/svg+xml" href="./media/icone.svg?inline" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="home">
+      <header class="topbar">
+        <nav aria-label="Découvrir le jeu">
+          <button id="collection" class="glass"><i data-icon="cards"></i>Collection</button>
+          <button id="help" class="glass">
+            <i data-icon="book"></i>Règles<span class="wide">&nbsp;du jeu</span>
+          </button>
+        </nav>
+        <nav aria-label="Préférences">
+          <button id="music" class="glass" aria-label="Couper le son"><i data-icon="volume"></i></button>
+          <button id="prefs" class="glass" aria-label="Réglages">
+            <i data-icon="gear"></i><span class="wide">&nbsp;Réglages</span>
+          </button>
+        </nav>
+      </header>
+      <div class="lobby">
+        <div class="modePanel">
+          <h1><img src="./media/BadmintonCard.svg" alt="BadmintonCard" /></h1>
+          <nav class="modes" aria-label="Modes de jeu">
+            <button id="resumeGame" class="action" hidden>
+              <i data-icon="resume"></i><span>Reprendre<small></small></span><i data-icon="next"></i>
+            </button>
+            <button id="solo" class="action primary">
+              <i data-icon="play"></i><span>Jouer en solo<small>Contre Inès, l’ordinateur</small></span
+              ><i data-icon="next"></i>
+            </button>
+            <button id="duo" class="action">
+              <i data-icon="duo"></i><span>Duel local<small>À deux sur le même écran</small></span
+              ><i data-icon="next"></i>
+            </button>
+            <button id="training" class="action">
+              <i data-icon="target"></i><span>Entraînement<small>Trois défis pour apprendre</small></span
+              ><i data-icon="next"></i>
+            </button>
+          </nav>
+        </div>
+        <div class="scene" aria-hidden="true">
+          <div class="fan">
+            <div class="boxArt ace">
+              <svg viewBox="0 0 360 520"><use href="#face-12" /></svg>
+            </div>
+            <div class="boxArt serve">
+              <svg viewBox="0 0 360 520"><use href="#face-2" /></svg>
+            </div>
+            <div class="boxArt club">
+              <svg viewBox="-104 -150 208 300"><use href="#backClub" /></svg>
+            </div>
+            <img class="feather" src="./media/volant.webp" alt="" />
+          </div>
+        </div>
+      </div>
+      <button id="letter" class="glass" hidden><i data-icon="envelope"></i><span></span></button>
+    </div>
+    <script type="module" src="./match.js"></script>
+  </body>
+</html>

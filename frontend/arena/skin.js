@@ -1,0 +1,104 @@
+import logo from './media/BadmintonCard.svg?raw'
+import finish from './finish.svg?raw'
+import cup from '../src/assets/render/cup.webp'
+import { cards } from '../src/game/engine'
+import { printOrder } from '../src/game/printed'
+import { mountBoard } from '../gymnase/artwork'
+import { decorateHome } from './home'
+
+const $ = (id) => document.getElementById(id)
+const group = (node, html) => {
+  node.innerHTML = html
+}
+function finishCard(id) {
+  // Retain every original red/blue route, its starting pawn and end shuttle.
+  const node = $('face-' + id)
+  const caption = node.querySelector('text')
+  const diagram = node.querySelector('g[transform="translate(31 77)"]')
+  const type = cards[id][0].move
+  const rim = id < 5 ? 'red' : 'purple'
+  const title = caption.textContent
+  const size = Math.min(48, Math.floor(640 / title.length))
+  const smash = type === 'smash' && title === 'SMASH'
+  const joker = type === 'joker'
+  const style = joker ? 'night' : rim
+  const color = id < 5 ? '#ffbbb0' : joker ? '#b8ffff' : '#d4c2ff'
+  if (type === 'winPoint') {
+    group(
+      diagram,
+      '<rect width="298" height="412" rx="6" fill="url(#night)"/><image x="-1" y="-11" width="300" height="300" href="' +
+        cup +
+        '"/><text x="149" y="302" font-family="Barlow" font-size="68" font-style="italic" font-weight="900" text-anchor="middle" fill="url(#bc-silver)">POINT<tspan x="149" y="363" fill="url(#bc-gold)">GAGNANT</tspan></text>',
+    )
+  } else
+    diagram.firstElementChild.setAttribute('fill', cards[id][0].from || joker ? 'url(#paint)' : 'url(#night)')
+  const shine = '<rect width="360" height="514" rx="20" fill="url(#varnish)" opacity=".37"/>'
+  group(
+    node,
+    `<rect y="6" width="360" height="514" rx="20" fill="#24354b"/>
+   <rect y="3" width="360" height="514" rx="20" fill="#a2afc6"/>
+   <rect width="360" height="514" rx="20" fill="url(#${style})"/>
+   <rect x="3" y="3" width="354" height="508" rx="18" stroke="${color}" stroke-width="3" stroke-opacity=".95" fill="none"/>
+   <path d="M16 53V25Q16 14 29 14H325" fill="none" stroke="#fff" stroke-opacity=".37" stroke-width="2.4"/>
+   ${smash ? '<path d="M47 22H72L63 37H79L47 67L53 47H36Z" fill="url(#bc-gold)"/>' : ''}
+   <text x="180" y="59" font-family="Barlow" font-size="${smash ? 55 : size}" font-weight="900" font-style="italic" text-anchor="middle" fill="${joker ? 'url(#bc-gold)' : '#fff'}" letter-spacing=".8">${title}</text>
+   <rect x="22" y="69" width="316" height="428" rx="9" stroke="${color}" stroke-width="2" fill="#10203d" opacity=".7"/>
+   ${diagram.outerHTML}
+   ${shine}`,
+  )
+}
+export function mount() {
+  mountBoard($('root'))
+  decorateHome()
+  const board = $('board')
+  const symbols = new DOMParser().parseFromString(logo, 'image/svg+xml').querySelector('defs')
+  board.prepend(document.importNode(symbols, true))
+  board.insertAdjacentHTML('afterbegin', finish)
+  printOrder.forEach(finishCard)
+  group($('backClub'), '<use href="#newBack"/>')
+  group($('cardBack'), '<use href="#newBack"/>')
+  group(
+    $('crease'),
+    '<rect x="-104" y="-150" width="208" height="300" rx="13" fill="#93b9bd" stroke="#203745" stroke-width="2.4"/>',
+  )
+  group(
+    $('mark'),
+    '<use href="#bc-top" transform="translate(18 -14) skewX(-11) scale(.216 .264)" fill="url(#bc-silver)"/><use href="#bc-card" transform="translate(177 -44) skewX(-11) scale(.133 .213)" fill="url(#bc-aqua)"/><use href="#bc-crest" transform="translate(-13 0) scale(.29)"/>',
+  )
+  group(
+    $('headerBand'),
+    '<path d="M-750 -450H2350V77H-750Z" fill="#061522"/><path d="M-750 77H2350" stroke="#2e5261" stroke-width="2"/>',
+  )
+  group(
+    $('mat'),
+    '<path d="M-750 652H2350V2700H-750Z" fill="#061622"/><path d="M-750 652H2350" stroke="#284652" stroke-width="2"/>',
+  )
+  group(
+    $('score'),
+    `<rect x="-209" y="14" width="418" height="103" rx="20" fill="url(#glass)" stroke="#345564" stroke-width="2"/>
+   <g font-family="Outfit" font-weight="600" font-size="23" letter-spacing=".65">
+   <text id="name0" x="-148" y="73" fill="#64efe7">Vous</text>
+   <text id="name1" x="148" y="73" fill="#ffb365">Inès</text>
+   <g fill="#fff" font-weight="750" font-variant-numeric="tabular-nums"><text id="score0" x="-66" y="87">0</text><text id="score1" x="66" y="87">0</text></g>
+   <g fill="#abc2d1"><text id="goal" y="62">5</text><text y="81" font-size="13" letter-spacing="2">PTS</text></g></g>`,
+  )
+  const floor = $('surface').querySelector('[clip-path]')
+  group(
+    floor,
+    '<rect x="-500" y="75" width="2600" height="580" fill="url(#timber)"/><rect x="-500" y="75" width="2600" height="580" fill="url(#floor)"/>',
+  )
+  const court = $('courtBounds').parentElement
+  group(
+    court,
+    `<rect x="-565" y="-238" width="1130" height="502" rx="10" fill="#00141e" opacity=".65"/>
+   <rect id="courtBounds" x="-564" y="-241" width="1128" height="496" rx="8" fill="#054642" stroke="#368579" stroke-width="2"/>
+   <rect x="-561" y="-238" width="1122" height="490" rx="6" fill="url(#courtLight)"/>
+   <rect x="-539" y="-219" width="1078" height="452" fill="url(#lines)"/>
+   <rect x="-560" y="-238" width="1120" height="490" rx="6" fill="url(#flood)"/>
+   <rect x="-560" y="-238" width="1120" height="490" fill="url(#weave)" opacity=".57"/>`,
+  )
+  court.nextElementSibling.firstElementChild.setAttribute('stroke', '#def9e9')
+  court.nextElementSibling.firstElementChild.setAttribute('stroke-width', 4.4)
+  $('post').children[2].setAttribute('fill', '#86d1ce')
+  $('post').children[0].setAttribute('fill', '#01191b')
+}

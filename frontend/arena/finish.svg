@@ -1,0 +1,43 @@
+<defs>
+ <linearGradient id="glass" x2=".14" y2="1"><stop stop-color="#1b3847"/><stop offset="1" stop-color="#071620"/></linearGradient>
+ <linearGradient id="paint" x2=".12" y2="1"><stop stop-color="#49bf90"/><stop offset="1" stop-color="#1c9867"/></linearGradient>
+ <linearGradient id="purple" x1="0" y1="0" x2=".73" y2="1"><stop stop-color="#ab87ff"/><stop offset=".23" stop-color="#7648cf"/><stop offset=".6" stop-color="#452690"/><stop offset="1" stop-color="#9564ec"/></linearGradient>
+ <linearGradient id="red" x2=".85" y2="1"><stop stop-color="#ff7966"/><stop offset=".26" stop-color="#e93332"/><stop offset=".74" stop-color="#991732"/><stop offset="1" stop-color="#f34340"/></linearGradient>
+ <linearGradient id="night" x2=".8" y2="1"><stop stop-color="#125771"/><stop offset=".34" stop-color="#0e354e"/><stop offset=".7" stop-color="#071d3b"/><stop offset="1" stop-color="#0d5368"/></linearGradient>
+ <linearGradient id="foil" x2=".82" y2="1"><stop stop-color="#9fbbbb"/><stop offset=".14" stop-color="white"/><stop offset=".29" stop-color="#45c6df"/><stop offset=".43" stop-color="#87ebe8"/><stop offset=".57" stop-color="#33718e"/><stop offset=".84" stop-color="#8bffff"/><stop offset="1" stop-color="#199abb"/></linearGradient>
+ <linearGradient id="varnish" x2=".95" y2=".64"><stop stop-color="white" stop-opacity=".42"/><stop offset=".22" stop-color="white" stop-opacity="0"/><stop offset=".44" stop-color="white" stop-opacity="0"/><stop offset=".48" stop-color="white" stop-opacity=".15"/><stop offset=".6" stop-color="white" stop-opacity="0"/><stop offset=".96" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="#63d9ff" stop-opacity=".29"/></linearGradient>
+ <linearGradient id="courtLight" x2=".08" y2="1"><stop stop-color="#0c907e"/><stop offset=".55" stop-color="#08856e"/><stop offset="1" stop-color="#086a5f"/></linearGradient>
+ <radialGradient id="flood" r=".7"><stop stop-color="#49e89c" stop-opacity=".2"/><stop offset=".69" stop-color="#053a43" stop-opacity=".03"/><stop offset="1" stop-color="#042538" stop-opacity=".38"/></radialGradient>
+ <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#06141e" stop-opacity=".76"/><stop offset=".5" stop-color="#022236" stop-opacity=".28"/><stop offset="1" stop-color="#02131d" stop-opacity=".85"/></linearGradient>
+ <pattern id="strings" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+  <path d="M0 6V0H6" fill="none" stroke="#73e8ff" stroke-width=".34" stroke-opacity=".35"/>
+ </pattern>
+ <pattern id="lines" width="125" height="443" patternUnits="userSpaceOnUse">
+  <path fill="#66dfa8" opacity=".045" d="M0 0H63V443H0Z"/>
+ </pattern>
+ <pattern id="timber" width="550" height="95" patternUnits="userSpaceOnUse" patternTransform="rotate(90)">
+  <rect width="550" height="95" fill="#163340"/>
+  <path fill="#2f4146" d="M0 0H550V23H0ZM0 49H550V71H0Z"/>
+  <path d="M0 0H550M0 24H550M0 48H550M0 72H550M291 0V24M70 24V48M497 48V72M165 72V95" stroke="#021622" opacity=".6" stroke-width="1.2"/>
+ </pattern>
+ <g id="etch">
+  <path d="M-91-109H91M-91-80H91M0-136V-80M-77-136V-67M77-136V-67" stroke="#46b9cb" stroke-width=".7" opacity=".46" fill="none"/>
+  <path d="M-92-118L-51-77H51L92-118V-86L62-56H-62L-92-86Z" fill="#135779" opacity=".46"/>
+  <path d="M-93-109L-51-67H51L93-109M-93-90L-61-58H61L93-90" stroke="url(#foil)" stroke-width="1.1" fill="none" opacity=".72"/>
+  <path d="M-86-127H-52L-56-123H-82V-98L-86-102ZM86-127H52L56-123H82V-98L86-102Z" fill="url(#bc-gold)"/>
+ </g>
+ <g id="newBack">
+  <rect x="-104" y="-150" width="208" height="300" rx="13" fill="url(#foil)"/>
+  <rect x="-102" y="-148" width="204" height="296" rx="11" fill="url(#night)"/>
+  <rect x="-99" y="-145" width="198" height="290" rx="10" fill="url(#strings)"/>
+  <rect x="-94" y="-138" width="188" height="276" rx="7" stroke="url(#foil)" stroke-width="1.25" fill="none"/>
+  <use href="#etch"/><use href="#etch" transform="translate(0 11) rotate(180) scale(1 .92)"/>
+  <g transform="translate(0 -22) scale(.62)"><use href="#bc-crest"/></g>
+  <g transform="translate(-79 28) rotate(-4) skewX(-11) scale(.187 .21)">
+   <use href="#bc-top" fill="url(#bc-silver)"/>
+   <use href="#bc-card" transform="translate(12 8)" fill="url(#bc-aqua)"/>
+   <path d="M12 140H199V167H-11ZM33 187H194V210H9Z" fill="url(#bc-gold)"/>
+  </g>
+  <rect x="-103" y="-149" width="206" height="298" rx="12" opacity=".38" fill="url(#varnish)"/>
+ </g>
+</defs>

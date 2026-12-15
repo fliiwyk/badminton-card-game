@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "arena": "vite --config arena/vite.config.mjs",
+    "arena:build": "vite build --config arena/vite.config.mjs",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "offline": "tsc -b && vite build --mode offline",
-    "test": "node --import tsx --test tests/*.test.ts"
+    "test": "node --import tsx --test tests/*.test.ts arena/lessons.test.mjs"
   },
   "dependencies": {
     "@fontsource/lilita-one": "^5.3.1",
