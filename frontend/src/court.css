@@ -1,0 +1,253 @@
+.arena {
+  position: absolute;
+  width: min(56vw, 90dvh);
+  height: min(42dvh, 29vw);
+  top: 34%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  container-type: inline-size;
+}
+.timber {
+  position: absolute;
+  inset: 0;
+  background: #a25826;
+  box-shadow:
+    0 0 0 0.46cqw #172249,
+    0 1cqw #92501f,
+    0 1.45cqw #162246,
+    0 2.4cqw 1.5cqw #04366b75;
+  isolation: isolate;
+  border-radius: 3.2%/6.4%;
+}
+.boards {
+  position: absolute;
+  display: flex;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+}
+.boards i {
+  position: relative;
+  flex: 1;
+  background:
+    repeating-linear-gradient(86deg, transparent 0 13%, #99421022 14% 15%, transparent 16% 26%),
+    linear-gradient(90deg, #ffcc70, #f4a641 44%, #ffbe53 71%, #e5903c);
+  border-radius: 0.46cqw;
+  box-shadow:
+    inset 0.16cqw 0.38cqw #ffe49a,
+    inset -0.26cqw -0.42cqw #ad5a27;
+}
+.boards i:nth-child(3n) {
+  filter: saturate(0.91) brightness(1.1);
+}
+.boards i:nth-child(4n) {
+  filter: brightness(0.93);
+}
+.bolt {
+  position: absolute;
+  top: 2.7%;
+  left: 1.4%;
+  width: 1.1%;
+  aspect-ratio: 1;
+  background: linear-gradient(150deg, #fff, #a1aca4);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 0.15cqw #9a532b,
+    0 0.2cqw #814323;
+}
+.bolt:nth-of-type(even) {
+  right: 1.4%;
+  left: auto;
+}
+.bolt:nth-of-type(n + 3) {
+  top: auto;
+  bottom: 2.7%;
+}
+.court {
+  position: absolute;
+  inset: 5.7% 3.05%;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 10%, #88ffe817 10% 20%),
+    radial-gradient(ellipse at 46% 43%, #83df70 0%, #56ce72 49%, #1bb07b 96%);
+  box-shadow:
+    0 0 0 0.57cqw #0f7a58,
+    0 0 0 0.85cqw #113d42,
+    0 0.55cqw 0.4cqw 0.6cqw #8a451b73;
+  isolation: isolate;
+}
+.courtFloor,
+.flightMap,
+.projectile,
+.projectile canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.courtFloor {
+  z-index: 0;
+}
+.net {
+  position: absolute;
+  top: -3%;
+  width: 2.5%;
+  height: 106%;
+  left: 48.75%;
+  background:
+    repeating-linear-gradient(0deg, #101d3cba 0 0.17cqw, transparent 0.17cqw 0.61cqw),
+    repeating-linear-gradient(90deg, #12213bca 0 0.17cqw, transparent 0.17cqw 0.54cqw), #17334e81;
+  border-right: 0.19cqw solid #072849;
+  border-left: 0.19cqw solid #152c4b;
+  box-shadow: 0.6cqw 0.5cqw #173e4655;
+  z-index: 1;
+}
+.net:after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 30%;
+  width: 32%;
+  background: #fffee7;
+  box-shadow: 0.14cqw 0 #aac3d5;
+}
+.net i {
+  width: 183%;
+  aspect-ratio: 1;
+  background: linear-gradient(#8cf5ff, #2789dc);
+  border-radius: 50%;
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  box-shadow:
+    inset 0 0.28cqw #dbffff,
+    inset 0 -0.36cqw #1e4599,
+    0 0 0 0.33cqw #052951,
+    0 0.43cqw #092a5a,
+    0 0.74cqw 0.45cqw #45251969;
+}
+.net i:last-child {
+  top: 100%;
+}
+.flightMap {
+  z-index: 3;
+  overflow: visible;
+}
+.flightMap .dashLine,
+.flightMap .shadowLine {
+  stroke: #fff;
+  stroke-width: 7;
+  stroke-dasharray: 13 19;
+  stroke-linecap: round;
+  fill: none;
+}
+.flightMap .shadowLine {
+  stroke: #184571a8;
+  stroke-width: 11;
+}
+.flightMap .forecast .dashLine {
+  stroke: #94f9ff;
+}
+.flightMap .forecast .shadowLine {
+  stroke: #0462e5;
+  stroke-width: 14;
+}
+.forecast {
+  animation: forecast 0.25s ease-out;
+}
+@keyframes forecast {
+  from {
+    opacity: 0;
+  }
+}
+.landing {
+  position: absolute;
+  width: 11.5%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #ffe53777;
+  z-index: 3;
+  border: 0.48cqw solid #fff599;
+  box-shadow:
+    0 0 0 0.4cqw #ffb812,
+    0 0 0 1.19cqw #fff47a5c,
+    inset 0 0 1.6cqw #ffb120;
+}
+.landing:after {
+  content: '';
+  position: absolute;
+  inset: -16%;
+  border-radius: 50%;
+  border: 0.18cqw solid #fff6a2;
+  animation: pulse 2.1s infinite ease-out;
+}
+@keyframes pulse {
+  0%,
+  20% {
+    transform: scale(0.88);
+    opacity: 1;
+  }
+  90%,
+  100% {
+    transform: scale(1.23);
+    opacity: 0;
+  }
+}
+.landing.future {
+  background: #64f9ff8c;
+  border-color: #fff;
+  box-shadow:
+    0 0 0 0.4cqw #0876f0,
+    0 0 0 1cqw #1cd2ff57;
+}
+.projectile {
+  z-index: 4;
+}
+.projectile canvas {
+  filter: drop-shadow(0.15cqw 0.11cqw 0 #1d3163) drop-shadow(-0.12cqw -0.12cqw 0 #1d3163)
+    drop-shadow(0 0.2cqw 0.13cqw #0e265669);
+}
+.contact,
+.stillBird {
+  position: absolute;
+  left: var(--pos-x, var(--end-x));
+  top: var(--pos-y, var(--end-y));
+  transform: translate(-50%, -50%);
+}
+.contact {
+  width: 7%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #1543386b;
+  filter: blur(0.48cqw);
+  opacity: calc(0.92 - 0.45 * var(--height));
+  margin-top: 1.1cqw;
+}
+.stillBird {
+  width: 8%;
+  transform: translate(-50%, -50%) rotate(-136deg);
+}
+.loaded .stillBird {
+  display: none;
+}
+.zoneTag {
+  position: absolute;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  font: 900 clamp(12px, 1.95cqw, 24px)/1 Nunito;
+  color: #fff;
+  background: #142859;
+  border-radius: 2cqw;
+  border: 0.2cqw solid #fff4ad;
+  padding: 0.56cqw 1.2cqw;
+  white-space: nowrap;
+  box-shadow: 0 0.29cqw #10204680;
+}
+.zoneTag.south {
+  margin-top: 7.2cqw;
+}
+.zoneTag.north {
+  margin-top: -7.2cqw;
+}

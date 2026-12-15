@@ -1,0 +1,366 @@
+.cardFace,
+.back {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  isolation: isolate;
+  border-radius: 9.5%/6.56%;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 2.5px #101642,
+    0 5px 0 2px #0e1c49,
+    0 11px 15px #03193675;
+}
+.cardFace {
+  --rim: #b56eff;
+  --low: #5730ac;
+  --mid: #763bdf;
+  --reflect: #dfbbff;
+  background: linear-gradient(
+    145deg,
+    var(--reflect),
+    var(--rim) 29%,
+    var(--mid) 68%,
+    var(--low) 88%,
+    var(--rim)
+  );
+}
+.cardFace.service {
+  --rim: #ff7660;
+  --low: #b82248;
+  --mid: #ed263f;
+  --reflect: #ffc398;
+}
+.cardInside {
+  position: absolute;
+  inset: 1.75% 2.5% 2%;
+  overflow: hidden;
+  border-radius: 7.6%/5.25%;
+  background: linear-gradient(160deg, var(--rim), var(--mid) 23%, var(--low) 76%, var(--mid));
+  box-shadow:
+    inset 0 0 0 1.15cqw #31145b85,
+    inset 0 2.2cqw 0 #fff6;
+}
+.cardInside:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    120deg,
+    transparent 10%,
+    #ffffff1d 10% 18%,
+    transparent 18% 24%,
+    #ffffff14 24% 26%,
+    transparent 26% 74%,
+    #ffffff2a 74% 77%,
+    transparent 77%
+  );
+}
+.cardTitle {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 16.5%;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+  white-space: nowrap;
+  line-height: 1;
+  font-family: var(--display);
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  color: white;
+  text-shadow: 0 0.105em 0 #251852;
+  -webkit-text-stroke: 0.16em #281552;
+  paint-order: stroke fill;
+}
+.cardTitle span {
+  font-size: min(14cqw, calc(155cqw / var(--letters, 9)));
+  font-weight: 400;
+  padding-top: 0.12em;
+}
+.cardTitle span.mixed {
+  font-size: min(11.25cqw, calc(158cqw / var(--letters, 14)));
+}
+.cardWindow {
+  position: absolute;
+  inset: 16.8% 4.65% 3.6%;
+  background: #32aa70;
+  overflow: hidden;
+  border-radius: 5.7%/4.5%;
+  box-shadow:
+    0 0 0 1.75cqw #281649,
+    0 1.25cqw 0 1.65cqw #dbabff9e;
+}
+.map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.miniBird {
+  filter: drop-shadow(0 0.9px 0 #172655) drop-shadow(0.7px 0 0.45px #192041)
+    drop-shadow(-0.8px -0.8px 0.22px #1e255e);
+}
+.foil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    129deg,
+    #fff1,
+    transparent 26%,
+    transparent 61%,
+    #e0fffc12 63%,
+    transparent 76%
+  );
+  pointer-events: none;
+}
+.specialArt {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(35deg, #a8d52c, #34cc78);
+  isolation: isolate;
+}
+.specialArt strong {
+  font: 400 18cqw/0.96 var(--display);
+  text-align: center;
+  position: absolute;
+  transform: rotate(-10deg);
+  color: #ffe658;
+  bottom: 14%;
+  text-transform: uppercase;
+  -webkit-text-stroke: 2.9cqw #48214d;
+  paint-order: stroke fill;
+  text-shadow:
+    0 2cqw #e85425,
+    0 3.8cqw #4b1f44;
+  letter-spacing: -0.025em;
+}
+.joker .cardTitle span {
+  color: #ffed68;
+  text-shadow:
+    0 0.09em #df5e22,
+    0 0.18em #31124d;
+}
+.cardFace.special.joker .cardTitle span {
+  font-size: 16cqw;
+  letter-spacing: 0.025em;
+}
+.joker .cardTitle::before,
+.joker .cardTitle::after {
+  content: '✦';
+  position: absolute;
+  left: 11%;
+  font-size: 12cqw;
+  color: #ffef83;
+}
+.joker .cardTitle::after {
+  left: auto;
+  right: 11%;
+}
+.specialArt img {
+  width: 74%;
+  align-self: start;
+  filter: drop-shadow(0 3cqw 2cqw #09194272);
+  position: relative;
+}
+.specialArt.winPoint img {
+  width: 80%;
+  top: -4%;
+}
+.specialArt.calledOut img,
+.specialArt.serveOut img {
+  width: 61%;
+  transform: rotate(26deg);
+  margin-top: 5%;
+}
+.specialArt i {
+  position: absolute;
+  left: 8%;
+  top: 9%;
+  font: 400 15cqw/1 var(--display);
+  color: #fffcc1;
+  filter: drop-shadow(0 1cqw 0 #ffc414);
+}
+.specialArt i:last-child {
+  left: auto;
+  top: auto;
+  right: 9%;
+  bottom: 18%;
+  font-size: 10cqw;
+}
+.burst,
+.boundary {
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(from 6deg at 50% 40%, #dbff5f55 0 9deg, transparent 9deg 23deg);
+}
+.boundary {
+  background: linear-gradient(-28deg, transparent 47%, white 47% 54%, transparent 54%);
+}
+.back {
+  background: linear-gradient(125deg, #72f3ff 0%, #2474fc 39%, #8dfdff 55%, #2c85ff 78%, #76cbff 100%);
+}
+.backTrim {
+  position: absolute;
+  inset: 2.35% 3.6%;
+  background:
+    repeating-conic-gradient(from 10deg at 49% 45%, #88efff20 0 9deg, transparent 9deg 20deg),
+    radial-gradient(ellipse at 50% 52%, #0bd1ff, #176df5 46%, #2e36c5 74%, #241584);
+  border-radius: 7%/4.9%;
+  box-shadow:
+    0 0 0 1.4cqw #111c57,
+    inset 0 0 0 1.8cqw #c8feff83;
+}
+.backTrim::after {
+  content: '';
+  position: absolute;
+  inset: 5%;
+  border-radius: 5%;
+  border: 1.25cqw solid #a2dcff9e;
+  background: radial-gradient(#9bf8ff36 13%, transparent 15%) 0 0/5cqw 5cqw;
+}
+.seal {
+  width: 98%;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 2.5cqw 0 #060b5f99);
+}
+.seal:before {
+  content: '';
+  position: absolute;
+  width: 72%;
+  aspect-ratio: 1;
+  border: 1.55cqw solid #49eeff;
+  box-shadow:
+    0 0 0 1.25cqw #1d5bcf,
+    0 0 0 2cqw #87f7ff99;
+  background: #214fc598;
+  border-radius: 50%;
+}
+.seal .logo {
+  position: relative;
+  width: 99%;
+  transform: rotate(-6deg);
+}
+.gleam {
+  position: absolute;
+  top: 11%;
+  left: 17%;
+  font-size: 18cqw;
+  font-family: var(--display);
+  color: white;
+  line-height: 1;
+  filter: drop-shadow(0 0 4cqw #a9feff);
+}
+.gleam:last-child {
+  top: auto;
+  left: auto;
+  right: 16%;
+  bottom: 10%;
+}
+.hand {
+  position: absolute;
+  left: 50%;
+  bottom: 4.7dvh;
+  width: var(--card);
+  aspect-ratio: 0.69;
+  transform: translateX(-50%);
+  z-index: 4;
+}
+.handCard {
+  position: absolute;
+  inset: 0;
+  transform: translate(var(--offset), var(--rise));
+  outline: none !important;
+  transition: transform 0.32s;
+  perspective: 900px;
+}
+.cardLift {
+  height: 100%;
+  width: 100%;
+  transform: rotate(var(--angle));
+  border-radius: 9.5%/6.56%;
+  transition:
+    transform 0.2s cubic-bezier(0.25, 0.7, 0.25, 1.15),
+    filter 0.2s;
+}
+.handCard:not(.playable) .cardLift {
+  filter: saturate(0.83) brightness(0.91);
+}
+.playable .cardLift {
+  transform: translateY(-4.2%) rotate(var(--angle));
+  box-shadow: 0 0 19px 3px #ffe33092;
+}
+.playable .cardFace {
+  box-shadow:
+    0 0 0 1.5px #412155,
+    0 0 0 4.8px #fff46a,
+    0 3px 0 5.4px #ffae21,
+    0 5px 0 6.4px #301842,
+    0 10px 15px #09193a8c;
+}
+.handCard.playable .cardLift:after {
+  content: '✦';
+  position: absolute;
+  top: -7%;
+  right: 2%;
+  color: white;
+  font-size: calc(var(--card) * 0.163);
+  -webkit-text-stroke: 1px #ffc832;
+  text-shadow: 0 0 7px #ffe53c;
+  line-height: 1;
+  transform: rotate(12deg);
+}
+.handCard:is(:hover, :focus-visible):enabled {
+  z-index: 10;
+}
+.handCard:is(:hover, :focus-visible):enabled .cardLift {
+  transform: translateY(-8%) rotateX(var(--pitch, 3deg)) rotateY(var(--yaw, 0deg)) scale(1.07);
+  filter: none;
+  box-shadow:
+    0 0 0 3px white,
+    0 12px 24px #020913dc;
+}
+.handCard.playable:is(:hover, :focus-visible) .cardLift {
+  box-shadow:
+    0 0 26px 8px #fff04798,
+    0 12px 20px #02103370;
+}
+.handCard:is(:hover, :focus-visible) .foil {
+  background: radial-gradient(circle at var(--light-x, 50%) var(--light-y, 45%), #fffee738, transparent 62%);
+  mix-blend-mode: screen;
+}
+.handCard .cardFace {
+  animation: deal 0.32s ease-out;
+}
+@keyframes deal {
+  from {
+    opacity: 0.6;
+    transform: translateY(15%) rotate(5deg);
+  }
+}
+.hand[data-size='8'] {
+  --card: min(11.9vw, 18dvh);
+}
+.hand[data-size='9'] {
+  --card: min(10.3vw, 16.9dvh);
+}
+.hand[data-size='10'] {
+  --card: min(9.3vw, 15.75dvh);
+}
+.hand:not([data-size='7']) .handCard {
+  --rise: 1% !important;
+}
+.hand:not([data-size='7']) .handCard:not(:hover, :focus-visible) .cardLift {
+  transform: rotate(calc(0.53 * var(--angle)));
+}
+.hand:not([data-size='7']) .playable:not(:hover, :focus-visible) .cardLift {
+  transform: translateY(-5%) rotate(calc(0.53 * var(--angle)));
+}

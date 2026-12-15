@@ -1,0 +1,4 @@
+.whiteBird {
+  filter: brightness(1.38) contrast(1.06) drop-shadow(0 2.2px 0 #152c3a) drop-shadow(1.6px 0 0.6px #193740)
+    drop-shadow(-1.9px -1.8px 0.8px #1c3440);
+}

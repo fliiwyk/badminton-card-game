@@ -1,7 +1,10 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { viteSingleFile } from 'vite-plugin-singlefile'
 
-// https://vite.dev/config/
-export default defineConfig({
-  plugins: [react()],
-})
+export default defineConfig(({ mode }) => ({
+  base: './',
+  plugins: [react(), mode === 'offline' && viteSingleFile()],
+  server: { fs: { allow: ['.', '../backend/src'] } },
+  build: { outDir: mode === 'offline' ? 'dist/offline' : 'dist' },
+}))

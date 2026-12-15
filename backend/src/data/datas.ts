@@ -1,8 +1,7 @@
-import { Card } from "../models/card";
 import { TechnicalShot } from "../models/technical_shot";
 import { SpecialCard } from "../models/special_card";
 
-export const allCards: Card[] = [
+export const allCards: (TechnicalShot | SpecialCard)[] = [
   //serves
   
     new TechnicalShot(1, "serve", false, "midLeft", "midRight", "midLeft", "midRight", "short_serv", "short_serv"),
@@ -22,7 +21,7 @@ export const allCards: Card[] = [
     new TechnicalShot(15, "technical", false, "longLeft", "longRight", "midLeft", "longRight", "defense", "defense"),
     new TechnicalShot(16, "technical", false, "midLeft", "longRight", "longLeft", "shortLeft", "clear", "drop"),
     new TechnicalShot(17, "technical", false, "shortLeft", "midRight", "midRight", "midLeft", "rush", "attack"),
-    new TechnicalShot(18, "technical", false, "midLeft", "midRight", "longRight", "longLeft", "clear", "defence"),
+    new TechnicalShot(18, "technical", false, "midLeft", "midRight", "longRight", "longLeft", "clear", "defense"),
     new TechnicalShot(19, "technical", false, "shortLeft", "shortRight", "shortLeft", "midRight", "drop", "drive"),
     new TechnicalShot(20, "technical", false, "longLeft", "longRight", "shortLeft", "midRight", "drop", "drive"),
     new TechnicalShot(21, "technical", false, "longLeft", "midRight", "midLeft", "shortRight", "slice", "block"),

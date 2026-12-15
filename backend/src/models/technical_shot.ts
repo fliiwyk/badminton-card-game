@@ -1,5 +1,5 @@
 import { Card } from "./card";
-import { SpecialCard } from "./special_card";
+import { isReply } from "../data/replies";
 
 export class TechnicalShot extends Card {
   public first_position: string;
@@ -32,84 +32,9 @@ export class TechnicalShot extends Card {
   }
 
   public canPlayOnTechnical(card: TechnicalShot): boolean {
-    let shotsWeCanPlay: string[] = [];
-      if (card.current_shot === "short_serv") {
-      shotsWeCanPlay = ["drive", "block", "lift", "attack"];
-      if((this.first_position === card.target && shotsWeCanPlay.includes(this.first_shot)) || 
-      (this.second_position === card.target) && shotsWeCanPlay.includes(this.second_shot)) {
-        return true;
-      }
-    } else if (card.current_shot === "long_serv") {
-      shotsWeCanPlay = ["clear", "drop", "slice", "smash"];
-      if((this.first_position === card.target && shotsWeCanPlay.includes(this.first_shot)) || 
-      (this.second_position === card.target) && shotsWeCanPlay.includes(this.second_shot)) {
-        return true;
-      }
-    }
-      else if (card.current_shot === "drop") {
-        shotsWeCanPlay = ["drop", "lift", "rush", "drive"];
-        if((this.first_position === card.target && shotsWeCanPlay.includes(this.first_shot)) || 
-        (this.second_position === card.target) && shotsWeCanPlay.includes(this.second_shot)) {
-          return true;
-        }
-    }
-      else if (card.current_shot === "lift") {
-        shotsWeCanPlay = ["clear", "drop", "slice", "smash"];
-        if((this.first_position === card.target && shotsWeCanPlay.includes(this.first_shot)) || 
-        (this.second_position === card.target) && shotsWeCanPlay.includes(this.second_shot)) {
-          return true;
-        }
-    }
-      else if (card.current_shot === "drive") {
-        shotsWeCanPlay = ["drive", "block", "lift", "attack", "defense", "drop"];
-        if((this.first_position === card.target && shotsWeCanPlay.includes(this.first_shot)) || 
-        (this.second_position === card.target) && shotsWeCanPlay.includes(this.second_shot)) {
-          return true;
-        }
-    }
-      else if (card.current_shot === "block") {
-        shotsWeCanPlay = ["drop", "lift", "rush"];
-        if((this.first_position === card.target && shotsWeCanPlay.includes(this.first_shot)) ||
-        (this.second_position === card.target) && shotsWeCanPlay.includes(this.second_shot)) {
-          return true;
-        }
-    }
-      else if (card.current_shot === "clear") {
-        shotsWeCanPlay = ["clear", "slice", "smash", "drop"];
-        if((this.first_position === card.target && shotsWeCanPlay.includes(this.first_shot)) || 
-        (this.second_position === card.target) && shotsWeCanPlay.includes(this.second_shot)) {
-          return true;
-      }
-    }
-      else if (card.current_shot === "slice") {
-        shotsWeCanPlay = ["drop", "lift", "drive"];
-        if((this.first_position === card.target && shotsWeCanPlay.includes(this.first_shot)) ||
-        (this.second_position === card.target) && shotsWeCanPlay.includes(this.second_shot)) {
-          return true;
-        }
-    }
-      else if (card.current_shot === "smash") {
-        shotsWeCanPlay = ["defense", "block", "lift"];
-        if((this.first_position === card.target && shotsWeCanPlay.includes(this.first_shot)) ||
-        (this.second_position === card.target) && shotsWeCanPlay.includes(this.second_shot)) {
-          return true;
-        }
-    }
-      else if (card.current_shot === "rush" || card.current_shot === "attack") {
-        shotsWeCanPlay = ["block", "lift", "defense", "drive"];
-        if((this.first_position === card.target && shotsWeCanPlay.includes(this.first_shot)) ||
-        (this.second_position === card.target) && shotsWeCanPlay.includes(this.second_shot)) {
-          return true;
-        }
-    }
-      else if (card.current_shot === "defense") {
-        shotsWeCanPlay = ["clear", "drop", "slice", "smash"];
-        if((this.first_position === card.target && shotsWeCanPlay.includes(this.first_shot)) ||
-        (this.second_position === card.target) && shotsWeCanPlay.includes(this.second_shot)) {
-          return true;
-        }
-    } 
-      return false; // Si aucune condition n'est remplie, on ne peut pas jouer la carte
+    const shot = card.current_shot ?? "";
+    return (this.first_position === card.target && isReply(shot, this.first_shot))
+      || (this.second_position === card.target && isReply(shot, this.second_shot));
   }
 
   public getfirstPosition(): string {

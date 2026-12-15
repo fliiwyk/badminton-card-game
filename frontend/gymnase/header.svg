@@ -1,0 +1,43 @@
+<g id="headerBand"><path fill="#142f3a" d="M-750 -450H2350V77H-750Z"/>
+<path fill="#28484c" d="M-750 73H2350V80H-750Z"/>
+<path fill="#997147" d="M-750 74H2350V77H-750Z"/>
+</g>
+<g id="rivalHand" role="img" aria-label="Main d’Inès" pointer-events="none"></g>
+<g id="mark" aria-label="BadmintonCard" transform="translate(52 37)">
+ <g fill="#f3e5c4" transform="rotate(39) scale(.63)">
+  <path d="M-35 -20L-26 -34L-12 11H-17ZM-21 -38L-8 -43L-4 11H-9ZM-3 -46H8L4 11H-1ZM13 -43L25 -37L11 11H8ZM29 -33L36 -24L18 11H15ZM-16 16H16V21H-16ZM-16 25H16Q14 42 0 42Q-14 42 -16 25Z"/>
+ </g>
+ <text x="34" y="13" font-family="Barlow" font-size="39" font-style="italic" font-weight="900" letter-spacing=".25" fill="#fff1d2">BADMINTON<tspan fill="#e8b060">CARD</tspan></text>
+</g>
+<g id="score" transform="translate(800 -2) scale(.9)" text-anchor="middle" font-family="Barlow" font-weight="700">
+ <path fill="#193742" d="M-216 8H216V116Q216 128 204 128H-204Q-216 128 -216 116Z"/>
+ <path fill="#122d35" d="M-210 62H210V104H-210Z"/>
+ <path fill="#0b222c" d="M-214 113H214V123Q214 132 204 132H-204Q-214 132 -214 122Z"/>
+ <path fill="#254851" d="M-216 74H216V113H-216Z"/>
+ <g font-size="26" letter-spacing="1.8" fill="#f5e9c9">
+  <text x="-148" y="70">VOUS</text><text x="149" y="70">INÈS</text>
+ </g>
+ <path d="M-184 81H-112" stroke="#6fb29b" stroke-width="5"/><path d="M114 81H184" stroke="#d67953" stroke-width="5"/>
+ <text y="71" font-size="23" letter-spacing=".5" fill="#e8b66b" id="goal">5</text>
+ <text y="87" font-size="13" letter-spacing="1.6" fill="#ebd5a5">PTS</text>
+ @@SCORES@@
+</g>
+<g id="tools" font-family="Atkinson" font-size="22" fill="#eae6cf">
+ <g id="info" class="button" transform="translate(1296 39)" role="button" aria-label="Aide" tabindex="0">
+  <rect x="-18" y="-30" width="147" height="60" rx="8" fill="transparent"/>
+  <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M0 -12Q6 -14 14 -9Q21 -14 29 -12V10Q21 8 14 13Q7 8 0 10ZM14 -9V13"/></g>
+  <text x="42" y="7" font-weight="700">Aide</text>
+ </g>
+ <path d="M1411 22V54" stroke="#43616a" stroke-width="2"/>
+ <g id="audio" class="button" transform="translate(1459 39)" role="button" tabindex="0" aria-pressed="true" aria-label="Couper le son">
+  <rect x="-29" y="-29" width="58" height="58" rx="8" fill="transparent"/>
+  <g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M-14 -5H-8L0 -12V12L-8 5H-14Z"/>
+   <path id="audible" d="M6 -6Q11 0 6 6M11 -11Q20 0 11 11"/><path id="silent" d="M5 -5L15 5M15 -5L5 5"/>
+  </g>
+ </g>
+ <g id="pause" class="button" transform="translate(1531 39)" role="button" tabindex="0" aria-label="Pause">
+  <rect x="-30" y="-30" width="60" height="60" rx="8" fill="transparent"/>
+  <path d="M-8 -12V12M7 -12V12" stroke="currentColor" stroke-width="6"/>
+ </g>
+</g>

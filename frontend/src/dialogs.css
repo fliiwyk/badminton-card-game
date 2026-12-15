@@ -1,0 +1,249 @@
+/* Dialogs */
+dialog {
+  color: inherit;
+  background: transparent;
+  overflow: visible;
+  padding: 0;
+  width: min(560px, 92vw);
+  border: 0;
+  max-width: none;
+  max-height: none;
+  text-align: left;
+  animation: open 0.18s ease-out;
+  user-select: text;
+}
+dialog::backdrop {
+  background: #010a19a1;
+  backdrop-filter: blur(7px);
+}
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.dialogBody {
+  background: linear-gradient(135deg, #102b45, #09182b 56%);
+  border: 1px solid #6bacc567;
+  box-shadow:
+    0 20px 70px #0008,
+    inset 0 1px 2px #cfedff30;
+  border-radius: 20px;
+  max-height: 88dvh;
+  overflow: auto;
+  padding: clamp(22px, 3.8dvh, 34px);
+  scrollbar-width: thin;
+  scrollbar-color: #466485 #081a30;
+}
+.dialogBody h2 {
+  color: var(--lime);
+  padding-right: 45px;
+  margin-bottom: 24px;
+  font-size: clamp(30px, 4.45dvh, 42px);
+}
+.dialogBody .close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 38px;
+  height: 38px;
+  background: #10273c;
+}
+.dialogBody p {
+  color: #d3e2f0;
+  margin-bottom: 14px;
+}
+.dialogBody p b {
+  color: #fff;
+}
+.tip {
+  border-radius: 10px;
+  padding: 14px 17px;
+  background: #122f45;
+  border: 1px solid #4f839d77;
+}
+.tip p {
+  margin: 4px 0 0;
+}
+.tip strong {
+  color: var(--ice);
+}
+.helpText h3 {
+  margin: 20px 0 7px;
+}
+.helpText details {
+  border-top: 1px solid #3e5069;
+  padding: 14px 0;
+}
+summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.helpText details p {
+  margin: 8px 0 0;
+}
+.helpText .muted,
+small {
+  font-size: 14px;
+  color: #b1c6dc;
+  display: block;
+  margin: 6px 0 0;
+}
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  font-size: 17px;
+  border-bottom: 1px solid #314258;
+  padding: 16px 0;
+  cursor: pointer;
+}
+.option input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--lime);
+  cursor: pointer;
+}
+.newMatch {
+  margin-top: 24px;
+}
+.scores,
+.primary,
+.secondary,
+.choice,
+.choice small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.scores {
+  margin: 15px 0;
+}
+.scores button,
+.secondary,
+.choice {
+  padding: 12px;
+  border: 1px solid #435b73;
+  border-radius: 10px;
+  flex: 1;
+  background: #0d243a;
+  font-weight: 600;
+}
+.scores button[aria-pressed='true'],
+.choice:enabled {
+  color: var(--lime);
+  border-color: #b1e54b;
+  background: #b9ff4610;
+}
+.primary {
+  border-radius: 10px;
+  min-height: 48px;
+  width: 100%;
+  background: var(--lime);
+  color: #091623;
+  font-weight: 700;
+  font-size: 17px;
+  padding: 12px 15px;
+}
+.primary:hover,
+.choice:enabled:hover {
+  color: #08172a;
+  background: #ddff8b;
+}
+.primary svg,
+.secondary svg {
+  width: 19px;
+  height: 19px;
+}
+.primary.draw {
+  pointer-events: auto;
+  font-size: clamp(14px, 1.9dvh, 19px);
+  margin: 1vh auto 0;
+  padding: 0.52em 1.25em;
+  min-height: 0;
+  width: max-content;
+}
+.newMatch > small {
+  text-align: center;
+  margin-top: 12px;
+}
+.review {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+}
+.bigCard {
+  width: 37%;
+  aspect-ratio: 0.718;
+  flex-shrink: 0;
+  transform: rotate(-4deg);
+}
+.choices {
+  flex: 1;
+}
+.choices h3 {
+  margin-bottom: 14px;
+}
+.choice {
+  justify-content: space-between;
+  text-align: left;
+  gap: 4px;
+  width: 100%;
+  margin-top: 10px;
+}
+.choice small {
+  color: inherit;
+  font-weight: 500;
+  justify-content: start;
+  line-height: 1.1;
+  gap: 3px;
+}
+.choice small svg {
+  width: 14px;
+  height: 14px;
+}
+.choice:disabled {
+  opacity: 0.64;
+}
+.choices .hint {
+  font-size: 15px;
+  margin-top: 14px;
+  color: #ffc195;
+}
+.history {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.history li {
+  display: grid;
+  grid-template-columns: 16% 1fr auto;
+  gap: 7px;
+  border-top: 1px solid #49628380;
+  padding: 13px 0;
+  align-items: center;
+}
+.history li span:last-child {
+  text-align: right;
+  color: #c1d5e5;
+}
+.history .scored,
+.history .scored span:last-child {
+  color: var(--lime);
+  font-weight: 700;
+}
+.result {
+  text-align: center;
+}
+.result .scoreboard {
+  --sw: min(440px, 78vw);
+  margin: 20px auto;
+}
+.result .primary {
+  margin-top: 20px;
+}

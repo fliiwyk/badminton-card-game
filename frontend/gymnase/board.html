@@ -1,0 +1,39 @@
+<main id="stage">
+<svg xmlns="http://www.w3.org/2000/svg" id="board" viewBox="0 0 1600 1000" role="group" aria-label="Terrain de badminton">
+<defs>@@paper@@@@faces@@</defs>
+<g id="surface">
+@@hall@@
+<g id="guide" pointer-events="none">
+ <path id="under" fill="none" stroke="#16373b" stroke-opacity=".37" stroke-width="10" stroke-linecap="round" stroke-dasharray="11 17"/>
+ <path id="flight" fill="none" stroke="#fbf8dc" stroke-width="5.6" stroke-linecap="round" stroke-dasharray="11 17"/>
+ <path id="direction" d="M-13 -12L7 0L-13 12" fill="none" stroke="#fff4d5" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+ <g id="target">
+  <circle r="22" stroke="#fff3d4" fill="none" stroke-width="4"/>
+  <circle r="9" stroke="#fff3d4" stroke-width="2.5" id="spot"/>
+ </g>
+</g>
+<g id="jokerTargets" display="none" stroke="#fff4d5" stroke-width="5" fill="#32645c">
+  <circle r="22"/><circle r="22"/>
+</g>
+<ellipse id="shadow" fill="#122d27" opacity=".36" rx="22" ry="9"/>
+<g id="shuttle" class="whiteBird"><use href="#birdPrint"/></g>
+</g>
+@@desk@@
+@@head@@
+<path class="grain" d="M-500 -200H2100V1280H-500Z" fill="url(#paper)"/>
+<g id="prompt" text-anchor="middle" font-family="Barlow" font-size="25" letter-spacing="2" font-weight="700">
+ <rect x="-232" y="-25" width="464" height="50" rx="8" fill="transparent"/>
+ <text id="status" y="8" fill="#faf0cf"></text>
+</g>
+</svg>
+<div id="model" aria-hidden="true"></div>
+<svg id="cardMotion" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+<span id="announce" class="sr" aria-live="polite"></span>
+</main>
+<dialog id="modal" aria-labelledby="modalName">
+  <div class="paperBox">
+   <button id="close" aria-label="Fermer"><svg viewBox="0 0 32 32" width="28" height="28"><path d="M6 6L26 26M6 26L26 6" fill="none" stroke="currentColor" stroke-width="3.3"/></svg></button>
+   <div id="enlarge"><svg viewBox="0 0 360 514"><use id="largeFace"/></svg></div>
+   <section><h2 id="modalName"></h2><div id="content"></div></section>
+  </div>
+</dialog>

@@ -1,0 +1,34 @@
+<!-- Orthographic court and gym floor. Bounds are shared with the animation. -->
+<defs>
+ <clipPath id="parquet"><rect x="-500" y="75" width="2600" height="580"/></clipPath>
+ <pattern id="twine" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6V0H6" fill="none" stroke="#1b3435" stroke-width="1.8"/></pattern>
+ <pattern id="weave" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0L4 4" stroke="#0a534e" stroke-width=".7" opacity=".27"/></pattern>
+ <g id="post">
+  <circle cy="4" r="15" fill="#573e2d" opacity=".45"/>
+  <circle r="15" fill="#193946"/>
+  <circle r="10.8" fill="#efcf8e"/>
+  <circle r="6.8" fill="#335b61"/>
+ </g>
+</defs>
+<g clip-path="url(#parquet)">
+ <path d="M-500 75H2100V657H-500Z" fill="#ce9d64"/>
+ @@PLANKS@@
+ <path d="M-500 80H2100V92H-500Z" fill="#a16f45" opacity=".48"/>
+</g>
+<g transform="translate(800 370)">
+ <rect x="-564" y="-234" width="1128" height="496" rx="8" fill="#98623f" opacity=".56"/>
+ <rect id="courtBounds" x="-564" y="-241" width="1128" height="496" rx="8" fill="#26594e"/>
+ <rect x="-559" y="-236" width="1118" height="486" rx="5" fill="#397f68"/>
+ <rect x="-539" y="-219" width="1078" height="452" fill="#498f70"/>
+ <path fill="#388469" d="M-539 -219H-410V233H-539ZM-278 -219H-147V233H-278ZM-16 -219H115V233H-16ZM245 -219H376V233H245ZM506 -219H539V233H506Z" opacity=".34"/>
+ <rect x="-558" y="-235" width="1116" height="484" fill="url(#weave)"/>
+</g>
+<g transform="translate(260 150)" stroke-linejoin="round" fill="none">
+ <path d="M0 0H1080V454H0ZM64 0V454M1016 0V454M0 34H1080M0 420H1080M379 0V454M701 0V454M0 227H379M701 227H1080" stroke="#f6f2d5" stroke-width="5.2"/>
+</g>
+<g id="net">
+ <path d="M804 142H829V611H804Z" fill="#123d39" opacity=".24"/>
+ <path d="M790 144H809V613H790Z" fill="url(#twine)" stroke="#214448" stroke-width="2"/>
+ <path d="M799 136V618" stroke="#f7edce" stroke-width="5"/>
+ <use href="#post" x="800" y="144"/><use href="#post" x="800" y="611"/>
+</g>

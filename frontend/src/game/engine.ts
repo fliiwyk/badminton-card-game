@@ -1,0 +1,253 @@
+import { allCards } from '../../../backend/src/data/datas'
+import { isReply, type Shot } from '../../../backend/src/data/replies'
+import { shotName } from './labels'
+
+export type Side = 0 | 1
+export type Special = 'winPoint' | 'calledOut' | 'joker' | 'serveOut' | 'winningSmash'
+export type Move = Shot | Special
+export const zones = {
+  shortLeft: 'Filet gauche',
+  shortRight: 'Filet droit',
+  midLeft: 'Mi-court gauche',
+  midRight: 'Mi-court droit',
+  longLeft: 'Fond gauche',
+  longRight: 'Fond droit',
+} as const
+export type Zone = keyof typeof zones
+export type Face = { id: number; move: Move; from?: Zone; to?: Zone }
+// A winner is one shot with an optional second physical card, never two turns.
+type PlayedFace = Face & { winPoint?: number }
+export type Action =
+  | { type: 'play'; card: number; face: number; winPoint?: number }
+  | { type: 'draw' | 'next' }
+export type Entry = {
+  player: Side
+  move: Move | 'draw' | 'point'
+  from?: Zone
+  zone?: Zone
+  score?: string
+  winPoint?: number
+}
+export interface Game {
+  hands: [number[], number[]]
+  deck: number[]
+  services: number[]
+  pile: number[]
+  scores: [number, number]
+  goal: number
+  turn: Side
+  top: PlayedFace
+  draws: number
+  server: Side
+  phase: 'rally' | 'point' | 'over'
+  pointReason: string
+  history: Entry[]
+}
+
+export const cards: Record<number, Face[]> = {}
+for (const c of allCards) {
+  const id = c.id
+  if ('first_shot' in c) {
+    cards[id] = [
+      { id, move: c.first_shot as Shot, from: c.first_position as Zone, to: c.first_target as Zone },
+      { id, move: c.second_shot as Shot, from: c.second_position as Zone, to: c.second_target as Zone },
+    ]
+  } else {
+    cards[id] = [{ id, move: c.description as Special }]
+  }
+}
+function shuffle<T>(input: T[]): T[] {
+  const copy = [...input]
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[copy[i], copy[j]] = [copy[j], copy[i]]
+  }
+  return copy
+}
+
+export const other = (side: Side): Side => (side === 0 ? 1 : 0)
+const isService = (face: Face) => face.move === 'short_serv' || face.move === 'long_serv'
+export function legal(top: PlayedFace, face: Face) {
+  if (isService(face) || face.move === 'winPoint') return false
+  if (top.winPoint !== undefined) return face.move === 'calledOut'
+  if (top.move === 'joker') return !!face.from?.startsWith('mid')
+  if (!top.to) return false
+  switch (face.move) {
+    case 'serveOut':
+      return isService(top)
+    case 'calledOut':
+      return !isService(top)
+    case 'joker':
+      return true
+    case 'winningSmash':
+      return ['clear', 'lift', 'defense', 'long_serv'].includes(top.move)
+    default:
+      return face.from === top.to && isReply(top.move, face.move)
+  }
+}
+export function options(g: Game, id: number) {
+  return cards[id].filter((f) => legal(g.top, f))
+}
+export function plays(g: Game) {
+  return g.hands[g.turn].flatMap((id) => options(g, id))
+}
+export function winPointInHand(g: Game) {
+  return g.hands[g.turn].find((id) => cards[id][0].move === 'winPoint')
+}
+export function winningOptions(g: Game) {
+  if (g.phase !== 'rally' || winPointInHand(g) === undefined) return []
+  return plays(g).filter((face) => face.from !== undefined)
+}
+
+function startRally(g: Game) {
+  const service = g.services.shift()!
+  g.services.push(service)
+  g.top = cards[service][g.scores[g.server] % 2 === 0 ? 1 : 0]
+  g.turn = other(g.server)
+  g.draws = 0
+  g.phase = 'rally'
+  g.pointReason = ''
+  g.history.push({ player: g.server, move: g.top.move, from: g.top.from, zone: g.top.to })
+}
+
+export function newGame(goal = 21, intro = false): Game {
+  // The guided first hand lets the player try Slice + Point gagnant.
+  const opening = intro ? [9, 15, 12, 16, 5, 46, 51] : []
+  const ids = allCards.filter((c) => c.type !== 'serve').map((c) => c.id)
+  const deck = shuffle(ids.filter((id) => !opening.includes(id)))
+  const hands: Game['hands'] = [intro ? opening : deck.splice(0, 7), deck.splice(0, 7)]
+  const g: Game = {
+    hands,
+    deck,
+    services: intro ? [2, ...shuffle([1, 3, 4])] : shuffle([1, 2, 3, 4]),
+    pile: [],
+    scores: [0, 0],
+    goal,
+    turn: 0,
+    top: cards[2][1],
+    draws: 0,
+    server: 1,
+    phase: 'rally',
+    pointReason: '',
+    history: [],
+  }
+  startRally(g)
+  return g
+}
+
+export function drawsLeft(g: Game) {
+  return Math.max(0, Math.min(3 - g.draws, 10 - g.hands[g.turn].length, g.deck.length))
+}
+
+function point(g: Game, winner: Side, reason: string) {
+  g.scores[winner]++
+  g.server = winner
+  g.pointReason = reason
+  g.history.push({ player: winner, move: 'point', score: g.scores.join(' – ') })
+  g.phase = g.scores[winner] >= g.goal ? 'over' : 'point'
+}
+function checkBlocked(g: Game) {
+  if (plays(g).length) return
+  if (g.top.winPoint !== undefined) {
+    point(g, other(g.turn), shotName(g.top.move, g.top.from, g.top.winPoint) + ' · Aucun Challenge OUT')
+  } else if (drawsLeft(g) === 0) {
+    point(
+      g,
+      other(g.turn),
+      g.draws === 3
+        ? 'Trois pioches sans réponse'
+        : g.deck.length
+          ? 'Aucun retour possible avec dix cartes'
+          : 'Pioche épuisée',
+    )
+  }
+}
+
+// The reducer returns the same object on an invalid command. No card in the
+// shared catalogue ever holds turn-specific state.
+export function step(game: Game, action: Action): Game {
+  const g: Game = {
+    ...game,
+    scores: [...game.scores],
+    hands: [[...game.hands[0]], [...game.hands[1]]],
+    deck: [...game.deck],
+    services: [...game.services],
+    pile: [...game.pile],
+    history: [...game.history],
+  }
+  if (action.type === 'next') {
+    if (g.phase !== 'point') return game
+    // Recycle only when a rally has ended, with played cards at the back.
+    g.deck.push(...shuffle(g.pile))
+    g.pile = []
+    for (const hand of g.hands) {
+      if (hand.length > 7) g.deck.push(...hand.splice(7))
+      while (hand.length < 7 && g.deck.length) hand.push(g.deck.shift()!)
+    }
+    startRally(g)
+    return g
+  }
+  if (g.phase !== 'rally') return game
+  const p = g.turn,
+    hand = g.hands[p]
+  if (action.type === 'draw') {
+    if (plays(g).length || !drawsLeft(g)) return game
+    hand.push(g.deck.shift()!)
+    g.draws++
+    g.history.push({ player: p, move: 'draw' })
+    checkBlocked(g)
+  } else if (action.type === 'play') {
+    const i = hand.indexOf(action.card)
+    const face = cards[action.card]?.[action.face]
+    if (i === -1 || !face || !legal(g.top, face)) return game
+    const bonus = action.winPoint
+    if (bonus !== undefined && (!hand.includes(bonus) || cards[bonus]?.[0].move !== 'winPoint' || !face.from))
+      return game
+    hand.splice(i, 1)
+    g.pile.push(face.id)
+    if (bonus !== undefined) {
+      hand.splice(hand.indexOf(bonus), 1)
+      g.pile.push(bonus)
+    }
+    g.top = bonus === undefined ? face : { ...face, winPoint: bonus }
+    g.history.push({ player: p, move: face.move, from: face.from, zone: face.to, winPoint: bonus })
+    while (hand.length < 7 && g.deck.length) hand.push(g.deck.shift()!)
+    g.turn = other(p)
+    g.draws = 0
+    switch (face.move) {
+      case 'serveOut':
+        point(g, p, 'Faute de service')
+        break
+      case 'winningSmash':
+        point(g, p, 'Smash gagnant')
+        break
+      case 'calledOut':
+        point(
+          g,
+          p,
+          game.top.winPoint !== undefined
+            ? 'Challenge OUT sur ' + shotName(game.top.move, game.top.from, game.top.winPoint).toLowerCase()
+            : 'Volant annoncé dehors',
+        )
+        break
+      default:
+        checkBlocked(g)
+    }
+  }
+  return g
+}
+
+export function play(face: Face, winPoint?: number): Action {
+  return { type: 'play', card: face.id, face: cards[face.id].indexOf(face), winPoint }
+}
+
+// A simple opponent only sees its own legal replies. Save the joker for trouble.
+export function computer(game: Game): Action {
+  const moves = plays(game)
+  if (!moves.length) return { type: 'draw' }
+  const winning = moves.find((m) => ['calledOut', 'winningSmash', 'serveOut'].includes(m.move))
+  if (winning) return play(winning)
+  const normal = moves.filter((m) => m.move !== 'joker')
+  const shot = normal[Math.floor(Math.random() * normal.length)] ?? moves[0]
+  return play(shot, shot.from ? winPointInHand(game) : undefined)
+}

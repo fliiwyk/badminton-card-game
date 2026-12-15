@@ -1,0 +1,250 @@
+import { test } from 'node:test'
+import { printOrder } from '../src/game/printed'
+import { position, onCard } from '../src/game/layout'
+import { shotName } from '../src/game/labels'
+import assert from 'node:assert/strict'
+import {
+  cards,
+  computer,
+  legal,
+  newGame,
+  play,
+  plays,
+  step,
+  winningOptions,
+  zones,
+  type Zone,
+} from '../src/game/engine'
+
+test('53 cartes, aucune face fantôme, réception du premier service', () => {
+  const g = newGame(21, true)
+  assert.equal(Object.keys(cards).length, 53)
+  assert.equal(g.deck.length, 35)
+  assert.equal(g.top.to, 'longRight')
+  assert.deepEqual(
+    plays(g).map((c) => c.id),
+    [9, 16, 5, 51],
+  )
+  assert.equal(step(g, { type: 'draw' }), g)
+  assert.equal(step(g, play(cards[9][0])), g)
+  assert.equal(step(g, play(cards[6][1])), g)
+  const r = step(g, play(cards[9][1]))
+  assert.equal(r.turn, 1)
+  assert.equal(r.top.move, 'clear')
+  assert.equal(g.hands[0].length, 7)
+  assert.equal(r.deck.length, 34)
+})
+
+test('service, joker, contestation et défense', () => {
+  assert.equal(legal(cards[1][1], cards[52][0]), true)
+  assert.equal(legal(cards[1][1], cards[53][0]), false)
+  assert.equal(legal(cards[2][1], cards[53][0]), true)
+  assert.equal(legal(cards[51][0], cards[11][0]), true)
+  assert.equal(legal(cards[51][0], cards[9][0]), false)
+  assert.equal(legal({ ...cards[5][1], winPoint: 46 }, cards[49][0]), true)
+  assert.equal(legal(cards[11][0], cards[18][1]), true)
+  assert.equal(legal(cards[1][1], cards[46][0]), false)
+})
+
+test('100 matchs complets, conservation du paquet, parité, limite de main et fin', () => {
+  const all = Array.from({ length: 53 }, (_, i) => i + 1)
+  for (let n = 0; n < 100; n++) {
+    let g = newGame(21)
+    let steps = 0
+    while (g.phase !== 'over') {
+      const after = step(g, g.phase === 'point' ? { type: 'next' } : computer(g))
+      assert.notEqual(after, g)
+      assert.ok(++steps < 2000)
+      assert.deepEqual(
+        [...after.services, ...after.deck, ...after.hands.flat(), ...after.pile].sort((a, b) => a - b),
+        all,
+      )
+      assert.ok(after.hands.every((h) => h.length <= 10))
+      if (g.phase === 'point') {
+        assert.equal(after.turn, 1 - g.server)
+        assert.equal(after.top.to?.endsWith('Right'), g.scores[g.server] % 2 === 0)
+        assert.deepEqual(
+          after.hands.map((h) => h.length),
+          [7, 7],
+        )
+      }
+      g = after
+    }
+    assert.equal(Math.max(...g.scores), 21)
+    assert.equal(step(g, { type: 'next' }), g)
+  }
+})
+
+test('une troisième pioche peut encore sauver le volant', () => {
+  let g = newGame(5, true)
+  g.hands[0] = [7, 8, 10, 11, 12, 14, 15]
+  g.deck = [17, 18, 5, 20]
+  for (let i = 0; i < 3; i++) g = step(g, { type: 'draw' })
+  assert.equal(g.phase, 'rally')
+  assert.equal(plays(g)[0].id, 5)
+  assert.equal(g.hands[0].length, 10)
+  assert.equal(step(g, { type: 'draw' }), g)
+  assert.equal(step(g, play(cards[5][1])).turn, 1)
+})
+
+test('après trois pioches blanches, un seul point puis le gagnant sert', () => {
+  let g = newGame(5, true)
+  g.hands[0] = [7, 8, 10, 11, 12, 14, 15]
+  g.deck = [17, 18, 20, 22]
+  for (let i = 0; i < 3; i++) g = step(g, { type: 'draw' })
+  assert.equal(g.phase, 'point')
+  assert.deepEqual(g.scores, [0, 1])
+  assert.equal(step(g, { type: 'draw' }), g)
+  const next = step(g, { type: 'next' })
+  assert.equal(next.server, 1)
+  assert.equal(next.turn, 0)
+  assert.equal(next.top.to?.endsWith('Left'), true)
+  assert.equal(next.hands[0].length, 7)
+})
+
+function sliceDeal(out: boolean) {
+  const g = newGame(5, true)
+  g.hands = [
+    [5, 46, 47, 51, 52, 53, 12],
+    [8, 10, 14, 16, 20, 33, out ? 49 : 25],
+  ]
+  g.deck = Object.keys(cards)
+    .map(Number)
+    .filter((id) => id > 4 && !g.hands.flat().includes(id))
+  return g
+}
+
+test('Slice + Point gagnant est un seul coup qui conserve sa trajectoire et utilise deux cartes', () => {
+  const g = sliceDeal(false)
+  assert.deepEqual(winningOptions(g), [cards[5][1]])
+  const after = step(g, play(cards[5][1], 47))
+  assert.equal(after.phase, 'point')
+  assert.deepEqual(after.scores, [1, 0])
+  assert.deepEqual(after.top, { ...cards[5][1], winPoint: 47 })
+  assert.deepEqual(after.pile, [5, 47])
+  assert.equal(after.hands[0].length, 7)
+  assert.equal(after.deck.length, g.deck.length - 2)
+  assert.ok(after.hands[0].includes(46))
+  assert.deepEqual(
+    after.history.map((h) => h.move),
+    ['long_serv', 'slice', 'point'],
+  )
+  assert.equal(after.history[1].winPoint, 47)
+  assert.match(after.pointReason, /Slice gagnant/)
+  assert.equal('winPoint' in cards[5][1], false)
+  assert.equal(step(after, { type: 'draw' }), after)
+  const next = step(after, { type: 'next' })
+  assert.equal(next.server, 0)
+  assert.equal(next.top.winPoint, undefined)
+  assert.ok(next.deck.includes(5) && next.deck.includes(47))
+})
+
+test('Seul OUT déjà en main peut contrer un slice gagnant, même à la balle de match', () => {
+  const g = sliceDeal(true)
+  g.scores = [4, 4]
+  const shot = step(g, play(cards[5][1], 46))
+  assert.deepEqual(shot.scores, [4, 4])
+  assert.deepEqual(plays(shot), [cards[49][0]])
+  assert.equal(step(shot, { type: 'draw' }), shot)
+  assert.equal(step(shot, play(cards[10][1])), shot)
+  assert.deepEqual(computer(shot), play(cards[49][0]))
+  const out = step(shot, computer(shot))
+  assert.equal(out.phase, 'over')
+  assert.deepEqual(out.scores, [4, 5])
+  assert.deepEqual(out.pile, [5, 46, 49])
+  assert.match(out.pointReason, /Challenge OUT.*slice gagnant/)
+  assert.equal(step(out, play(cards[49][0])), out)
+})
+
+test('Point gagnant ne peut être joué seul, ni avec un coup interdit, une spéciale ou une carte absente', () => {
+  const g = sliceDeal(true)
+  assert.equal(step(g, play(cards[5][0], 46)), g)
+  assert.equal(step(g, play(cards[51][0], 46)), g)
+  assert.equal(step(g, play(cards[52][0], 46)), g)
+  assert.equal(step(g, play(cards[53][0], 46)), g)
+  assert.equal(step(g, play(cards[5][1], 48)), g)
+  assert.equal(step(g, play(cards[5][1], 5)), g)
+  assert.equal(step(g, play(cards[5][1], 51)), g)
+  g.top = cards[5][1]
+  g.hands[0] = [46, 47]
+  assert.deepEqual(plays(g), [])
+  assert.equal(step(g, play(cards[46][0])), g)
+  assert.deepEqual(computer(g), { type: 'draw' })
+  assert.notEqual(step(g, { type: 'draw' }), g)
+})
+
+test('On peut garder Point gagnant, le même moteur permet à l’ordinateur de l’associer', () => {
+  const g = sliceDeal(false)
+  const shot = step(g, play(cards[5][1]))
+  assert.ok(shot.hands[0].includes(46))
+  assert.equal(shot.top.winPoint, undefined)
+  assert.equal(shot.phase, 'rally')
+  assert.deepEqual(shot.pile, [5])
+  g.hands = [g.hands[1], [5, 46, 47, 51, 14, 15, 12]]
+  g.turn = 1
+  const move = computer(g)
+  assert.deepEqual(move, play(cards[5][1], 46))
+  assert.deepEqual(step(g, move).scores, [0, 1])
+})
+
+test('Le complément de main respecte les cartes en surplus après un coup gagnant', () => {
+  for (const n of [7, 8, 9, 10]) {
+    const g = sliceDeal(false)
+    g.hands[0].push(...g.deck.splice(0, n - 7))
+    const after = step(g, play(cards[5][1], 46))
+    assert.equal(after.hands[0].length, Math.max(7, n - 2))
+    assert.equal(g.deck.length - after.deck.length, Math.max(0, 9 - n))
+  }
+})
+
+test('les pages imprimées présentent chaque carte une fois, dans le bon ordre', () => {
+  assert.deepEqual(
+    [...printOrder].sort((a, b) => a - b),
+    Array.from({ length: 53 }, (_, i) => i + 1),
+  )
+  assert.deepEqual(printOrder.slice(0, 4), [1, 2, 3, 4])
+  assert.deepEqual(
+    printOrder.flatMap((id, i) => (cards[id].length === 1 ? [[i + 1, cards[id][0].move]] : [])),
+    [
+      [7, 'winPoint'],
+      [15, 'calledOut'],
+      [20, 'winPoint'],
+      [43, 'winPoint'],
+      [44, 'calledOut'],
+      [45, 'serveOut'],
+      [46, 'winningSmash'],
+      [53, 'joker'],
+    ],
+  )
+  const title = (page: number) => cards[printOrder[page - 1]].map((f) => shotName(f.move, f.from))
+  assert.deepEqual(title(10), ['Contre-amorti', 'Bloc'])
+  assert.deepEqual(title(19), ['Lob', 'Amorti'])
+  assert.deepEqual(title(35), ['Mi-court', 'Lift'])
+})
+
+test('les six zones de chaque camp restent alignées quand on tourne la carte', () => {
+  const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 0.00001)
+  for (const z of Object.keys(zones) as Zone[]) {
+    for (const side of [0, 1] as const) {
+      const board = position(z, side),
+        card = onCard(z, side)
+      near(card.x, 100 * board.y)
+      near(card.y, 140 * (1 - board.x))
+      assert.equal(card.y > 70, side === 0)
+      assert.equal(card.x < 50, side === 0 ? z.endsWith('Left') : z.endsWith('Right'))
+    }
+  }
+  const a = onCard('midLeft', 0),
+    b = onCard('longRight', 1)
+  near(a.x, 25.5)
+  near(a.y, 104.44)
+  near(b.x, 25.5)
+  near(b.y, 13.02)
+  for (const id of printOrder.slice(0, 4)) {
+    for (const f of cards[id]) {
+      const start = onCard(f.from!, 0),
+        end = onCard(f.to!, 1)
+      assert.ok((start.x - 50) * (end.x - 50) < 0)
+    }
+  }
+})
