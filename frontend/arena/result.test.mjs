@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { cards, newGame, play, step, computer } from '../src/game/engine'
 import { dealLesson } from './lessons.js'
-import { matchClock, matchPoint, matchPointLabel, matchStats } from './result.js'
+import { matchClock, matchPoint, matchPointLabel, matchStats, scoreState } from './result.js'
 import { musicLevel } from './mix.js'
 
 test('Chaque format annonce les balles de match des deux côtés avant le point décisif', () => {
@@ -11,15 +11,24 @@ test('Chaque format annonce les balles de match des deux côtés avant le point 
     assert.equal(matchPoint([n - 1, n - 1], goal), '')
     assert.equal(matchPoint([n, 0], goal), 'left')
     assert.equal(matchPoint([1, n], goal), 'right')
-    assert.equal(matchPoint([n, n], goal), 'both')
-    assert.equal(matchPoint([n, goal], goal), '')
-    assert.equal(matchPoint([goal, n], goal), '')
+    assert.equal(matchPoint([n, n], goal), '')
+    assert.equal(scoreState([n, n], goal), 'deuce')
+    assert.equal(matchPoint([n, goal], goal), 'right')
+    assert.equal(matchPoint([goal, n], goal), 'left')
+    assert.equal(scoreState([goal, goal], goal), 'deuce')
+    assert.equal(matchPoint([goal + 1, n], goal), '')
+    assert.equal(matchPoint([n, goal + 1], goal), '')
   }
   const solo = ['Vous', 'Ordinateur']
   assert.equal(matchPointLabel('left', solo), 'Balle de match pour vous')
   assert.equal(matchPointLabel('right', solo), 'Balle de match pour l’ordinateur')
   assert.equal(matchPointLabel('right', ['Joueur 1', 'Joueur 2']), 'Balle de match pour le joueur 2')
-  assert.match(matchPointLabel('both', solo), /deux joueurs/)
+  assert.match(matchPointLabel('deuce', solo), /Égalité/)
+  assert.equal(scoreState([28, 28], 21), 'deuce')
+  assert.equal(scoreState([28, 29], 21), 'right')
+  assert.equal(scoreState([29, 29], 21), 'both')
+  assert.match(matchPointLabel('both', solo), /Point décisif/)
+  assert.equal(scoreState([30, 29], 21), '')
 })
 
 test('Le service et le slice gagnant font deux frappes, y compris avec la carte bonus', () => {

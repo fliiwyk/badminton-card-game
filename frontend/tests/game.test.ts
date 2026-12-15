@@ -70,7 +70,11 @@ test('100 matchs complets, conservation du paquet, parité, limite de main et fi
       }
       g = after
     }
-    assert.equal(Math.max(...g.scores), 21)
+    const high = Math.max(...g.scores)
+    const low = Math.min(...g.scores)
+    assert.ok(high >= 21 && high <= 30)
+    assert.ok(high - low >= 2 || (high === 30 && low === 29))
+    if (high > 21) assert.ok(high - low <= 2)
     assert.equal(step(g, { type: 'next' }), g)
   }
 })
@@ -141,19 +145,58 @@ test('Slice + Point gagnant est un seul coup qui conserve sa trajectoire et util
 
 test('Seul OUT déjà en main peut contrer un slice gagnant, même à la balle de match', () => {
   const g = sliceDeal(true)
-  g.scores = [4, 4]
+  g.scores = [4, 5]
   const shot = step(g, play(cards[5][1], 46))
-  assert.deepEqual(shot.scores, [4, 4])
+  assert.deepEqual(shot.scores, [4, 5])
   assert.deepEqual(plays(shot), [cards[49][0]])
   assert.equal(step(shot, { type: 'draw' }), shot)
   assert.equal(step(shot, play(cards[10][1])), shot)
   assert.deepEqual(computer(shot), play(cards[49][0]))
   const out = step(shot, computer(shot))
   assert.equal(out.phase, 'over')
-  assert.deepEqual(out.scores, [4, 5])
+  assert.deepEqual(out.scores, [4, 6])
   assert.deepEqual(out.pile, [5, 46, 49])
   assert.match(out.pointReason, /Challenge OUT.*slice gagnant/)
   assert.equal(step(out, play(cards[49][0])), out)
+})
+
+test('À égalité, le premier point donne le service et le deuxième donne la victoire', () => {
+  for (const goal of [5, 11, 21]) {
+    const g = sliceDeal(false)
+    g.goal = goal
+    g.scores = [goal - 1, goal - 1]
+    const lead = step(g, play(cards[5][1], 46))
+    assert.deepEqual(lead.scores, [goal, goal - 1])
+    assert.equal(lead.phase, 'point')
+    const next = step(lead, { type: 'next' })
+    assert.equal(next.phase, 'rally')
+    assert.equal(next.server, 0)
+    assert.equal(next.turn, 1)
+    assert.ok(next.top.to?.endsWith('Left'))
+    const win = step({ ...g, scores: lead.scores }, play(cards[5][1], 46))
+    assert.deepEqual(win.scores, [goal + 1, goal - 1])
+    assert.equal(win.phase, 'over')
+    const tied = sliceDeal(true)
+    tied.goal = goal
+    tied.scores = lead.scores
+    const equalizer = step(step(tied, play(cards[5][1], 46)), play(cards[49][0]))
+    assert.deepEqual(equalizer.scores, [goal, goal])
+    assert.equal(equalizer.phase, 'point')
+    assert.equal(step(equalizer, { type: 'next' }).server, 1)
+  }
+})
+
+test('À 29–29, le 30e point tranche des deux côtés, y compris sur un OUT', () => {
+  for (const out of [false, true]) {
+    const g = sliceDeal(out)
+    g.goal = 21
+    g.scores = [29, 29]
+    const attack = step(g, play(cards[5][1], 46))
+    const win = out ? step(attack, play(cards[49][0])) : attack
+    assert.deepEqual(win.scores, out ? [29, 30] : [30, 29])
+    assert.equal(win.phase, 'over')
+    assert.equal(step(win, { type: 'next' }), win)
+  }
 })
 
 test('Point gagnant ne peut être joué seul, ni avec un coup interdit, une spéciale ou une carte absente', () => {

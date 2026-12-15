@@ -4,7 +4,9 @@ La face de la dernière carte du PDF `0jeu front fusion.pdf` (page 54, Badminton
 
 ## But du jeu et service
 
-Le premier joueur à **21 points** gagne, même à 21–20. Chaque échange rapporte un point. Le joueur qui le remporte sert à l’échange suivant.
+Chaque échange rapporte un point. Le joueur qui le remporte sert à l’échange suivant. Pour gagner, il faut atteindre **au moins 21 points avec deux points d’avance**. À 20–20, le joueur qui marque prend l’avantage et sert à 21–20. Il gagne à 22–20 si le point suivant lui revient. À 21–21, le jeu continue.
+
+À **29–29**, le premier à 30 gagne, conformément aux [articles 7.4 et 7.5 des règles de la FFBaD](https://frontwebservice.ffbad.org/storage/documents/pages/Pratiquer/Comment_jouer_au_badminton/vscfot-2409-regles-officielles-du-badminton-version-2024-08-30.pdf#page=7). Les formats courts de BadmintonCard appliquent le même principe dès 4–4 et 10–10.
 
 Les quatre cartes de service rouges forment une pioche séparée. Les 41 cartes techniques et les huit cartes spéciales composent le paquet principal. Distribuez sept cartes par joueur en simple. En double, le jeu physique prévoit quatre cartes par joueur.
 

@@ -3,7 +3,7 @@ import { startDeal } from './deal'
 import { prepareReview, startReview } from './review'
 import { mount } from './skin'
 import { describePoint, revealPoint } from './point'
-import { matchClock, matchPoint, matchPointLabel, matchStats } from './result'
+import { matchClock, matchPointLabel, matchStats, scoreState } from './result'
 import { icon } from './home'
 import { lessons, dealLesson, solves } from './lessons'
 import outfit from './media/Outfit-LICENSE.txt?raw'
@@ -250,8 +250,9 @@ function updateBoard({
   stock = game.deck.length,
   scores = game.scores,
 } = {}) {
-  const side = training() || phase === 'point' ? '' : matchPoint(scores, game.goal)
+  const side = training() || phase === 'point' ? '' : scoreState(scores, game.goal)
   stage.dataset.match = side
+  $('matchCaption').textContent = side === 'deuce' ? 'ÉGALITÉ' : side === 'both' ? 'POINT DÉCISIF' : 'BALLE DE MATCH'
   $('board').setAttribute(
     'aria-label',
     `${player[0]} ${scores[0]}, ${player[1]} ${scores[1]}. ${caption()}. ${matchPointLabel(side, player)}`.trim(),
@@ -726,7 +727,7 @@ function showPoint(animate = false) {
   )
 
   if (!over) {
-    const side = matchPoint(game.scores, game.goal)
+    const side = scoreState(game.scores, game.goal)
     const line = add('div', '')
     line.className = 'nextServe'
     if (side) add('strong', matchPointLabel(side, player), line)
@@ -847,7 +848,11 @@ function rules() {
   )
   add(
     'p',
-    'Sans retour possible, piochez jusqu’à trois fois. Si vous restez bloqué, votre adversaire marque. Le premier à atteindre le score choisi (5, 11 ou 21) gagne, même avec un seul point d’avance.',
+    'Sans retour possible, piochez jusqu’à trois fois. Si vous restez bloqué, votre adversaire marque.',
+  )
+  add(
+    'p',
+    'Pour gagner, atteignez au moins le score choisi (5, 11 ou 21) avec deux points d’avance. À 20–20, vous pouvez gagner 22–20. À 29–29, le prochain point décide du match.',
   )
   add(
     'p',
@@ -1128,7 +1133,7 @@ function startMode(kind) {
   add(
     'p',
     kind === 'solo'
-      ? 'L’ordinateur sert en premier. Choisissez le nombre de points à atteindre.'
+      ? 'L’ordinateur sert en premier. Il faut deux points d’avance pour gagner, sauf à 29–29.'
       : 'Joueur 1 à gauche, joueur 2 à droite. Passez-vous l’écran entre les tours, les mains seront masquées.',
   )
   for (const [n, title] of [

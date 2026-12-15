@@ -8,7 +8,7 @@
   opacity: 0;
   transition: opacity 520ms ease;
 }
-#stage[data-match='both'] {
+#stage:is([data-match='both'], [data-match='deuce']) {
   --flag: #f1e8ff;
 }
 #stage[data-match='left'] {

@@ -29,7 +29,9 @@ Après un point, la dernière carte jouée s’agrandit à côté du score. Les 
 
 ## Balle de match et bilan
 
-En solo et en duel, à 4, 10 ou 20 points selon le format, le tableau annonce **Balle de match**. La couleur rappelle le joueur à un point de la victoire. À égalité, les deux scores sont en couleur et la prochaine frappe peut décider du match pour l’un comme pour l’autre. On peut gagner 21–20. Le parquet s’assombrit, les lignes restent claires et la musique devient plus sourde jusqu’à l’attribution du point.
+En solo et en duel, le tableau annonce **Balle de match** quand un joueur peut conclure au prochain point. La couleur indique ce joueur. À **20–20**, l’annonce devient **Égalité**. À 21–20, le joueur en tête a balle de match. Il peut l’emporter 22–20 ou revenir à égalité à 21–21. À 29–29, le **Point décisif** donne la victoire au premier à 30. Les formats courts appliquent aussi les deux points d’écart à partir de 4–4 et 10–10.
+
+Pendant les balles de match et les égalités de fin de partie, le parquet s’assombrit, les lignes restent claires et la musique devient plus sourde.
 
 Le bilan conserve les cartes décisives et compare les deux joueurs. Chaque segment sous le score représente un point dans l’ordre du match, en violet pour le camp gauche ou en orange pour le camp droit. Survolez un segment pour retrouver le score à cet instant.
 

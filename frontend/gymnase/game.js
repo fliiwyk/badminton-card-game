@@ -572,9 +572,9 @@ function rules() {
   )
   add(
     'p',
-    'Sans retour possible, piochez jusqu’à trois fois. Si vous restez bloqué, votre adversaire marque. Le premier à ' +
+    'Sans retour possible, piochez jusqu’à trois fois. Si vous restez bloqué, votre adversaire marque. Pour gagner, atteignez au moins ' +
       game.goal +
-      ' points gagne, même avec un seul point d’avance.',
+      ' points avec deux points d’avance. À 29–29, le prochain point décide du match.',
   )
   add(
     'p',

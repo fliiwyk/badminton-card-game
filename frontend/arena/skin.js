@@ -83,7 +83,7 @@ export function mount() {
    <g fill="#abc2d1"><text id="goal" y="62">5</text><text y="81" font-size="13" letter-spacing="2">PTS</text></g></g>
    <g id="matchFlag" aria-hidden="true">
      <path d="M-209 88H209V108Q209 128 189 128H-189Q-209 128-209 108Z"/>
-     <text y="118" fill="#171126" font-size="30" font-style="italic" font-weight="900" letter-spacing="1.5">BALLE DE MATCH</text>
+     <text id="matchCaption" y="118" fill="#171126" font-size="30" font-style="italic" font-weight="900" letter-spacing="1.5"/>
    </g>`,
   )
   const floor = $('surface').querySelector('[clip-path]')

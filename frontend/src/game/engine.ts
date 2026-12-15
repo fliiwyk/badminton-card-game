@@ -139,12 +139,18 @@ export function drawsLeft(g: Game) {
   return Math.max(0, Math.min(3 - g.draws, 10 - g.hands[g.turn].length, g.deck.length))
 }
 
+// The same rule decides the rally's outcome and whether the next point
+// could end the game. At 29–29 the next point is decisive for either side.
+export function hasWon(score: number, opponent: number, goal: number) {
+  return score >= goal && (score - opponent >= 2 || score >= 30)
+}
+
 function point(g: Game, winner: Side, reason: string) {
   g.scores[winner]++
   g.server = winner
   g.pointReason = reason
   g.history.push({ player: winner, move: 'point', score: g.scores.join(' – ') })
-  g.phase = g.scores[winner] >= g.goal ? 'over' : 'point'
+  g.phase = hasWon(g.scores[winner], g.scores[other(winner)], g.goal) ? 'over' : 'point'
 }
 function checkBlocked(g: Game) {
   if (plays(g).length) return

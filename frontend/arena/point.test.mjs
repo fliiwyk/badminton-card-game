@@ -39,7 +39,7 @@ test('La troisième pioche perdante laisse le service décisif visible', () => {
 test('Le Smash gagnant reste identifiable à la balle de match en duel local', () => {
   const game = newGame(5, true)
   game.hands[0] = [53, 7, 8, 10, 11, 12, 14]
-  game.scores = [4, 4]
+  game.scores = [5, 4]
   const match = step(game, play(cards[53][0]))
   assert.equal(match.phase, 'over')
   const summary = describePoint(match, ['Joueur 1', 'Joueur 2'])

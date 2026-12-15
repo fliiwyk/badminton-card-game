@@ -1,14 +1,25 @@
+import { hasWon } from '../src/game/engine'
+
 // The scoreboard can lag behind the engine while a card is in the air.
 // Always use the scores actually being shown, including at 20–20.
 export function matchPoint(scores, goal) {
-  if (scores.some((score) => score >= goal)) return ''
-  const [left, right] = scores.map((score) => score === goal - 1)
+  const [a, b] = scores
+  if (hasWon(a, b, goal) || hasWon(b, a, goal)) return ''
+  const left = hasWon(a + 1, b, goal)
+  const right = hasWon(b + 1, a, goal)
   return left && right ? 'both' : left ? 'left' : right ? 'right' : ''
+}
+
+export function scoreState(scores, goal) {
+  const side = matchPoint(scores, goal)
+  if (!side && scores[0] === scores[1] && scores[0] >= goal - 1) return 'deuce'
+  return side
 }
 
 export function matchPointLabel(side, names) {
   if (!side) return ''
-  if (side === 'both') return 'Balle de match pour les deux joueurs'
+  if (side === 'deuce') return 'Égalité · Deux points d’écart pour gagner'
+  if (side === 'both') return 'Point décisif · Le premier à 30 gagne'
   const name = names[side === 'left' ? 0 : 1]
   const who = name === 'Vous' ? 'vous' : name === 'Ordinateur' ? 'l’ordinateur' : 'le ' + name.toLowerCase()
   return 'Balle de match pour ' + who
