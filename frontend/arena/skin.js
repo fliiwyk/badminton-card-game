@@ -22,13 +22,13 @@ function finishCard(id) {
   const smash = type === 'smash' && title === 'SMASH'
   const joker = type === 'joker'
   const style = joker ? 'night' : rim
-  const color = id < 5 ? '#ffbbb0' : joker ? '#b8ffff' : '#d4c2ff'
+  const color = id < 5 ? '#ffbbb0' : joker ? '#ebdfff' : '#d4c2ff'
   if (type === 'winPoint') {
     group(
       diagram,
       '<rect width="298" height="412" rx="6" fill="url(#night)"/><image x="-1" y="-11" width="300" height="300" href="' +
         cup +
-        '"/><text x="149" y="302" font-family="Barlow" font-size="68" font-style="italic" font-weight="900" text-anchor="middle" fill="url(#bc-silver)">POINT<tspan x="149" y="363" fill="url(#bc-gold)">GAGNANT</tspan></text>',
+        '"/><text x="149" y="302" font-family="Barlow" font-size="68" font-style="italic" font-weight="900" text-anchor="middle" fill="url(#bc-silver)">POINT<tspan x="149" y="363" fill="url(#award)">GAGNANT</tspan></text>',
     )
   } else
     diagram.firstElementChild.setAttribute('fill', cards[id][0].from || joker ? 'url(#paint)' : 'url(#night)')
@@ -40,8 +40,8 @@ function finishCard(id) {
    <rect width="360" height="514" rx="20" fill="url(#${style})"/>
    <rect x="3" y="3" width="354" height="508" rx="18" stroke="${color}" stroke-width="3" stroke-opacity=".95" fill="none"/>
    <path d="M16 53V25Q16 14 29 14H325" fill="none" stroke="#fff" stroke-opacity=".37" stroke-width="2.4"/>
-   ${smash ? '<path d="M47 22H72L63 37H79L47 67L53 47H36Z" fill="url(#bc-gold)"/>' : ''}
-   <text x="180" y="59" font-family="Barlow" font-size="${smash ? 55 : size}" font-weight="900" font-style="italic" text-anchor="middle" fill="${joker ? 'url(#bc-gold)' : '#fff'}" letter-spacing=".8">${title}</text>
+   ${smash ? '<path d="M47 22H72L63 37H79L47 67L53 47H36Z" fill="url(#award)"/>' : ''}
+   <text x="180" y="59" font-family="Barlow" font-size="${smash ? 55 : size}" font-weight="900" font-style="italic" text-anchor="middle" fill="${joker ? 'url(#award)' : '#fff'}" letter-spacing=".8">${title}</text>
    <rect x="22" y="69" width="316" height="428" rx="9" stroke="${color}" stroke-width="2" fill="#10203d" opacity=".7"/>
    ${diagram.outerHTML}
    ${shine}`,
@@ -63,21 +63,21 @@ export function mount() {
   )
   group(
     $('mark'),
-    '<use href="#bc-top" transform="translate(18 -14) skewX(-11) scale(.216 .264)" fill="url(#bc-silver)"/><use href="#bc-card" transform="translate(177 -44) skewX(-11) scale(.133 .213)" fill="url(#bc-aqua)"/><use href="#bc-crest" transform="translate(-13 0) scale(.29)"/>',
+    '<use href="#bc-top" transform="translate(18 -14) skewX(-11) scale(.216 .264)" fill="url(#bc-silver)"/><use href="#bc-card" transform="translate(177 -44) skewX(-11) scale(.133 .213)" fill="url(#bc-violet)"/><use href="#bc-crest" transform="translate(-13 0) scale(.29)"/>',
   )
   group(
     $('headerBand'),
-    '<path d="M-750 -450H2350V77H-750Z" fill="#061522"/><path d="M-750 77H2350" stroke="#2e5261" stroke-width="2"/>',
+    '<path d="M-750 -450H2350V77H-750Z" fill="#130f20"/><path d="M-750 77H2350" stroke="#413250" stroke-width="2"/>',
   )
   group(
     $('mat'),
-    '<path d="M-750 652H2350V2700H-750Z" fill="#061622"/><path d="M-750 652H2350" stroke="#284652" stroke-width="2"/>',
+    '<path d="M-750 652H2350V2700H-750Z" fill="#130f20"/><path d="M-750 652H2350" stroke="#413250" stroke-width="2"/>',
   )
   group(
     $('score'),
-    `<rect x="-209" y="14" width="418" height="103" rx="20" fill="url(#glass)" stroke="#345564" stroke-width="2"/>
+    `<rect x="-209" y="14" width="418" height="103" rx="20" fill="url(#glass)" stroke="#504064" stroke-width="2"/>
    <g font-family="Outfit" font-weight="600" font-size="23" letter-spacing=".65">
-   <text id="name0" x="-148" y="73" fill="#64efe7">Vous</text>
+   <text id="name0" x="-148" y="73" fill="#cbb2ff">Vous</text>
    <text id="name1" x="148" y="73" fill="#ffb365">Inès</text>
    <g fill="#fff" font-weight="750" font-variant-numeric="tabular-nums"><text id="score0" x="-66" y="87">0</text><text id="score1" x="66" y="87">0</text></g>
    <g fill="#abc2d1"><text id="goal" y="62">5</text><text y="81" font-size="13" letter-spacing="2">PTS</text></g></g>`,

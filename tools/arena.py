@@ -1,4 +1,4 @@
-"""Blender 5.3 · render the empty venue and the close-up shuttle for the title screen.
+"""Blender 5.3 · render the empty venue for the title screen.
    blender -b --factory-startup -P tools/arena.py [-- preview]
 """
 from pathlib import Path
@@ -58,27 +58,6 @@ def render(name,w,h):
     sc.render.filepath=str(dest/(name+'.webp'))
     bpy.ops.render.render(write_still=True)
 
-# The real in-game model, lit for a close-up at the front of the deck.
-bpy.ops.import_scene.gltf(filepath=str(dest.parents[1]/'src/assets/render/shuttle.glb'))
-bird = bpy.data.objects.new('Volant',None)
-sc.collection.objects.link(bird)
-for ob in list(sc.objects):
-    if ob != bird and not ob.parent: ob.parent=bird
-bird.rotation_euler=Vector((.84,.46,.39)).normalized().to_track_quat('Z','Y').to_euler()
-for m in bpy.data.materials:
-    if 'Lacquer' in m.name:
-        m.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value=(.015,.73,.81,1)
-sc.render.film_transparent=True
-sc.render.image_settings.color_mode='RGBA'
-sc.world.color=(.18,.27,.39)
-lamp((-3,-4,5),(0,0,0),690,3.8,(1,.96,.85))
-lamp((4,-3,-1),(0,0,0),160,2.4,(.4,.74,1))
-lamp((2,2,1),(0,0,0),850,2,(.18,.9,1))
-lamp((-2,3,-2),(0,0,0),470,2.4,(.26,.51,1))
-camera((0,-7.3,1),(.12,0,.19),60)
-render('volant',960,840)
-bpy.ops.object.select_all(action='SELECT')
-bpy.ops.object.delete()
 sc.render.film_transparent=False
 sc.render.image_settings.color_mode='RGB'
 sc.world.color=(.012,.025,.06)

@@ -14,6 +14,12 @@
 
 Cartoon de club de badminton, parquet mat, terrain vert, score à volets, lettrage sportif lisible et matériel utile. Le parquet ne porte aucun numéro ni tracé d’un autre sport. Les lignes blanches sont réservées au terrain de badminton. Ne pas ajouter de petits traits de repérage au milieu des demi-terrains. Garder les accessoires discrets. Une seule priorité à la fois, la carte sélectionnée avant la frappe puis le volant pendant le vol. Pas de palmiers, d’étoiles, de halos, de dégradés décoratifs ou de rangée de boutons ronds. Pas de générateur d’images. Le nom du jeu est **BadmintonCard** et le logo figure sur le dos des cartes.
 
+## Identité de la maquette Arena
+
+- Logo blanc et violet, dans la teinte des cartes techniques. Conserver le pictogramme du volant et supprimer les traits dorés. Appliquer le même traitement au dos des cartes et à l’icône du jeu. Le liseré doré en main reste un repère de jouabilité.
+- L’accueil montre les trois cartes en éventail. Le gros volant décoratif disparaît. Le volant de l’échange et les volants des schémas imprimés conservent leur rôle.
+- À chaque point, montrer en grand la carte décisive à côté du score. Un coup avec Point gagnant montre ses deux cartes côte à côte. Le résultat reste lisible jusqu’à l’action du joueur, y compris si les animations sont réduites.
+
 ## Vérifications avant livraison
 
 1. Vérifier la lisibilité des deux trajectoires de chaque carte à la taille de la main, puis en grand. Conserver le Smash de la page 14 comme référence. Le tracé bleu relie le fond gauche au mi-court gauche. Le rouge relie le mi-court droit au fond droit.

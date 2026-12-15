@@ -6,16 +6,16 @@
 }
 :root {
   color-scheme: dark;
-  --aqua: #55f4ee;
+  --lilac: #ccb0ff;
   --fg: #f4fcff;
   --dim: #b3c9d6;
-  --panel: linear-gradient(160deg, #183240f7, #0a1c29fa 55%, #071721fc);
-  --metal: 1px solid #b3eaf538;
-  --shine: linear-gradient(175deg, #e1fffc 0%, #78fef7 9%, #39e9e9 59%, #08bfd8 100%);
+  --panel: linear-gradient(160deg, #29223ff7, #19142bfa 55%, #100d1cfc);
+  --metal: 1px solid #d7c6ff3d;
+  --shine: linear-gradient(175deg, #d6bdff 0%, #9561e6 9%, #7440c9 59%, #5e2fb3 100%);
   --shadow: inset 0 1px 0 #f1ffff55, inset 0 -2px 0 #00111d99, 0 6px 16px #0003;
 }
 body {
-  background: #04131f;
+  background: #100d1a;
   color: var(--fg);
   font-family: Outfit, sans-serif;
 }
@@ -41,7 +41,7 @@ button:enabled:active {
 button:focus-visible,
 select:focus-visible,
 summary:focus-visible {
-  outline: 3px solid #ffc765;
+  outline: 3px solid #e1ccff;
   outline-offset: 4px;
 }
 #home {
@@ -52,7 +52,7 @@ summary:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: #04131f;
+  background: #100d1a;
   --shift: 0deg;
   --bank: 0deg;
   --shine-pos: 38%;
@@ -68,20 +68,20 @@ summary:focus-visible {
 }
 #home::before {
   background: url(./media/gymnase.webp) center 50% / cover no-repeat;
-  filter: saturate(0.91) brightness(0.76);
+  filter: saturate(0.67) brightness(0.73) hue-rotate(34deg);
 }
 #home::after {
   background:
-    linear-gradient(to top, #010c17db, transparent 23%, transparent 77%, #020e1bd1),
+    linear-gradient(to top, #0a0716db, transparent 23%, transparent 77%, #0f091dd1),
     linear-gradient(
       90deg,
-      rgba(0, 12, 23, 0.95),
-      rgba(1, 17, 29, 0.87) 24%,
-      rgba(0, 15, 28, 0.58) 44%,
-      rgba(0, 10, 20, 0.14) 76%,
-      #01132250
+      rgba(12, 8, 24, 0.96),
+      rgba(18, 12, 32, 0.86) 24%,
+      rgba(12, 8, 27, 0.61) 44%,
+      rgba(11, 6, 21, 0.15) 76%,
+      #100b2250
     ),
-    radial-gradient(ellipse at 70% 44%, #00888f36, transparent 50%);
+    radial-gradient(ellipse at 70% 44%, #6e35b633, transparent 50%);
 }
 #home .topbar {
   margin: 0 auto;
@@ -98,7 +98,7 @@ summary:focus-visible {
 }
 #home .glass,
 #home .action {
-  background: linear-gradient(140deg, #3b596674 0%, #0d2133c9 59%, #172f3ebb);
+  background: linear-gradient(140deg, #5546698a 0%, #1f1831cc 59%, #312641bb);
   border: var(--metal);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -121,8 +121,8 @@ summary:focus-visible {
 }
 #home .glass:hover,
 #home .action:not(.primary):hover {
-  background-color: #22546d;
-  border-color: #98ecff77;
+  background-color: #563c79;
+  border-color: #d7bcff77;
 }
 i[data-icon] {
   display: inline-flex;
@@ -206,23 +206,23 @@ h1 img {
   margin-top: 0.3em;
 }
 #home .primary,
-.confirm,
+#modal .confirm,
 #modal .choice:enabled {
-  color: #032235;
+  color: #fff;
   background: var(--shine);
-  border: 1px solid #80ffff;
+  border: 1px solid #cca5ff;
   box-shadow:
     inset 0 2px 0 #ffffffa6,
-    inset 0 -3px 0 #00689080,
-    0 4px 0 #044360,
+    inset 0 -3px 0 #4a1f8580,
+    0 4px 0 #392067,
     0 7px 18px #01101b73;
 }
 #home .primary {
-  background: linear-gradient(176deg, #deffff 0%, #89fffb 8%, #3ceae8 59%, #02bfdc 100%);
+  background: linear-gradient(176deg, #dbc6ff 0%, #9a69ed 8%, #7841d0 59%, #6631bc 100%);
   box-shadow:
     inset 0 2px 0 #fff9,
-    inset 0 -3px 0 #0072a377,
-    0 4px 0 #005577,
+    inset 0 -3px 0 #57309f77,
+    0 4px 0 #3e216b,
     0 10px 24px #0210199e;
 }
 #home .primary:before {
@@ -233,7 +233,7 @@ h1 img {
   pointer-events: none;
 }
 #home .primary small {
-  color: #074659;
+  color: #f2eaff;
   font-weight: 500;
 }
 #home .action:hover {
@@ -244,14 +244,14 @@ h1 img {
 }
 #home .action i:first-child {
   font-size: 1.33em;
-  color: #79e3ee;
+  color: #cfb0ff;
 }
 #home .action i:last-child {
   font-size: 0.85em;
   color: #a6bbc9;
 }
 #home .action.primary i {
-  color: #032e40;
+  color: #fff;
 }
 #home .action.primary i:first-child {
   font-size: 1.36em;
@@ -268,8 +268,8 @@ h1 img {
   position: absolute;
   bottom: 4.4vh;
   left: 4%;
-  color: #ffe7b0;
-  border-color: #e4b4534a;
+  color: #e0cfff;
+  border-color: #d9baff57;
 }
 .scene {
   position: absolute;
@@ -344,30 +344,13 @@ h1 img {
   top: 9%;
   transform: perspective(1050px) rotateZ(4.5deg) rotateY(-8deg) rotateX(-6deg);
 }
-.feather {
-  position: absolute;
-  width: 44%;
-  right: 1%;
-  bottom: -1%;
-  filter: drop-shadow(3px 16px 13px #00182b99);
-  transform: rotate(-3deg);
-}
 @media (prefers-reduced-motion: no-preference) {
   body:not(.still) .fan {
     animation: dealIn 0.72s cubic-bezier(0.15, 0.83, 0.3, 1);
   }
-  body:not(.still) .feather {
-    animation: cork 0.92s cubic-bezier(0.15, 0.8, 0.27, 1);
-  }
   @keyframes dealIn {
     from {
       transform: translateY(4%) scale(0.91) rotateZ(4deg);
-      opacity: 0;
-    }
-  }
-  @keyframes cork {
-    from {
-      transform: translate(28%, -18%) rotate(9deg);
       opacity: 0;
     }
   }
@@ -423,7 +406,7 @@ body.still * {
     --ui: min(1vw, 0.56dvh);
   }
   #home::after {
-    background: linear-gradient(#000d20aa, #0312233d 30%, #031625e0 68%, #000f1cf2);
+    background: linear-gradient(#12091daa, #170c283d 30%, #140d22e0 68%, #0b0716f2);
   }
   .lobby {
     width: min(96vw, 72dvh);
@@ -494,7 +477,7 @@ body.still * {
   color: #d8f6ff;
 }
 #board .button:is(:hover, :focus-visible) {
-  color: #7bffff;
+  color: #dfcaff;
 }
 #previous,
 #deck,
@@ -531,17 +514,17 @@ body.still * {
 }
 #deck.available text,
 .compact #deck.available text {
-  fill: var(--aqua);
+  fill: var(--lilac);
 }
 #deck.available use[href='#stack'] {
-  outline: 5px solid var(--aqua);
+  outline: 5px solid var(--lilac);
 }
 #prompt.button rect {
-  fill: var(--aqua);
+  fill: var(--lilac);
   rx: 13;
 }
 #prompt.button:hover rect {
-  fill: #96fcff;
+  fill: #e5d7ff;
 }
 #hand .playable .edge {
   fill: #ffe198;
@@ -553,8 +536,8 @@ body.still * {
   fill-opacity: 0.46;
 }
 #hand .handCard:is(:hover, :focus-visible) .edge {
-  fill: #76ffff;
-  stroke: #13dbec;
+  fill: #fbf8ff;
+  stroke: #bd91ff;
 }
 #hand .handCard:is(:hover, :focus-visible) .lift {
   transform: translateY(-42px) rotate(var(--tip, 0deg));
@@ -622,20 +605,20 @@ body.still * {
 #modal .sub,
 #modal select,
 #modal[data-view='card'] label {
-  background: #1b3444a8;
+  background: #372a4da8;
   color: var(--fg);
   border: var(--metal);
   box-shadow: inset 0 1px 0 #ffffff0f;
 }
 #modal .sub:hover,
 #modal .choice:enabled:hover {
-  border-color: #71e6e9;
+  border-color: #c6a4ff;
 }
 #modal select option {
-  background: #102431;
+  background: #261d39;
 }
 #modal .choice:disabled {
-  background: #0616227d;
+  background: #140f217d;
   color: #93acbd;
   border: 1px solid #a7d6fa20;
 }
@@ -658,17 +641,13 @@ body.still * {
   grid-template-columns: 85px 1fr;
   padding-block: 10px;
 }
-#modal .bigScore {
-  font: 720 72px/1 Outfit;
-  color: var(--aqua);
-}
 #modal input {
-  accent-color: var(--aqua);
+  accent-color: var(--lilac);
 }
 #modal #content label:has(:checked) {
-  background: #173f4a;
-  color: #90fffc;
-  border-color: #3a9d9f;
+  background: #412a63;
+  color: #eadbff;
+  border-color: #976bdd;
 }
 #modal #content label {
   padding: 10px 12px;
@@ -682,14 +661,11 @@ body.still * {
 #modal .choice:enabled {
   margin-bottom: 4px;
 }
-#modal[data-view='point'] .bigScore {
-  margin: 6px auto;
-}
 #modal[data-view='handoff']::backdrop {
-  background: #031321;
+  background: #110d1f;
 }
 #modal .modeNote {
-  color: #91f5ff;
+  color: #ceadff;
   font-size: 14px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -704,14 +680,14 @@ body.still * {
   padding-top: 36px;
 }
 #modal[data-view='gift'] h2 {
-  color: #ffdc94;
+  color: #e5d4ff;
   letter-spacing: -0.03em;
 }
 #modal[data-view='gift'] {
-  border-color: #f5d490b8;
-  background: linear-gradient(155deg, #1c4051, #0b2031 45%, #071523);
+  border-color: #c0a2edb8;
+  background: linear-gradient(155deg, #342550, #231938 45%, #140f24);
   box-shadow:
-    inset 0 0 0 6px #0e2332,
+    inset 0 0 0 6px #221532,
     inset 0 0 0 7px #9dc2c32e,
     0 30px 60px #01060e66;
 }
@@ -728,15 +704,13 @@ body.still * {
 #modal[data-view='gift'] h2::before {
   content: '';
   display: block;
-  width: 98px;
-  height: 86px;
-  margin: 0 auto 18px;
-  background: url(./media/volant.webp) center/contain no-repeat;
-  transform: rotate(-8deg) scale(1.4);
-  filter: drop-shadow(0 8px 7px #020e1c66);
+  width: min(226px, 55vw);
+  aspect-ratio: 882/338;
+  margin: 0 auto 22px;
+  background: url(./media/BadmintonCard.svg) center/contain no-repeat;
 }
 #modal[data-view='gift']::backdrop {
-  background: #010e1ddd;
+  background: #09061add;
   backdrop-filter: blur(15px);
 }
 #modal .pickSize {
@@ -846,5 +820,269 @@ body.still * {
   #home:has(#resumeGame:not([hidden])) .action {
     font-size: 15px;
     min-height: 48px;
+  }
+}
+
+/* At the end of the rally the actual cards travel out of the discard pile.
+   A full-viewport dialog keeps the entire trajectory inside the clipping area. */
+body:has(#modal[open][data-view='point']) #playedCards {
+  visibility: hidden;
+}
+#modal[open][data-view='point'] {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: safe center;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  overflow: auto;
+}
+#modal[data-view='point']::backdrop {
+  background: rgba(9, 6, 20, 0.75);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+}
+#modal[data-view='point'] .paperBox {
+  margin: auto;
+  gap: clamp(28px, 5.1vw, 98px);
+  padding: 3dvh 3vw;
+}
+#pointCards {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: min(1vw, 18px);
+}
+#pointCards .decisive:first-child {
+  position: relative;
+  z-index: 1;
+}
+#pointCards .decisive {
+  width: min(32vw, 39dvh, 410px);
+  filter: drop-shadow(0 19px 16px #04011069);
+  transform-origin: center;
+}
+#pointCards svg {
+  width: 100%;
+  display: block;
+}
+#pointCards.combination .decisive {
+  width: min(21.3vw, 34dvh, 348px);
+}
+#pointCards span {
+  color: #e4d7ff;
+  font-size: clamp(25px, 3.8vw, 60px);
+  font-weight: 470;
+}
+#modal[data-view='point'] section {
+  padding: clamp(22px, 3.8dvh, 46px) clamp(22px, 2.4vw, 48px);
+  width: min(39vw, 460px);
+  flex: none;
+  border-radius: 24px;
+  background: var(--panel);
+  border: var(--metal);
+  box-shadow: var(--shadow);
+}
+#modal[data-view='point'] h2 {
+  font-size: clamp(28px, 2.7vw, 41px);
+}
+#modal[data-view='point'] #content {
+  gap: clamp(10px, 1.7dvh, 17px);
+  margin-top: clamp(12px, 2.5dvh, 24px);
+}
+.pointScore {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.pointScore div {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  min-width: 36%;
+  color: #bbb3ce;
+  font-size: clamp(15px, 1.3vw, 19px);
+}
+.pointScore .winner {
+  color: #d8baff;
+}
+.pointScore strong {
+  font: 700 clamp(46px, 7dvh, 81px)/1 Outfit;
+  font-variant-numeric: tabular-nums;
+}
+.pointScore:before {
+  content: '';
+  height: 70%;
+  width: 1px;
+  background: #d3bcff30;
+  align-self: stretch;
+  margin-block: auto;
+  order: 1;
+}
+.pointScore div:last-child {
+  order: 2;
+}
+.pointInfo {
+  border-top: 1px solid #d3bcff30;
+  padding-top: clamp(12px, 2.1dvh, 20px);
+}
+.pointInfo strong {
+  font-size: clamp(19px, 1.65vw, 26px);
+  font-weight: 610;
+  line-height: 1.15;
+  display: block;
+  text-wrap: balance;
+  color: #f4eeff;
+}
+#modal .pointInfo p {
+  margin: 8px 0 0;
+  color: #d9d3e6;
+  font-size: clamp(16px, 1.88dvh, 19px);
+  text-wrap: balance;
+}
+#modal #content .nextServe {
+  font-size: clamp(14px, 1.55dvh, 17px);
+  color: #b4aac8;
+  margin-bottom: 0.3em;
+}
+#modal[data-view='point'] #content .sub:last-child {
+  padding: 5px 12px;
+  min-height: 32px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: #ccc2df;
+  font-size: 16px;
+}
+#modal[data-view='point'] #content .sub:last-child:hover {
+  color: white;
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 625px) {
+  #modal[data-view='point'] .paperBox {
+    gap: 3.3vw;
+    padding: 2dvh 2vw;
+  }
+  #modal[data-view='point'] section {
+    padding: 14px 18px;
+    width: min(42vw, 366px);
+  }
+  #modal[data-view='point'] #content {
+    margin-top: 10px;
+    gap: 7px;
+  }
+  #modal[data-view='point'] h2 {
+    font-size: 24px;
+  }
+  #modal[data-view='point'] .pointScore div {
+    font-size: 14px;
+    gap: 1px;
+  }
+  #modal[data-view='point'] .pointScore strong {
+    font-size: 36px;
+  }
+  #modal[data-view='point'] .pointInfo {
+    padding-top: 7px;
+  }
+  #modal[data-view='point'] .pointInfo strong {
+    font-size: 18px;
+  }
+  #modal[data-view='point'] .pointInfo p {
+    margin-top: 4px;
+    font-size: 14px;
+  }
+  #modal[data-view='point'] #content .nextServe {
+    font-size: 13px;
+    margin: 0;
+  }
+  #modal[data-view='point'] #content button {
+    padding: 8px;
+    min-height: 32px;
+    font-size: 15px;
+  }
+  #modal[data-view='point'] #content .sub:last-child {
+    padding: 3px;
+    min-height: 24px;
+  }
+  #pointCards .decisive {
+    width: min(36vw, 51dvh);
+  }
+  #pointCards.combination .decisive {
+    width: min(22vw, 45dvh);
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #modal[data-view='point'] .paperBox {
+    gap: 2.9dvh;
+    padding: 3dvh 3vw;
+    flex-direction: column;
+  }
+  #pointCards .decisive {
+    width: min(55vw, 26dvh, 334px);
+  }
+  #pointCards.combination .decisive {
+    width: min(39vw, 25dvh, 314px);
+  }
+  #pointCards {
+    gap: 2vw;
+  }
+  #pointCards span {
+    font-size: clamp(22px, 5vw, 36px);
+  }
+  #modal[data-view='point'] section {
+    width: min(90vw, 456px);
+    padding: clamp(14px, 2.7dvh, 27px) 6vw;
+  }
+  #modal[data-view='point'] #content {
+    gap: clamp(7px, 1.3dvh, 14px);
+    margin-top: 12px;
+  }
+  #modal[data-view='point'] h2 {
+    font-size: clamp(24px, 3.45dvh, 32px);
+  }
+  #modal[data-view='point'] .pointScore strong {
+    font-size: clamp(36px, 5.2dvh, 54px);
+  }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 740px) {
+  #pointCards .decisive,
+  #pointCards.combination .decisive {
+    width: 21dvh;
+  }
+  #modal[data-view='point'] .paperBox {
+    gap: 2.3dvh;
+    padding-block: 2.5dvh;
+  }
+  #modal[data-view='point'] h2 {
+    font-size: 22px;
+  }
+  #modal[data-view='point'] #content {
+    gap: 6px;
+    margin-top: 8px;
+  }
+  #modal[data-view='point'] .pointInfo {
+    padding-top: 7px;
+  }
+  #modal[data-view='point'] .pointInfo p {
+    font-size: 14px;
+    margin-top: 4px;
+  }
+  #modal[data-view='point'] #content button {
+    min-height: 36px;
+    padding: 8px;
+    font-size: 16px;
+  }
+  #modal[data-view='point'] #content .sub:last-child {
+    min-height: 24px;
+    padding: 4px;
   }
 }

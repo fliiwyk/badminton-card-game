@@ -11,7 +11,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "offline": "tsc -b && vite build --mode offline",
-    "test": "node --import tsx --test tests/*.test.ts arena/lessons.test.mjs"
+    "test": "node --import tsx --test tests/*.test.ts arena/*.test.mjs"
   },
   "dependencies": {
     "@fontsource/lilita-one": "^5.3.1",

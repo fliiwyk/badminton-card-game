@@ -1,5 +1,6 @@
 import { cardName, nameOf } from '../gymnase/artwork'
 import { mount } from './skin'
+import { describePoint, revealPoint } from './point'
 import { icon } from './home'
 import { lessons, dealLesson, solves } from './lessons'
 import outfit from './media/Outfit-LICENSE.txt?raw'
@@ -337,7 +338,7 @@ function landed() {
           : 'Point pour Inès',
     )
     cue(game.server === 0 ? 'win' : 'lose')
-    schedule(reduced ? 80 : 490, showPoint)
+    schedule(reduced ? 50 : 680, () => showPoint(true))
   } else if (local() && game.turn !== seat) {
     handoff()
   } else if (!local() && game.turn === 1) {
@@ -474,6 +475,7 @@ function mainAction() {
 // Dialogs inspect the current match. All actual moves go through the engine.
 function panel(view, title, id) {
   cancelAnimationFrame(raf)
+  $('pointCards')?.remove()
   modal.dataset.view = view
   $('modalName').textContent = title
   $('close').hidden = ['point', 'handoff', 'brief', 'result', 'gift'].includes(view)
@@ -486,6 +488,11 @@ function panel(view, title, id) {
 function closePanel(resume = true) {
   if (!modal.open) return
   modal.close()
+  $('pointCards')?.remove()
+  modal
+    .querySelector('section')
+    .getAnimations?.()
+    .forEach((a) => a.cancel())
   if (resume && !inMenu) {
     hovered = null
     if (isHuman()) highlight()
@@ -549,7 +556,7 @@ function review(id) {
   }
   rows.find((el) => !el.disabled)?.focus({ preventScroll: true })
 }
-function showPoint() {
+function showPoint(animate = false) {
   const won = game.server === 0,
     over = game.phase === 'over'
   panel(
@@ -566,8 +573,7 @@ function showPoint() {
           ? 'Point pour vous !'
           : 'Point pour Inès',
   )
-  add('div', game.scores.join(' – ')).className = 'bigScore'
-  add('p', game.pointReason)
+
   if (!over)
     add(
       'p',
@@ -576,12 +582,21 @@ function showPoint() {
         : won
           ? 'Vous servez au prochain échange.'
           : 'Inès sert au prochain échange.',
-    )
-  button(over ? 'Rejouer' : 'Échange suivant', () =>
+    ).className = 'nextServe'
+  const next = button(over ? 'Rejouer' : 'Échange suivant', () =>
     over ? fresh(game.goal) : submit({ type: 'next' }),
-  ).focus({ preventScroll: true })
+  )
   if (over) button('Changer de format', () => formats(true), 'sub')
   button('Menu principal', () => menu(!over), 'sub')
+  revealPoint(
+    modal,
+    describePoint(game, player),
+    player,
+    game.scores,
+    game.server,
+    animate === true && !reduced,
+  )
+  next.focus({ preventScroll: true })
 }
 function inspectLast() {
   if (phase === 'placing' || phase === 'drawing') return

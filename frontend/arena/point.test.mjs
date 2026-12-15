@@ -1,0 +1,49 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { cards, newGame, play, step } from '../src/game/engine'
+import { dealLesson } from './lessons.js'
+import { describePoint } from './point.js'
+
+const solo = ['Vous', 'Inès']
+
+test('Le récapitulatif garde les deux cartes du coup gagnant et le bon tracé', () => {
+  const match = step(dealLesson(1), play(cards[5][1], 46))
+  const before = structuredClone(match)
+  const summary = describePoint(match, solo)
+  assert.deepEqual(summary.ids, [5, 46])
+  assert.equal(summary.title, 'Slice + Point gagnant')
+  assert.match(summary.detail, /Inès n’avait pas/)
+  assert.deepEqual(match, before)
+})
+
+test('Un OUT met en avant la carte de contestation et nomme le coup contré', () => {
+  const match = step(dealLesson(2), play(cards[49][0]))
+  const summary = describePoint(match, solo)
+  assert.deepEqual(summary.ids, [49])
+  assert.equal(summary.title, 'Challenge OUT')
+  assert.match(summary.detail, /Lift gagnant/)
+})
+
+test('La troisième pioche perdante laisse le service décisif visible', () => {
+  let match = newGame(5, true)
+  match.hands[0] = [7, 8, 10, 11, 12, 14, 15]
+  match.deck = [17, 18, 20, 22]
+  for (let i = 0; i < 3; i++) match = step(match, { type: 'draw' })
+  const summary = describePoint(match, solo)
+  assert.equal(match.server, 1)
+  assert.deepEqual(summary.ids, [2])
+  assert.equal(summary.title, 'Service long')
+  assert.match(summary.detail, /Vous n’avez trouvé aucun retour/)
+})
+
+test('Le Smash gagnant reste identifiable à la balle de match en duel local', () => {
+  const game = newGame(5, true)
+  game.hands[0] = [53, 7, 8, 10, 11, 12, 14]
+  game.scores = [4, 4]
+  const match = step(game, play(cards[53][0]))
+  assert.equal(match.phase, 'over')
+  const summary = describePoint(match, ['Joueur 1', 'Joueur 2'])
+  assert.deepEqual(summary.ids, [53])
+  assert.equal(summary.title, 'Smash gagnant')
+  assert.match(summary.detail, /Service long/)
+})

@@ -1,9 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 882 338" fill-rule="evenodd" role="img" aria-label="BadmintonCard">
 <title>BadmintonCard</title>
 <defs>
- <linearGradient id="bc-silver" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#f8fdff"/><stop offset="1" stop-color="#b3d5eb"/></linearGradient>
- <linearGradient id="bc-aqua" x2=".12" y2="1"><stop stop-color="#b4fff6"/><stop offset=".26" stop-color="#55ffed"/><stop offset=".65" stop-color="#19dce6"/><stop offset="1" stop-color="#00a8cb"/></linearGradient>
- <linearGradient id="bc-gold" x2=".2" y2="1"><stop stop-color="#fff1a1"/><stop offset=".56" stop-color="#ffc243"/><stop offset="1" stop-color="#f68d16"/></linearGradient>
+ <linearGradient id="bc-silver" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#f8fdff"/><stop offset="1" stop-color="#ddd8f5"/></linearGradient>
+ <linearGradient id="bc-violet" x2=".12" y2="1"><stop stop-color="#efe4ff"/><stop offset=".26" stop-color="#ceafff"/><stop offset=".65" stop-color="#ad77ff"/><stop offset="1" stop-color="#8650e4"/></linearGradient>
  <g id="bc-glyphs">
   <path id="bc-b" d="M0 0H63Q88 0 88 22V31Q88 44 76 48Q90 50 90 66V77Q90 100 65 100H0ZM30 21V39H53Q59 39 59 34V27Q59 21 53 21ZM30 59V79H54Q60 79 60 73V65Q60 59 54 59Z"/>
   <path id="bc-a" d="M-1 100L29 0H72L102 100H70L66 82H34L29 100ZM39 61H61L50 21Z"/>
@@ -22,21 +21,20 @@
  </g>
  <g id="bc-card" transform="translate(219 109) scale(1.605 1.48)"><use href="#bc-c"/><use href="#bc-a" x="96"/><use href="#bc-r" x="204"/><use href="#bc-d" x="304"/></g>
  <g id="bc-crest" transform="rotate(42)">
-  <path d="M-62-49L-45-49L-24 19H-33Q-39 19-42 14L-72-31Q-80-43-68-47Z" fill="url(#bc-aqua)"/>
-  <path d="M62-49L45-49L24 19H33Q39 19 42 14L72-31Q80-43 68-47Z" fill="url(#bc-aqua)"/>
+  <path d="M-62-49L-45-49L-24 19H-33Q-39 19-42 14L-72-31Q-80-43-68-47Z" fill="url(#bc-violet)"/>
+  <path d="M62-49L45-49L24 19H33Q39 19 42 14L72-31Q80-43 68-47Z" fill="url(#bc-violet)"/>
   <path d="M-43-63L-24-69L-12 18H-20L-50-50Q-54-60-43-63ZM43-63L24-69L12 18H20L50-50Q54-60 43-63Z" fill="url(#bc-silver)"/>
   <path d="M-10-78Q-20-78-19-66L-7 18H7L19-66Q20-78 10-78Z" fill="url(#bc-silver)"/>
-  <path d="M0-58L8-47L0-36L-8-47Z" fill="#0099b7"/>
-  <path d="M-32 25H32V37H-32Z" fill="url(#bc-gold)"/>
+  <path d="M0-58L8-47L0-36L-8-47Z" fill="#7445bc"/>
+  <path d="M-32 25H32V37H-32Z" fill="url(#bc-violet)"/>
   <path d="M-31 44H31Q30 74 0 74Q-29 74-31 44Z" fill="url(#bc-silver)"/>
  </g>
 </defs>
 <g id="bc-logo" transform="translate(49 61) rotate(-3.9) skewX(-12) scale(.955 1)">
- <g fill="#02111e" stroke="#02111e" stroke-width="14" stroke-linejoin="round" transform="translate(0 6)"><use href="#bc-top"/><use href="#bc-card"/></g>
- <g transform="translate(0 5)" fill="#49728f"><use href="#bc-top"/></g>
+ <g fill="#160e26" stroke="#160e26" stroke-width="14" stroke-linejoin="round" transform="translate(0 6)"><use href="#bc-top"/><use href="#bc-card"/></g>
+ <g transform="translate(0 5)" fill="#7d7199"><use href="#bc-top"/></g>
  <use href="#bc-top" fill="url(#bc-silver)"/>
- <use href="#bc-card" fill="#035f82" y="6"/>
- <use href="#bc-card" fill="url(#bc-aqua)"/>
- <path d="M24 128H80L67 142H-12ZM-9 159H55L46 171H-21ZM178 222H203V234H164ZM132 244H209L217 256H118Z" fill="url(#bc-gold)"/>
- <use href="#bc-crest" transform="translate(112 191) skewX(12) rotate(5) scale(.85)"/>
+ <use href="#bc-card" fill="#4b249b" y="6"/>
+ <use href="#bc-card" fill="url(#bc-violet)"/>
+ <use href="#bc-crest" transform="translate(117 189) skewX(12) rotate(5) scale(.94)"/>
 </g></svg>
