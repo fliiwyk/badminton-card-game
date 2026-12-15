@@ -29,9 +29,11 @@ Après un point, la dernière carte jouée s’agrandit à côté du score. Les 
 
 ## Frappes et son
 
+La boucle instrumentale **Côté service** démarre à la première interaction avec le son activé. Dans **Réglages** ou **Temps mort**, « Son du jeu » coupe tout et « Musique d’ambiance » permet de couper uniquement la musique. Le curseur règle le volume de la musique, initialement à 45 %. Le jeu mémorise le dernier niveau non nul. Il atténue la musique pendant les frappes et l’arbitrage, et la coupe lorsque l’onglet est masqué.
+
 La carte se pose avant le départ du volant. Pour lire un dégagé ou un lift, suivez l’écart entre le volant et son ombre. L’amorti ralentit à l’approche du filet, le mi-court reste tendu et le slice dessine la courbe annoncée au survol. Seul un smash fait brièvement vibrer la surface de jeu. « Réduire les animations » affiche directement la position finale.
 
-Pour essayer le ralenti, ouvrir **Entraînement → Le contre** et jouer **Challenge OUT**. Une caméra au ras du sol suit le bouchon. Après le premier contact, le volant rebondit et découvre une empreinte rouge à l’extérieur de la ligne. Le ralenti dure 3,05 s. Un clic ou Espace le passe, Échap le met en pause. Si WebGL 2 manque ou si les animations sont réduites, la partie se poursuit directement.
+Pour essayer le ralenti, ouvrir **Entraînement → Le contre** et jouer **Challenge OUT**. La carte se pose à gauche du terrain en 0,60 s. Elle reste visible 1,05 s avant que la caméra au ras du sol suive le bouchon. Après le premier contact, le volant rebondit et découvre une empreinte rouge à l’extérieur de la ligne. Le ralenti dure 3,05 s. Un clic ou Espace le passe, Échap le met en pause. Si WebGL 2 manque ou si les animations sont réduites, la partie se poursuit directement.
 
 La scène reconstitue la décision de la carte. La frappe contestée détermine l’inclinaison et la rotation du volant. La position de l’empreinte est illustrative. Le moteur, les zones du jeu papier et la trajectoire sur le plateau restent inchangés.
 
@@ -44,7 +46,8 @@ Pour refaire les extraits avec FFmpeg depuis la racine du dépôt, utiliser le f
 ## Fabrication
 
 - `match.js` orchestre la présentation locale de cette maquette. La logique reste dans [le moteur partagé](../src/game/engine.ts). Le déplacement des cartes, le volant Three.js, ses coordonnées et les tracés imprimés viennent du [gymnase](../gymnase).
-- `strokes.js` calcule le mouvement à partir des deux zones du coup. `court.js` applique la pose au volant et projette la même courbe sur le terrain. `sounds.js` sélectionne la prise de son et sa position stéréo.
+- `strokes.js` calcule le mouvement à partir des deux zones du coup. `court.js` applique la pose au volant et projette la même courbe sur le terrain. `sounds.js` sélectionne la prise de son et sa position stéréo. Les deux prises de smash ont un traitement plus puissant. `mix.js` renforce le cordage en limitant progressivement les crêtes.
+- `soundtrack.js` gère la boucle stéréo et les baisses de volume. La piste source est `media/cote-service.mp3`. Pour recréer la composition originale de 32 mesures à 100 BPM, exécuter `python3 tools/arena-music.py` depuis la racine avec NumPy et FFmpeg équipé de libmp3lame. Cette commande remplace le MP3. Pour essayer une autre musique, remplacer le fichier audio puis reconstruire Arena sans relancer la synthèse.
 - `review-scene.js` définit le cadrage et la chronologie du Challenge en mètres et en secondes. `review-bird.js` construit un modèle détaillé à seize plumes pour le gros plan. `review-mat.js` projette le sol, la peinture de 40 mm et les ombres. `review.js` relie la scène au temps de la partie et aux sons du contact et du verdict.
 - `deal-scene.js` définit le plan 3D de distribution. `deal.js` utilise Three.js et CSS3DRenderer pour placer les dessins vectoriels des cartes dans ce plan, puis les raccorder au plateau lors du premier service. Seules les cartes visibles sont identifiées. Les sons suivent les mouvements dans le champ stéréo.
 - `lessons.js` prépare les trois situations sans modifier le catalogue. La troisième démarre après deux actions jouées par le moteur.

@@ -12,3 +12,6 @@ Bruits de cartes · Kenney Vleugels · Casino Audio 1.1
 https://kenney.nl/assets/casino-audio
 Creative Commons Zero 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
 card-slide-4, card-shove-3 et card-place-1, extraits montés en PCM mono.
+
+Musique originale de BadmintonCard · Côté service
+Composition instrumentale et synthèse sonore réalisées pour le jeu.

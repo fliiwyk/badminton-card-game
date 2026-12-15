@@ -1086,3 +1086,85 @@ body:has(#modal[open][data-view='point']) #playedCards {
     padding: 4px;
   }
 }
+
+/* The music slider is part of the same setting as the music switch. */
+#modal #content label:has(#musicEnabled) {
+  border-radius: 12px 12px 0 0;
+  border-bottom: 0;
+  padding-bottom: 4px;
+}
+.musicVolume {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 2px 14px 10px;
+  border: var(--metal);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  font-variant-numeric: tabular-nums;
+  color: #eadbff;
+}
+label:has(#musicEnabled:checked) + .musicVolume {
+  background: #412a63;
+  border-color: #976bdd;
+}
+#content .musicVolume input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  height: 24px;
+  margin: 0;
+  cursor: pointer;
+}
+.musicVolume output {
+  min-width: 3.2em;
+  font-size: 15px;
+  text-align: right;
+}
+#content .musicSetting:has(:disabled) {
+  opacity: 0.58;
+}
+#modal:is([data-view='settings'], [data-view='pause']) input[type='checkbox'] {
+  appearance: none;
+  width: 40px;
+  height: 23px;
+  margin: 0;
+  padding: 3px;
+  background: #665c75;
+  border-radius: 12px;
+  cursor: pointer;
+}
+#modal:is([data-view='settings'], [data-view='pause']) input[type='checkbox']::before {
+  content: '';
+  display: block;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #fff;
+}
+#modal:is([data-view='settings'], [data-view='pause']) input[type='checkbox']:checked {
+  background: #a76bef;
+}
+#modal:is([data-view='settings'], [data-view='pause']) input[type='checkbox']:checked::before {
+  transform: translateX(17px);
+}
+#modal input:focus-visible {
+  outline: 2px solid #e1ccff;
+  outline-offset: 3px;
+}
+@media (max-height: 780px) {
+  #modal[data-view='pause'] .paperBox {
+    padding-block: 27px;
+  }
+  #modal[data-view='pause'] #content {
+    gap: 9px;
+  }
+}
+@media (max-height: 440px) {
+  #modal[data-view='settings'] .paperBox {
+    padding-block: 17px;
+  }
+  #modal[data-view='settings'] #content label {
+    padding-block: 7px;
+  }
+}

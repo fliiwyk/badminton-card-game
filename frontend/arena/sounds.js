@@ -1,3 +1,5 @@
+import { liftStroke } from './mix'
+import { connectMusic, softenMusic } from './soundtrack'
 import { chime as synth, unlock as unlockAudio } from '../src/game/sound'
 
 // Original recordings are short PCM clips bundled into the offline HTML.
@@ -11,12 +13,13 @@ export function unlock() {
   ctx = audio
   master = ctx.createGain()
   master.connect(ctx.destination)
+  connectMusic(ctx, master)
   for (const [path, url] of Object.entries(files)) {
     const name = path.split('/').pop().split('.')[0]
     fetch(url)
       .then((response) => response.arrayBuffer())
       .then((data) => ctx.decodeAudioData(data))
-      .then((clip) => buffers.set(name, clip))
+      .then((clip) => storeClip(name, clip))
       .catch(() => {
         /* Skip a missing stroke. Card movement still has a paper fallback. */
       })
@@ -43,6 +46,19 @@ function sample(name, volume, rate = 1, pan = 0) {
   return true
 }
 
+// Decode and master the short mono recordings once, outside the animation loop.
+// The same attack take can accompany either a drive or a much harder smash.
+function storeClip(name, clip) {
+  buffers.set(name, clip)
+  for (const prefix of ['', 'power:']) {
+    const key = prefix + name
+    if (!strikeNames.has(key)) continue
+    const processed = ctx.createBuffer(1, clip.length, clip.sampleRate)
+    liftStroke(clip.getChannelData(0), processed.getChannelData(0), prefix !== '')
+    buffers.set(key, processed)
+  }
+}
+
 // Ten actual string contacts in one rally. Preserve their natural room tails
 // and pitch. Alternate takes without consuming a draw from the game's RNG.
 const recordings = {
@@ -51,8 +67,8 @@ const recordings = {
   drive: [0.66, 'flat', 'attack'],
   attack: [0.72, 'attack', 'overhead'],
   rush: [0.66, 'overhead', 'flat'],
-  smash: [0.95, 'smash', 'attack'],
-  winningSmash: [1, 'smash'],
+  smash: [0.97, 'power:smash', 'power:attack'],
+  winningSmash: [1, 'power:smash'],
   clear: [0.76, 'clear', 'long'],
   lob: [0.59, 'long', 'service'],
   lift: [0.65, 'service', 'clear'],
@@ -62,21 +78,23 @@ const recordings = {
   netDrop: [0.26, 'touch', 'net'],
   block: [0.43, 'touch', 'flat'],
 }
+const strikeNames = new Set(Object.values(recordings).flatMap(([, ...clips]) => clips))
 const takes = new Map()
 export function chime(kind, motion) {
   if (kind === 'racket') {
     const [level, ...names] = recordings[motion.kind]
     const take = takes.get(motion.kind) ?? 0
     takes.set(motion.kind, (take + 1) % names.length)
+    softenMusic(Boolean(motion.impact))
     sample(names[take], level, 1, (motion.start[0] - 800) / 1040)
     return
   }
   // Foley for the slow-motion cork uses a pitched-down net touch.
-  if (kind === 'cork') return sample('net', 0.39, 0.58, 0.06)
-  if (kind === 'crowd') return sample('crowd', 0.35)
+  if (kind === 'cork') return sample('net', 0.32, 0.58, 0.06)
+  if (kind === 'crowd') return sample('crowd', 0.55)
   if (kind === 'paper' || kind === 'draw' || kind === 'place') {
     const clip = kind === 'paper' ? 'slide' : kind
-    const level = kind === 'draw' ? 0.26 : kind === 'place' ? 0.085 : motion ? 0.093 : 0.18
+    const level = kind === 'draw' ? 0.4 : kind === 'place' ? 0.22 : motion ? 0.14 : 0.38
     const pan = motion?.pan ?? (kind === 'draw' ? 0.48 : kind === 'place' ? -0.52 : 0)
     if (!sample(clip, level, motion?.rate ?? 1, pan)) synth('paper', motion)
     return

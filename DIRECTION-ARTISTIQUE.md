@@ -22,7 +22,8 @@ Cartoon de club de badminton, parquet mat, terrain vert, score à volets, lettra
 - À l’ouverture d’un match ou d’une revanche, le paquet s’ouvre en deux éventails. En moins de deux secondes, les cartes rejoignent leurs emplacements réels, la pioche à droite et le service à gauche. Le volant part ensuite. En duel local, garder les deux mains masquées jusqu’à « Voir ma main ».
 - En solo, nommer l’adversaire « Ordinateur ». Entre deux échanges, conserver uniquement « Échange suivant ». Le menu est accessible par la pause au choix des cartes et à la fin du match.
 - Distinguer les frappes par leur vitesse, l’inclinaison du volant, la hauteur lisible dans l’ombre et le son de l’impact. Le slice suit la même courbe en aperçu et en vol. Le smash fait vibrer uniquement le court. Conserver le son du cordage et la résonance de la salle captés en match.
-- **Challenge OUT** est la seule coupure vers une vue au ras du sol pendant un échange. Après la pose de la carte, le ralenti 3D occupe tout l’écran. Le bouchon tombe au-delà du bord blanc. Le rebond découvre l’empreinte, la caméra se redresse et le verdict apparaît. Revenir au terrain en vue verticale avec la trajectoire contestée inchangée. Aucun encart d’arbitrage sur le court.
+- **Challenge OUT** est la seule coupure vers une vue au ras du sol pendant un échange. La carte se pose à gauche et reste lisible 1,05 s, y compris quand l’ordinateur la joue. Ensuite, le ralenti 3D occupe tout l’écran. Le bouchon tombe au-delà du bord blanc. Le rebond découvre l’empreinte, la caméra se redresse et le verdict apparaît. Revenir au terrain en vue verticale avec la trajectoire contestée inchangée. Aucun encart d’arbitrage sur le court.
+- Le smash est la frappe la plus sonore. La musique d’ambiance s’efface pendant les frappes et le ralenti. On peut la régler ou la couper en conservant les bruitages depuis l’accueil et la pause.
 
 ## Vérifications avant livraison
 

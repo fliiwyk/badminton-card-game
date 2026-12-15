@@ -26,6 +26,7 @@ import { printOrder } from '../src/game/printed'
 import { effects, family, label, shotName } from '../src/game/labels'
 import { replies } from '../../backend/src/data/replies'
 import { chime, mute, unlock } from './sounds'
+import { reviewMusic, setMusic } from './soundtrack'
 import credits from './media/sounds/credits.txt?raw'
 import notices from '../src/NOTICE.txt?raw'
 import atkinson from '../gymnase/fonts/atkinson-hyperlegible-LICENSE.txt?raw'
@@ -63,13 +64,15 @@ function readPrefs() {
 function savePrefs() {
   document.body.classList.toggle('still', reduced)
   try {
-    localStorage.setItem('badminton-options', JSON.stringify({ sound, quick, reduced }))
+    localStorage.setItem('badminton-options', JSON.stringify({ sound, music, musicVolume, quick, reduced }))
   } catch {
     /* File storage can be disabled. */
   }
 }
 let game = newGame(5, true),
   sound = prefs.sound ?? true,
+  music = prefs.music ?? true,
+  musicVolume = Number.isFinite(prefs.musicVolume) ? Math.max(1, Math.min(100, prefs.musicVolume)) : 45,
   quick = prefs.quick ?? false,
   reduced = prefs.reduced ?? matchMedia('(prefers-reduced-motion: reduce)').matches
 let phase = 'waiting',
@@ -376,10 +379,12 @@ function receive(done = landed, view, previousShot) {
     message('')
     replay = startReview(stage, nameOf(previousShot), stroke.challenged.kind, cue, skipReview)
     if (replay) {
+      reviewMusic(true)
       schedule(
         replay.ms,
         () => {
           replay.finish()
+          reviewMusic(false)
           replay = null
           done()
         },
@@ -463,26 +468,33 @@ function submit(action) {
     strike()
     return
   }
-  if (game.top.move === 'calledOut') prepareReview()
+  const challenge = game.top.move === 'calledOut'
   setPhase('placing', { ...view, top: before.top })
   message('')
   cue('paper')
   // Clear a hover preview without moving the shuttle before contact.
   court.show(before.top, before.turn, 1)
   const opponent = before.turn !== seat
-  const ms = (opponent ? 410 : 540) + (game.top.winPoint ? 110 : 0)
+  const ms = challenge ? 600 : (opponent ? 410 : 540) + (game.top.winPoint ? 110 : 0)
   const place = table.place(game.top, source, remaining, opponent)
   let placed = false
   moveCards(
     ms,
     (t) => {
       place(t)
-      if (t >= 0.8 && !placed) {
+      if (t >= (challenge ? 0.89 : 0.8) && !placed) {
         placed = true
         cue('place')
       }
     },
-    strike,
+    () => {
+      if (!challenge || reduced) return strike()
+      // The flip is over. Keep the actual discard face, pre-point score and
+      // previous trajectory readable before the replay wipes over the table.
+      setPhase('challenge', view)
+      prepareReview()
+      schedule(1050, strike)
+    },
   )
 }
 function fresh(goal, nextMode = mode, index = 0) {
@@ -790,12 +802,13 @@ function rules() {
   button(inMenu ? 'Retour au menu' : 'Retour au match', () => closePanel())
   button('Voir les 53 cartes', () => gallery(), 'sub')
 }
-function toggle(text, state, change) {
-  const field = add('label', text)
+function toggle(text, state, change, parent = content) {
+  const field = add('label', text, parent)
   const input = add('input', '', field)
   input.type = 'checkbox'
   input.checked = state
   input.onchange = () => change(input.checked)
+  return input
 }
 function formats(complete = false) {
   panel('formats', 'Nouvelle partie')
@@ -907,6 +920,41 @@ window.addEventListener('keydown', (e) => {
 })
 
 function switches() {
+  toggle('Son du jeu', sound, toggleSound)
+  const group = add('div', '')
+  group.className = 'musicSetting'
+  const enabled = toggle(
+    'Musique d’ambiance',
+    music,
+    (value) => {
+      music = value
+      syncSound()
+      savePrefs()
+    },
+    group,
+  )
+  enabled.id = 'musicEnabled'
+  const controls = add('div', '', group)
+  controls.className = 'musicVolume'
+  const slider = add('input', '', controls)
+  slider.type = 'range'
+  slider.id = 'musicVolume'
+  slider.min = 0
+  slider.max = 100
+  slider.setAttribute('aria-label', 'Volume de la musique')
+  const percent = add('output', '', controls)
+  percent.id = 'musicPercent'
+  percent.setAttribute('for', slider.id)
+  slider.oninput = () => {
+    const level = slider.valueAsNumber
+    if (level > 0) musicVolume = level
+    music = level > 0
+    enabled.checked = music
+    percent.textContent = level + ' %'
+    setMusic(level)
+    savePrefs()
+  }
+  syncSound()
   toggle('Jouer en un clic si le choix est unique', quick, (value) => {
     quick = value
     savePrefs()
@@ -917,6 +965,13 @@ function switches() {
   })
 }
 function syncSound() {
+  setMusic(sound && music ? musicVolume : 0)
+  if ($('musicEnabled')) {
+    $('musicEnabled').disabled = !sound
+    $('musicVolume').disabled = !sound
+    $('musicVolume').value = music ? musicVolume : 0
+    $('musicPercent').textContent = $('musicVolume').value + ' %'
+  }
   for (const id of ['music', 'audio']) {
     $(id).setAttribute('aria-pressed', String(sound))
     $(id).setAttribute('aria-label', sound ? 'Couper le son' : 'Activer le son')
@@ -1046,7 +1101,6 @@ $('music').onclick = toggleSound
 $('resumeGame').onclick = resume
 $('prefs').onclick = () => {
   panel('settings', 'Réglages')
-  toggle('Son du jeu', sound, toggleSound)
   switches()
   button('Terminé', () => closePanel())
 }
