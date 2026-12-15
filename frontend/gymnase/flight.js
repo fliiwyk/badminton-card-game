@@ -7,14 +7,14 @@ function point(zone, side) {
   const p = position(zone, side)
   return [260 + p.x * 1080, 150 + p.y * 454]
 }
-function place(el, x, y, angle = 0) {
+export function place(el, x, y, angle = 0) {
   el.setAttribute('transform', 'translate(' + x + ' ' + y + ') rotate(' + (angle * 180) / Math.PI + ')')
 }
-function guide(from, to, ratio, color, preview) {
+export function guide(from, to, ratio, color, preview, trace, arrow) {
   const [x, y] = from,
     dx = to[0] - x,
     dy = to[1] - y
-  const path = 'M' + x + ' ' + y + 'l' + dx * ratio + ' ' + dy * ratio
+  const path = trace ?? 'M' + x + ' ' + y + 'l' + dx * ratio + ' ' + dy * ratio
   $('under').setAttribute('d', path)
   $('flight').setAttribute('d', path)
   $('flight').setAttribute('stroke', color)
@@ -25,12 +25,13 @@ function guide(from, to, ratio, color, preview) {
   $('direction').style.display = ratio === 1 ? '' : 'none'
   $('direction').setAttribute('stroke', color)
   const k = from[0] < 800 ? 0.68 : 0.65
-  place($('direction'), x + dx * k, y + dy * k, Math.atan2(dy, dx))
+  if (arrow) place($('direction'), arrow.x, arrow.y, arrow.angle)
+  else place($('direction'), x + dx * k, y + dy * k, Math.atan2(dy, dx))
   $('target').style.display = preview ? '' : 'none'
   place($('target'), ...to)
   $('spot').setAttribute('fill', color)
 }
-function targets(side) {
+export function targets(side) {
   $('jokerTargets').setAttribute('display', 'inline')
   const dots = $('jokerTargets').children
   ;['midLeft', 'midRight'].forEach((z, i) => place(dots[i], ...point(z, side)))

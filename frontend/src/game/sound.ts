@@ -4,6 +4,7 @@ export function unlock() {
   if (!window.AudioContext) return
   context ??= new AudioContext()
   if (context.state === 'suspended') void context.resume()
+  return context
 }
 // A quiet, short brush as the card leaves the table. Use a separate noise
 // source so enabling sound never advances the game's random sequence.

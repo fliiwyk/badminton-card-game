@@ -5,7 +5,8 @@ import { describePoint, revealPoint } from './point'
 import { icon } from './home'
 import { lessons, dealLesson, solves } from './lessons'
 import outfit from './media/Outfit-LICENSE.txt?raw'
-import { createCourt } from '../gymnase/flight'
+import { createCourt } from './court'
+import { shot } from './strokes'
 import { createCardTable } from '../gymnase/card-motion'
 import {
   cards,
@@ -23,7 +24,8 @@ import {
 import { printOrder } from '../src/game/printed'
 import { effects, family, label, shotName } from '../src/game/labels'
 import { replies } from '../../backend/src/data/replies'
-import { chime, unlock } from '../src/game/sound'
+import { chime, mute, unlock } from './sounds'
+import credits from './media/sounds/credits.txt?raw'
 import notices from '../src/NOTICE.txt?raw'
 import atkinson from '../gymnase/fonts/atkinson-hyperlegible-LICENSE.txt?raw'
 import barlow from '../gymnase/fonts/barlow-condensed-LICENSE.txt?raw'
@@ -354,22 +356,21 @@ function landed() {
     highlight()
   }
 }
-function receive(done = landed, view) {
+function receive(done = landed, view, previousShot) {
   setPhase('flight', view)
   const f = game.top
-  const draw = (t) => {
-    if (f.move !== 'calledOut') court.show(f, game.turn, t)
-  }
-  if (!f.from || reduced) {
+  const stroke = shot(f, game.turn, previousShot)
+  const draw = (t) => court.paint(stroke, t)
+  if (stroke.start) cue('racket', stroke)
+  else if (f.move !== 'calledOut') cue('click')
+  if (!stroke.ms || reduced) {
     draw(1)
     done()
     return
   }
   message(f.winPoint !== undefined ? nameOf(f) : '')
   draw(0)
-  const duration =
-    f.move === 'smash' ? 620 : ['drive', 'block', 'rush', 'attack'].includes(f.move) ? 700 : 940
-  schedule(duration, done, draw)
+  schedule(stroke.ms, done, draw)
 }
 
 // Card motion shares the match clock with the shuttle. The engine is stepped
@@ -415,7 +416,7 @@ function submit(action) {
     }
     setPhase('drawing', { handIds: remaining, rivalCount, scores: before.scores })
     message(away ? 'L’ordinateur pioche…' : '')
-    cue('paper')
+    cue('draw')
     const duration = (away ? 310 : action.type === 'draw' ? 550 : 425) + (incoming + away - 1) * 130
     moveCards(duration, table.deal(remaining, final, away), landed)
   }
@@ -429,9 +430,7 @@ function submit(action) {
     return
   }
   function strike() {
-    if (game.top.from) cue('hit')
-    else cue('click')
-    receive(refill, view)
+    receive(refill, view, before.top)
   }
   if (reduced || action.type === 'next') {
     strike()
@@ -444,7 +443,19 @@ function submit(action) {
   court.show(before.top, before.turn, 1)
   const opponent = before.turn !== seat
   const ms = (opponent ? 410 : 540) + (game.top.winPoint ? 110 : 0)
-  moveCards(ms, table.place(game.top, source, remaining, opponent), strike)
+  const place = table.place(game.top, source, remaining, opponent)
+  let placed = false
+  moveCards(
+    ms,
+    (t) => {
+      place(t)
+      if (t >= 0.8 && !placed) {
+        placed = true
+        cue('place')
+      }
+    },
+    strike,
+  )
 }
 function fresh(goal, nextMode = mode, index = 0) {
   waiting = null
@@ -461,12 +472,10 @@ function fresh(goal, nextMode = mode, index = 0) {
   const serve = () => {
     opening = null
     if (local()) handoff(true)
-    else {
-      cue('hit')
-      receive()
-    }
+    else receive()
   }
   if (reduced) return serve()
+  court.show(game.top, game.turn, 0)
   setPhase('opening', local() ? { handIds: [] } : {})
   if (local()) {
     // Anonymous landing slots until the first player has the screen.
@@ -749,7 +758,7 @@ function rules() {
   ).className = 'hint'
   const license = add('details', '')
   add('summary', 'Licences', license)
-  add('pre', [notices.split('\nreact\n')[0], atkinson, barlow, outfit].join('\n'), license)
+  add('pre', [notices.split('\nreact\n')[0], atkinson, barlow, outfit, credits].join('\n'), license)
   button(inMenu ? 'Retour au menu' : 'Retour au match', () => closePanel())
   button('Voir les 53 cartes', () => gallery(), 'sub')
 }
@@ -825,6 +834,7 @@ document.addEventListener('pointerdown', () => {
 })
 window.addEventListener('keydown', (e) => {
   if (e.altKey || e.metaKey || e.ctrlKey || e.repeat) return
+  if (sound) unlock()
   if (modal.open) {
     if (modal.dataset.view === 'gallery' && !e.target.matches('select')) {
       if (e.key === 'ArrowRight') gallery(galleryPage + 1)
@@ -842,7 +852,6 @@ window.addEventListener('keydown', (e) => {
     }
     return
   }
-  if (sound) unlock()
   if (e.key === 'Escape') {
     e.preventDefault()
     pause()
@@ -883,6 +892,7 @@ function syncSound() {
 }
 function toggleSound() {
   sound = !sound
+  mute(!sound)
   syncSound()
   savePrefs()
   if (sound) {
@@ -954,10 +964,8 @@ function handoff(service = false) {
   add('p', 'Passez l’écran au joueur ' + (seat + 1) + '. Votre camp est à ' + (seat ? 'droite.' : 'gauche.'))
   button('Voir ma main', () => {
     closePanel(false)
-    if (service) {
-      cue('hit')
-      receive()
-    } else {
+    if (service) receive()
+    else {
       setPhase('ready')
       highlight()
     }

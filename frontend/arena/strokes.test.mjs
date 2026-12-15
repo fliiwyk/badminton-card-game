@@ -1,0 +1,73 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { cards } from '../src/game/engine'
+import { position } from '../src/game/layout'
+import { pose, route, shot } from './strokes.js'
+
+function checkZone(frame, zone, side) {
+  const pos = position(zone, side)
+  assert.ok(Math.abs((frame.x - 260) / 1080 - pos.x) < 1e-10)
+  assert.ok(Math.abs((frame.y - 150) / 454 - pos.y) < 1e-10)
+  assert.equal(frame.altitude, 0)
+  assert.equal(Math.abs(frame.shake), 0)
+}
+
+test('Les 90 tracés restent dans les limites et rejoignent la zone imprimée dans les deux sens', () => {
+  const faces = Object.values(cards)
+    .flat()
+    .filter((f) => f.from)
+  assert.equal(faces.length, 90)
+  for (const f of faces)
+    for (const side of [0, 1]) {
+      const stroke = shot(f, side)
+      checkZone(pose(stroke, 0), f.from, 1 - side)
+      checkZone(pose(stroke, 1), f.to, side)
+      let last = 0
+      for (let i = 0; i <= 60; i++) {
+        const frame = pose(stroke, i / 60)
+        assert.ok(frame.u >= last && frame.u <= 1)
+        assert.ok(frame.y >= 184 && frame.y <= 570)
+        assert.ok(
+          [frame.x, frame.angle, frame.pitch, frame.roll, frame.altitude, frame.shake].every(Number.isFinite),
+        )
+        last = frame.u
+      }
+      assert.equal(pose(stroke, 1).path, route(stroke, 1).path)
+    }
+})
+
+test('Un slice se courbe et garde le même tracé avec Point gagnant', () => {
+  const face = cards[5][0]
+  const slice = shot(face, 0)
+  const half = route(slice, 0.5)
+  assert.equal(Math.abs(half.y - (slice.start[1] + slice.end[1]) / 2), 65)
+  assert.deepEqual(shot({ ...face, winPoint: 46 }, 0), slice)
+  const other = route(shot(face, 1), 0.5)
+  assert.ok(Math.abs(half.x + other.x - 1600) < 1e-8 && Math.abs(half.y + other.y - 754) < 1e-8)
+})
+
+test('Un dégagé monte, un amorti freine et seul le smash secoue le court après contact', () => {
+  const [clear, drop, drive, smash] = [cards[9][0], cards[6][1], cards[14][1], cards[12][0]].map((f) =>
+    shot(f, 1),
+  )
+  assert.ok(pose(clear, 0.5).altitude > pose(drive, 0.5).altitude * 6)
+  assert.ok(pose(drop, 0.5).u > pose(drive, 0.5).u + 0.15)
+  assert.ok(smash.time < drive.time && drive.time < drop.time && drop.time < clear.time)
+  assert.equal(pose(smash, 0.5).shake, 0)
+  const contact = pose(smash, (smash.time + 16) / smash.ms)
+  assert.equal(contact.u, 1)
+  assert.ok(Math.abs(contact.shake) > 1)
+  assert.equal(pose(drive, 0.95).shake, 0)
+})
+
+test('Challenge OUT fige le dernier tracé et le Smash gagnant ne modifie aucune carte', () => {
+  const lift = cards[10][1]
+  assert.deepEqual(shot(cards[49][0], 1, { ...lift, winPoint: 46 }).challenged, shot(lift, 0))
+  const winner = Object.freeze({ ...cards[53][0] })
+  const visual = shot(winner, 1, lift)
+  assert.deepEqual(visual.start, shot(lift, 0).end)
+  assert.ok(visual.end[0] > 800)
+  assert.equal(winner.to, undefined)
+  assert.equal(shot(cards[51][0], 0).ms, 0)
+  assert.equal(shot(cards[52][0], 1).ms, 0)
+})

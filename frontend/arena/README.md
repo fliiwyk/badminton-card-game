@@ -27,9 +27,18 @@ Le bouton Collection ouvre le Smash de la page 14. Les flèches permettent ensui
 
 Après un point, la dernière carte jouée s’agrandit à côté du score. Les deux cartes d’une combinaison restent visibles ensemble. Pour un Challenge OUT, le texte précise quel coup a été contesté. Seul « Échange suivant » permet de poursuivre. Pour rejoindre le menu en cours de match, ouvrez la pause au moment de choisir une carte. En fin de match, vous pouvez rejouer, changer de format ou quitter. L’option « Réduire les animations » affiche directement ce résultat.
 
+## Frappes et son
+
+La carte se pose avant le départ du volant. Pour lire un dégagé ou un lift, suivez l’écart entre le volant et son ombre. L’amorti ralentit à l’approche du filet, le mi-court reste tendu et le slice dessine la courbe annoncée au survol. Seul un smash fait brièvement vibrer la surface de jeu. « Réduire les animations » affiche directement la position finale.
+
+Challenge OUT immobilise le coup contesté et présente un schéma de ligne dans l’autre demi-terrain. Le dessin illustre la décision de la carte. La carte spéciale Smash gagnant n’a pas de zone imprimée. Son animation part de la réception et vise le mi-court en face, sans ajouter de zone au moteur.
+
+La version hors ligne embarque les [frappes de Joseph SARDIN](https://bigsoundbank.com/badminton-volant-sur-raquette-s0537.html) et les [bruits de cartes de Kenney](https://kenney.nl/assets/casino-audio), tous sous licence CC0. Les crédits sont aussi accessibles depuis Règles du jeu → Licences.
+
 ## Fabrication
 
 - `match.js` orchestre la présentation locale de cette maquette. La logique reste dans [le moteur partagé](../src/game/engine.ts). Le déplacement des cartes, le volant Three.js, ses coordonnées et les tracés imprimés viennent du [gymnase](../gymnase).
+- `strokes.js` calcule le mouvement à partir des deux zones du coup. `court.js` applique la pose au volant et projette la même courbe sur le terrain. `sounds.js` sélectionne la frappe enregistrée, sa position stéréo et la résonance du gymnase.
 - `deal-scene.js` définit le plan 3D de distribution. `deal.js` utilise Three.js et CSS3DRenderer pour placer les dessins vectoriels des cartes dans ce plan, puis les raccorder au plateau lors du premier service. Seules les cartes visibles sont identifiées. Les sons suivent les mouvements dans le champ stéréo.
 - `lessons.js` prépare les trois situations sans modifier le catalogue. La troisième démarre après deux actions jouées par le moteur.
 - `media/BadmintonCard.svg` contient le lettrage vectoriel et le symbole du volant. `finish.svg` définit le vernis, le dos et les matières. `skin.js` habille les tracés du gymnase.
