@@ -5,6 +5,7 @@ https://creativecommons.org/licenses/by/3.0/
 https://www.youtube.com/watch?v=IoDl6OirN1A
 https://commons.wikimedia.org/wiki/File:Zmagovalna_to%C4%8Dka_Kaje_Stankovi%C4%87_za_tretji_naslov_slovenske_prvakinje.webm
 Extraits sonores découpés, filtrés, équilibrés et convertis en PCM mono.
+Les deux sons de slice sont des adaptations de frappes du même échange.
 L’impact du bouchon reprend une touche de filet ralentie.
 Le club ne participe pas à la réalisation du jeu.
 
@@ -13,5 +14,5 @@ https://kenney.nl/assets/casino-audio
 Creative Commons Zero 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
 card-slide-4, card-shove-3 et card-place-1, extraits montés en PCM mono.
 
-Musique originale de BadmintonCard · Côté service
-Composition instrumentale et synthèse sonore réalisées pour le jeu.
+Musique · Courtside Cards
+Piste instrumentale fournie pour BadmintonCard, créée avec ElevenLabs.

@@ -1,5 +1,5 @@
-import song from './media/cote-service.mp3?inline'
-import { musicLevel } from './mix'
+import song from './media/courtside-cards.mp3?inline'
+import { musicLevel, joinCourtsideLoop } from './mix'
 
 // The browser unlocks Web Audio on the first gesture. One stereo source stays
 // in time across menus, new rallies and pauses. The master controls all audio.
@@ -17,7 +17,10 @@ function sync() {
     .then((bytes) => ctx.decodeAudioData(bytes))
     .then((buffer) => {
       const loop = ctx.createBufferSource()
+      const { start, end } = joinCourtsideLoop(buffer)
       loop.buffer = buffer
+      loop.loopStart = start
+      loop.loopEnd = end
       loop.loop = true
       loop.connect(duck)
       loop.start(ctx.currentTime)

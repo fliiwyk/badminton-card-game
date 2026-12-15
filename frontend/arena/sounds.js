@@ -59,8 +59,8 @@ function storeClip(name, clip) {
   }
 }
 
-// Ten actual string contacts in one rally. Preserve their natural room tails
-// and pitch. Alternate takes without consuming a draw from the game's RNG.
+// Alternate rally recordings and the two brushed edits without consuming
+// a draw from the game's RNG.
 const recordings = {
   short_serv: [0.37, 'touch', 'net'],
   long_serv: [0.57, 'service', 'long'],
@@ -72,8 +72,8 @@ const recordings = {
   clear: [0.76, 'clear', 'long'],
   lob: [0.59, 'long', 'service'],
   lift: [0.65, 'service', 'clear'],
-  defense: [0.56, 'flat', 'cut'],
-  slice: [0.45, 'cut', 'overhead'],
+  defense: [0.56, 'flat', 'clear'],
+  slice: [0.53, 'slice-a', 'slice-b'],
   drop: [0.38, 'net', 'touch'],
   netDrop: [0.26, 'touch', 'net'],
   block: [0.43, 'touch', 'flat'],

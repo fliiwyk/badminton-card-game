@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { liftStroke, musicLevel } from './mix.js'
+import { joinCourtsideLoop, liftStroke, musicLevel } from './mix.js'
 
 // Measure the string contact and its first reflections over a fixed 100 ms.
 function contact(name) {
@@ -31,4 +31,38 @@ test('Couper la musique reste prioritaire sur les changements de niveau du ralen
   assert.ok(musicLevel(45, true) < musicLevel(45, false))
   assert.ok(musicLevel(45, false) < musicLevel(100, false))
   assert.equal(musicLevel(100, false), musicLevel(110, false))
+})
+
+test('Le frottement suit le contact des deux slices et retombe vite', () => {
+  const a = contact('slice-a')
+  const b = contact('slice-b')
+  assert.notDeepEqual(a, b)
+  for (const clip of [a, b]) {
+    const ms = clip.length / 100
+    const energy = (start) => clip.slice(start * ms, (start + 20) * ms).reduce((sum, v) => sum + v * v, 0)
+    assert.ok(clip.every((v) => Math.abs(v) < 0.98))
+    assert.ok(energy(10) > energy(30))
+    assert.ok(energy(30) > 4 * energy(80))
+  }
+})
+
+test('Courtside Cards garde 40 mesures au raccord stéréo et préserve le premier temps', () => {
+  for (const sampleRate of [44100, 48000]) {
+    const period = 96 * sampleRate
+    const length = period + Math.round(0.026 * sampleRate)
+    const channels = [new Float32Array(length), new Float32Array(length)]
+    for (const [i, data] of channels.entries()) {
+      data.fill(i ? -0.5 : 0.5, period)
+      data.fill(i ? 0.01 : -0.01, 0, Math.round(0.024 * sampleRate))
+      data[Math.round(0.025 * sampleRate)] = 0.75
+    }
+    const { start, end } = joinCourtsideLoop({
+      sampleRate, length, numberOfChannels: 2, getChannelData: (i) => channels[i],
+    })
+    assert.equal(end - start, 96)
+    for (const data of channels) {
+      assert.equal(data[Math.round(end * sampleRate) - 1], data[Math.round(start * sampleRate)])
+      assert.equal(data[Math.round(0.025 * sampleRate)], 0.75)
+    }
+  }
 })

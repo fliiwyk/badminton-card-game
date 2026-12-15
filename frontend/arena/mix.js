@@ -10,5 +10,23 @@ export function liftStroke(input, output, smash) {
 }
 
 export function musicLevel(volume, reviewing) {
-  return Math.min(100, Math.max(0, volume)) * 0.0022 * (reviewing ? 0.28 : 1)
+  // Courtside Cards measures −15.2 LUFS. At 45%, aim for −36.8 behind play.
+  return Math.min(100, Math.max(0, volume)) * 0.00185 * (reviewing ? 0.28 : 1)
+}
+
+// 40 bars at 100 BPM. This MP3 has 26 ms of padding and the first beat
+// starts at 25 ms. Blend into its quiet lead-in, keeping the beat intact.
+export function joinCourtsideLoop(buffer) {
+  const period = 96 * buffer.sampleRate
+  const head = Math.min(Math.round(0.022 * buffer.sampleRate), buffer.length - period)
+  if (head <= 0) return { start: 0, end: buffer.duration }
+  const fade = Math.min(head, Math.round(0.008 * buffer.sampleRate))
+  for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+    const data = buffer.getChannelData(channel)
+    for (let i = head - fade; i < head; i++) {
+      const weight = (head - i - 1) / fade
+      data[period + i] = data[period + i] * weight + data[i] * (1 - weight)
+    }
+  }
+  return { start: head / buffer.sampleRate, end: (period + head) / buffer.sampleRate }
 }
