@@ -1,6 +1,6 @@
 import { MathUtils, Vector3 } from 'three'
 import { CSS3DObject, CSS3DRenderer } from 'three/addons/renderers/CSS3DRenderer.js'
-import { build, cardWidth, duration } from './deal-scene.js'
+import { build, cardWidth } from './deal-scene.js'
 import './deal.css'
 
 const $ = (id) => document.getElementById(id)
@@ -43,14 +43,14 @@ function sheet(mark) {
   return print
 }
 
-export function startDeal(stage, serviceId, cue, onFinish) {
+export function startDeal(stage, serviceId, cue, onFinish, betweenSets = false) {
   const marks = readMarks(serviceId)
-  const plan = build(marks, innerWidth, innerHeight)
+  const plan = build(marks, innerWidth, innerHeight, betweenSets)
   const layer = document.createElement('div')
   layer.id = 'deal'
   layer.setAttribute('aria-hidden', 'true')
   const gym = document.createElement('div')
-  gym.className = 'dealGym'
+  gym.className = betweenSets ? 'dealCourt' : 'dealGym'
   layer.prepend(gym)
   stage.append(layer)
   // Each sheet is composited as a whole in dealing order. These CSS
@@ -71,38 +71,53 @@ export function startDeal(stage, serviceId, cue, onFinish) {
   const normal = new Vector3()
   const light = new Vector3(-0.44, 0.6, 0.9).normalize()
   // Brush, split, flip, land. Follow each featured sheet across the stereo field.
-  const beats = [
-    [0.035, 'serve', 0.73],
-    [0.185, 'deck', 0.86],
-    [0.36, 'hand0', 0.95],
-    [0.51, 'rival6', 1.09],
-    [0.765, 'rival1', 0.84],
-    [0.924, 'hand0', 1.07],
-    [1.104, 'hand4', 1.19],
-    [1.274, 'rival2', 0.96],
-    [1.415, 'deck', 1.14],
-    [1.535, 'hand3', 1.27],
-    [1.665, 'hand6', 1.17],
-    [1.825, 'serve', 0.91],
-  ]
+  const beats = betweenSets
+    ? [
+        [0.05, 'hand0', 0.86],
+        [0.18, 'rival1', 0.96],
+        [0.42, 'deck', 0.75],
+        [0.59, 'rival6', 1.11],
+        [0.78, 'hand2', 1.02],
+        [1.01, 'hand5', 1.16],
+        [1.25, 'hand6', 1.24],
+        [1.42, 'serve', 0.94],
+      ]
+    : [
+        [0.035, 'serve', 0.73],
+        [0.185, 'deck', 0.86],
+        [0.36, 'hand0', 0.95],
+        [0.51, 'rival6', 1.09],
+        [0.765, 'rival1', 0.84],
+        [0.924, 'hand0', 1.07],
+        [1.104, 'hand4', 1.19],
+        [1.274, 'rival2', 0.96],
+        [1.415, 'deck', 1.14],
+        [1.535, 'hand3', 1.27],
+        [1.665, 'hand6', 1.17],
+        [1.825, 'serve', 0.91],
+      ]
   const centre = new Vector3()
   let beat = 0
 
   function resize() {
     for (const { renderer } of sheets) renderer.setSize(innerWidth, innerHeight)
-    plan.resize(innerWidth, innerHeight, readMarks(serviceId))
+    const court = $('courtBounds').getBoundingClientRect()
+    plan.resize(innerWidth, innerHeight, readMarks(serviceId), court.top + court.height / 2)
     eye.aspect = plan.camera.aspect
     eye.updateProjectionMatrix()
   }
   function render(progress) {
-    const t = progress * duration
+    const t = progress * plan.duration
     plan.at(t)
     eye.position.copy(plan.camera.position).multiplyScalar(pixelsPerMetre)
     const reveal = MathUtils.smoothstep(t, 0.38, 1.49)
-    stage.style.setProperty('--deck-arrival', MathUtils.smoothstep(t, 1.31, 1.55))
-    stage.style.setProperty('--serve-arrival', MathUtils.smoothstep(t, 1.71, 1.955))
-    gym.style.opacity = 1 - reveal
-    gym.style.transform = 'scale(' + (1.04 + 0.14 * reveal) + ')'
+    stage.style.setProperty(
+      '--deck-arrival',
+      betweenSets ? MathUtils.smoothstep(t, 1.1, 1.26) : MathUtils.smoothstep(t, 1.31, 1.55),
+    )
+    stage.style.setProperty('--serve-arrival', MathUtils.smoothstep(t, plan.duration - 0.2, plan.duration))
+    gym.style.opacity = betweenSets ? 0.42 * Math.sin(Math.PI * progress) : 1 - reveal
+    if (!betweenSets) gym.style.transform = 'scale(' + (1.04 + 0.14 * reveal) + ')'
     plan.scene.updateMatrixWorld()
     for (const [i, node] of plan.items.entries()) {
       normal.set(0, 0, 1).applyQuaternion(node.quaternion)
@@ -114,7 +129,10 @@ export function startDeal(stage, serviceId, cue, onFinish) {
       style.setProperty('--reflection', (Math.max(0, incidence) ** 9 * 0.55 * lift).toFixed(3))
       style.setProperty('--sweep', (35 + normal.x * 91 + normal.y * 86).toFixed(1) + '%')
       const mark = marks[i]
-      const shade = mark.kind === 'hand' && mark.face ? 0.46 * MathUtils.smoothstep(t, 1.58, 1.956) : 0
+      const shade =
+        mark.kind === 'hand' && mark.face
+          ? 0.46 * MathUtils.smoothstep(t, plan.duration - 0.38, plan.duration)
+          : 0
       style.setProperty('--shade', (Math.max(0, 0.66 - incidence) * 0.44 * lift + shade).toFixed(3))
       renderer.render(node, eye)
     }
@@ -136,5 +154,5 @@ export function startDeal(stage, serviceId, cue, onFinish) {
   stage.inert = true
   resize()
   render(0)
-  return { render, resize, finish, ms: duration * 1000 }
+  return { render, resize, finish, ms: plan.duration * 1000 }
 }

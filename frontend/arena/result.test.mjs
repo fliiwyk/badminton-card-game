@@ -5,7 +5,7 @@ import { dealLesson } from './lessons.js'
 import { matchClock, matchPoint, matchPointLabel, matchStats, scoreState } from './result.js'
 import { musicLevel } from './mix.js'
 
-test('Chaque format annonce les balles de match des deux côtés avant le point décisif', () => {
+test('Chaque format annonce les volants de match des deux côtés avant le point décisif', () => {
   for (const goal of [7, 15, 21]) {
     const n = goal - 1
     assert.equal(matchPoint([n - 1, n - 1], goal), '')
@@ -20,11 +20,11 @@ test('Chaque format annonce les balles de match des deux côtés avant le point 
     assert.equal(matchPoint([n, goal + 1], goal), '')
   }
   const solo = ['Vous', 'Ordinateur']
-  assert.equal(matchPointLabel('left', solo, [0, 0]), 'Balle de set pour vous')
-  assert.equal(matchPointLabel('right', solo, [1, 0]), 'Balle de set pour l’ordinateur')
-  assert.equal(matchPointLabel('left', solo, [1, 0]), 'Balle de match pour vous')
-  assert.equal(matchPointLabel('right', solo, [0, 1]), 'Balle de match pour l’ordinateur')
-  assert.equal(matchPointLabel('right', ['Joueur 1', 'Joueur 2'], [1, 1]), 'Balle de match pour le joueur 2')
+  assert.equal(matchPointLabel('left', solo, [0, 0]), 'Volant de set pour vous')
+  assert.equal(matchPointLabel('right', solo, [1, 0]), 'Volant de set pour l’ordinateur')
+  assert.equal(matchPointLabel('left', solo, [1, 0]), 'Volant de match pour vous')
+  assert.equal(matchPointLabel('right', solo, [0, 1]), 'Volant de match pour l’ordinateur')
+  assert.equal(matchPointLabel('right', ['Joueur 1', 'Joueur 2'], [1, 1]), 'Volant de match pour le joueur 2')
   assert.match(matchPointLabel('deuce', solo), /Égalité/)
   assert.equal(scoreState([28, 28], 21), 'deuce')
   assert.equal(scoreState([28, 29], 21), 'right')
@@ -126,7 +126,7 @@ test('Le chrono cumule les phases actives, se fige au résultat et repart à zé
   assert.equal(matchClock().display(), '00:00')
 })
 
-test('La balle de match atténue la musique et respecte la coupure du Challenge OUT et le mode muet', () => {
+test('Le volant de match atténue la musique et respecte la coupure du Challenge OUT et le mode muet', () => {
   assert.ok(musicLevel(45, false, true) < musicLevel(45, false))
   assert.ok(musicLevel(45, false, true) > 0)
   assert.equal(musicLevel(100, true, true), 0)

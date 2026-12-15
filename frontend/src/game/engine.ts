@@ -1,6 +1,7 @@
 import { allCards } from '../../../backend/src/data/datas'
 import { isReply, type Shot } from '../../../backend/src/data/replies'
 import { shotName } from './labels'
+import { createOpponent, type Difficulty } from './opponent'
 
 export type Side = 0 | 1
 export type Score = [number, number]
@@ -29,6 +30,7 @@ export type Entry = {
   zone?: Zone
   score?: string
   set?: number
+  played?: number[]
   winPoint?: number
 }
 export interface Game {
@@ -165,7 +167,13 @@ function point(g: Game, winner: Side, reason: string) {
   g.scores[winner]++
   g.server = winner
   g.pointReason = reason
-  g.history.push({ player: winner, move: 'point', score: g.scores.join(' – '), set: g.sets.length + 1 })
+  g.history.push({
+    player: winner,
+    move: 'point',
+    score: g.scores.join(' – '),
+    set: g.sets.length + 1,
+    played: g.pile,
+  })
   g.phase = 'point'
   if (hasWon(g.scores[winner], g.scores[other(winner)], g.goal)) {
     g.sets = [...g.sets, g.scores]
@@ -264,13 +272,28 @@ export function play(face: Face, winPoint?: number): Action {
   return { type: 'play', card: face.id, face: cards[face.id].indexOf(face), winPoint }
 }
 
-// A simple opponent only sees its own legal replies. Save the joker for trouble.
-export function computer(game: Game): Action {
+const choose = createOpponent(cards, legal)
+
+export function computer(game: Game, difficulty: Difficulty = 'intermediate', random = Math.random): Action {
   const moves = plays(game)
   if (!moves.length) return { type: 'draw' }
-  const winning = moves.find((m) => ['calledOut', 'winningSmash', 'serveOut'].includes(m.move))
-  if (winning) return play(winning)
-  const normal = moves.filter((m) => m.move !== 'joker')
-  const shot = normal[Math.floor(Math.random() * normal.length)] ?? moves[0]
-  return play(shot, shot.from ? winPointInHand(game) : undefined)
+  const self = game.turn,
+    rival = other(self)
+  const [a, b] = [game.scores[self], game.scores[rival]]
+  const { face, bonus } = choose(
+    {
+      moves,
+      hand: game.hands[self],
+      bonus: winPointInHand(game),
+      opposingCount: game.hands[rival].length,
+      stock: game.deck.length,
+      pile: game.pile,
+      history: game.history,
+      set: setNumber(game),
+      decisive: hasWon(a + 1, b, game.goal) || hasWon(b + 1, a, game.goal),
+    },
+    difficulty,
+    random,
+  )
+  return play(face, bonus)
 }

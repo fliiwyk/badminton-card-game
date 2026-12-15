@@ -20,7 +20,7 @@ export function pointCaption(side, wins) {
   if (side === 'deuce') return 'Égalité'
   if (side === 'both') return 'Point décisif'
   if (!side) return ''
-  return wins[side === 'left' ? 0 : 1] ? 'Balle de match' : 'Balle de set'
+  return wins[side === 'left' ? 0 : 1] ? 'Volant de match' : 'Volant de set'
 }
 
 export function matchPointLabel(side, names, wins) {

@@ -21,19 +21,29 @@ L’export contient les images, le modèle, les polices et le code du jeu. Il ne
 - **Duel local** fait jouer deux personnes à tour de rôle sur un seul appareil. Le joueur 1 a le camp gauche et le joueur 2 le camp droit. Après un changement de joueur, les deux mains sont masquées. Le nouveau joueur choisit « Voir ma main » pour retrouver ses cartes en bas de l’écran. Le haut montre uniquement les dos de la main adverse.
 - **Entraînement** propose trois exercices avec des distributions préparées à partir des 53 cartes. Chaque défi se termine après une tentative. Le moteur valide l’action suivant les [mêmes règles](../../REGLES.md) qu’en match. Les défis abordent l’amorti, le slice accompagné de Point gagnant et la réponse avec Challenge OUT.
 
-Au début de chaque set, la distribution dure 1,96 seconde. Espace ou Échap permet de la passer. L’option « Réduire les animations » la désactive. Les défis, la reprise et les échanges suivants démarrent directement.
+La distribution d’ouverture dure 1,96 seconde. Au clic sur **Set suivant**, les cartes se rassemblent au filet, puis rejoignent les deux mains en 1,52 seconde. Le terrain reste visible. Espace ou Échap permet de passer ces animations. L’option « Réduire les animations » les désactive. Les défis, la reprise et les échanges suivants démarrent directement.
 
 Le bouton Collection ouvre le Smash de la page 14. Les flèches permettent ensuite de parcourir les 53 cartes. Pendant un échange, cliquer sur le dernier coup donne accès aux réponses possibles et à l’historique.
 
 Après un point, la dernière carte jouée s’agrandit à côté du score. Les deux cartes d’une combinaison restent visibles ensemble. Pour un Challenge OUT, le texte précise quel coup a été contesté. Choisissez « Échange suivant » ou « Set suivant » si le set vient de se terminer. Pour rejoindre le menu en cours de match, ouvrez la pause au moment de choisir une carte. En fin de match, vous pouvez rejouer, changer de format ou quitter. L’option « Réduire les animations » affiche directement ce résultat.
 
+## Niveau de l’ordinateur
+
+En solo, choisissez le niveau avant de lancer un format. Le choix est enregistré au lancement du match. Annuler préserve le niveau du match en pause. Le bouton **Revanche** conserve le niveau, **Changer de format** permet de le modifier.
+
+- **Débutant** choisit parmi les coups autorisés et utilise occasionnellement Point gagnant.
+- **Intermédiaire** est le niveau par défaut. Il privilégie les coups gagnants et les combinaisons. Il garde son Joker pour un retour difficile.
+- **Expert** mémorise les cartes jouées depuis le début du set. Il estime les retours possibles, anticipe sa prochaine réponse et accepte de dépenser plus facilement une carte spéciale sur un volant de set ou de match.
+
+Les trois niveaux suivent les mêmes règles. L’ordinateur connaît sa main, la taille de la vôtre, le nombre de cartes dans la pioche et les coups publics. Les cartes qui viennent de retourner sous la pioche sont connues en groupe. Leur ordre reste caché. La mémoire repart de zéro à chaque set.
+
 ## Tableau des sets et bilan
 
 En solo et en duel, le premier à remporter deux sets gagne. Le tableau affiche les points de chaque set et le total des sets gagnés. À chaque nouveau set, le vainqueur du précédent sert à 0–0 avec une nouvelle distribution de sept cartes par joueur.
 
-Le tableau annonce **Balle de set** ou **Balle de match** selon que le prochain point permet de conclure le premier ou le deuxième set du joueur concerné. À 6–6, 14–14 ou 20–20 selon le format, le jeu continue jusqu’à deux points d’écart. À 29–29, le **Point décisif** attribue le set au premier à 30.
+Le tableau annonce **Volant de set** ou **Volant de match** selon que le prochain point permet de conclure le premier ou le deuxième set du joueur concerné. À 6–6, 14–14 ou 20–20 selon le format, le jeu continue jusqu’à deux points d’écart. À 29–29, le **Point décisif** attribue le set au premier à 30.
 
-Pendant les balles de match et les égalités de fin de partie, le parquet s’assombrit, les lignes restent claires et la musique devient plus sourde.
+Pendant les volants de match et les égalités de fin de partie, le parquet s’assombrit, les lignes restent claires et la musique devient plus sourde.
 
 Le bilan conserve les cartes décisives et compare les deux joueurs. Chaque segment sous le score représente un point dans l’ordre du match, en violet pour le camp gauche ou en orange pour le camp droit. Survolez un segment pour retrouver le score à cet instant.
 

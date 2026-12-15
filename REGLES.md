@@ -62,4 +62,4 @@ Le **smash ordinaire** appelle une réponse technique ou un Joker. Le smash acco
 
 ## Dans la version navigateur
 
-Le solo et le duel local utilisent les mêmes formats. L’ordinateur sert en premier en solo. En duel, le joueur 2 sert en premier et chaque joueur découvre uniquement sa propre main. L’entraînement permet notamment d’essayer la combinaison Slice + Point gagnant et la réponse avec Challenge OUT.
+Le solo et le duel local utilisent les mêmes formats. L’ordinateur sert en premier en solo. Les [trois niveaux de jeu](frontend/arena/README.md#niveau-de-lordinateur) changent sa stratégie. La distribution, les règles de pioche et les retours autorisés restent identiques. En duel, le joueur 2 sert en premier et chaque joueur découvre uniquement sa propre main. L’entraînement permet notamment d’essayer la combinaison Slice + Point gagnant et la réponse avec Challenge OUT.

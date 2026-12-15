@@ -5,6 +5,8 @@ import { mount } from './skin'
 import { describePoint, revealPoint } from './point'
 import { matchClock, matchPointLabel, matchStats, pointCaption, scoreState } from './result'
 import { setTable } from '../gymnase/sets'
+import { difficultyPicker } from '../gymnase/difficulty'
+import { levels } from '../src/game/opponent'
 import { icon } from './home'
 import { lessons, dealLesson, solves } from './lessons'
 import outfit from './media/Outfit-LICENSE.txt?raw'
@@ -61,7 +63,8 @@ let player = ['Vous', 'Ordinateur'],
   suspended = false
 const local = () => mode === 'duo'
 const training = () => mode === 'training'
-const caption = () => (local() ? 'Duel local' : training() ? 'Entraînement' : 'Match solo')
+const caption = () =>
+  local() ? 'Duel local' : training() ? 'Entraînement' : 'Solo · ' + levels[difficulty].name
 const prefs = readPrefs()
 function readPrefs() {
   try {
@@ -73,12 +76,16 @@ function readPrefs() {
 function savePrefs() {
   document.body.classList.toggle('still', reduced)
   try {
-    localStorage.setItem('badminton-options', JSON.stringify({ sound, music, musicVolume, quick, reduced }))
+    localStorage.setItem(
+      'badminton-options',
+      JSON.stringify({ sound, music, musicVolume, quick, reduced, difficulty }),
+    )
   } catch {
     /* File storage can be disabled. */
   }
 }
 let game = newGame(7, true),
+  difficulty = Object.hasOwn(levels, prefs.difficulty) ? prefs.difficulty : 'intermediate',
   sound = prefs.sound ?? true,
   music = prefs.music ?? true,
   musicVolume = Number.isFinite(prefs.musicVolume) ? Math.max(1, Math.min(100, prefs.musicVolume)) : 45,
@@ -416,7 +423,7 @@ function landed() {
   } else if (!local() && game.turn === 1) {
     setPhase('opponent')
     message(game.draws ? 'L’ordinateur pioche…' : 'Au tour de l’ordinateur')
-    schedule(reduced ? 240 : game.draws ? 520 : 770, () => submit(computer(game)))
+    schedule(reduced ? 240 : game.draws ? 520 : 770, () => submit(computer(game, difficulty)))
   } else {
     setPhase('ready')
     highlight()
@@ -634,7 +641,7 @@ function openSet() {
     table.arrange()
   }
   message('')
-  opening = startDeal(stage, game.top.id, cue, serve)
+  opening = startDeal(stage, game.top.id, cue, serve, game.sets.length > 0)
   schedule(opening.ms, opening.finish, opening.render)
 }
 function selectCard(id, drop) {
@@ -939,13 +946,23 @@ function toggle(text, state, change, parent = content) {
   input.onchange = () => change(input.checked)
   return input
 }
+function matchSetup(kind) {
+  if (kind !== 'solo') return (goal) => fresh(goal, kind)
+  const selected = difficultyPicker(content, difficulty)
+  return (goal) => {
+    difficulty = selected()
+    savePrefs()
+    fresh(goal, kind)
+  }
+}
 function formats(complete = false) {
   panel('formats', 'Nouvelle partie')
   if (!complete) add('p', 'Choisissez la durée du match. La partie en cours sera remplacée.')
   else $('close').hidden = true
+  const start = matchSetup(mode)
   const choices = add('div', '')
   choices.className = 'pages'
-  for (const n of matchFormats) button(n + ' points', () => fresh(n), 'sub', choices)
+  for (const n of matchFormats) button(n + ' points', () => start(n), 'sub', choices)
   button('Annuler', complete ? showPoint : pause, 'sub')
 }
 function pause() {
@@ -954,16 +971,7 @@ function pause() {
     'p',
     training()
       ? lessons[lesson].title
-      : player[0] +
-          ' ' +
-          game.scores[0] +
-          ' – ' +
-          game.scores[1] +
-          ' ' +
-          player[1] +
-          ' · ' +
-          game.goal +
-          ' points',
+      : caption() + ' · Set ' + setNumber(game) + ' · ' + game.goal + ' points',
   )
   if (!training()) content.append(setTable(player, [...game.sets.slice(0, setNumber(game) - 1), game.scores]))
   switches()
@@ -1166,19 +1174,22 @@ function resume() {
 }
 function startMode(kind) {
   panel('start', kind === 'solo' ? 'Jouer en solo' : 'Duel local')
-  add(
-    'p',
-    kind === 'solo'
-      ? 'L’ordinateur sert en premier. Il faut deux points d’avance pour gagner, sauf à 29–29.'
-      : 'Joueur 1 à gauche, joueur 2 à droite. Passez-vous l’écran entre les tours, les mains seront masquées.',
-  )
+  if (kind === 'duo')
+    add(
+      'p',
+      'Joueur 1 à gauche, joueur 2 à droite. Passez-vous l’écran entre les tours, les mains seront masquées.',
+    )
+  const start = matchSetup(kind)
   add('strong', 'Deux sets gagnants').className = 'modeNote'
   for (const [i, n] of matchFormats.entries()) {
     const title = ['Match express', 'Match club', 'Match classique'][i]
-    const pick = button('', () => fresh(n, kind), i === 0 ? 'pickSize confirm' : 'pickSize sub')
+    const pick = button('', () => start(n), i === 0 ? 'pickSize confirm' : 'pickSize sub')
     add('b', title, pick)
     add('span', n + ' points', pick)
   }
+  if (kind === 'solo')
+    add('p', 'L’ordinateur sert en premier. Deux points d’écart pour gagner, sauf à 29–29.').className =
+      'hint'
   if (suspended) add('p', 'Un nouveau match remplacera la partie en pause.').className = 'hint'
 }
 function handoff(service = false, scores = game.scores) {

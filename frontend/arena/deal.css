@@ -15,6 +15,9 @@
   inset: 0;
   pointer-events: none;
 }
+.dealCourt {
+  background: #100b21;
+}
 .dealGym {
   background:
     linear-gradient(#130b24c9, #24133d66 56%, #0c0819d6),

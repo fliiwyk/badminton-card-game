@@ -36,7 +36,7 @@ test('La troisième pioche perdante laisse le service décisif visible', () => {
   assert.match(summary.detail, /Vous n’avez trouvé aucun retour/)
 })
 
-test('Le Smash gagnant reste identifiable à la balle de match en duel local', () => {
+test('Le Smash gagnant reste identifiable au volant de match en duel local', () => {
   const game = newGame(7, true)
   game.hands[0] = [53, 7, 8, 10, 11, 12, 14]
   game.hands[1] = [5, 6, 9, 13, 15, 16, 17]

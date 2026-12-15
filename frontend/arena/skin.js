@@ -79,7 +79,7 @@ export function mount() {
     <g font-family="Outfit" font-variant-numeric="tabular-nums" font-weight="600" fill="#bcb3d3" font-size="18">
       <path d="M-193 36H192M-193 82H192M138 12V120" stroke="#67577c" opacity=".65" />
       <text id="scoreFormat" x="-189" y="26" text-anchor="start"><tspan id="goal">7</tspan><tspan> PTS</tspan></text>
-      <text id="matchCaption" x="-189" text-anchor="start" y="27" font-family="Barlow" font-size="24" font-weight="800" fill="var(--flag)"/>
+      <text id="matchCaption" x="-189" text-anchor="start" y="26" font-family="Barlow" font-size="22" font-weight="800" fill="var(--flag)"/>
       <g text-anchor="start" font-size="26">
         <text id="name0" x="-189" y="69" fill="#d5bcff">Vous</text>
         <text id="name1" x="-189" y="115" fill="#ffbb78">Ordinateur</text>

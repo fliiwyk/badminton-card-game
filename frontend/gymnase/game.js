@@ -2,6 +2,8 @@ import { mountBoard, cardName, nameOf } from './artwork'
 import { createCourt } from './flight'
 import { createCardTable } from './card-motion'
 import { setTable } from './sets'
+import { difficultyPicker } from './difficulty'
+import { levels } from '../src/game/opponent'
 import {
   canChallenge,
   cards,
@@ -39,6 +41,7 @@ const modal = $('modal'),
   content = $('content')
 const player = ['Vous', 'Ordinateur']
 let game = newGame(7, true),
+  difficulty = 'intermediate',
   sound = true,
   quick = false,
   reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -283,7 +286,7 @@ function landed() {
   } else if (game.turn === 1) {
     setPhase('opponent')
     message(game.draws ? 'L’ordinateur pioche…' : 'Au tour de l’ordinateur')
-    schedule(reduced ? 240 : game.draws ? 520 : 770, () => submit(computer(game)))
+    schedule(reduced ? 240 : game.draws ? 520 : 770, () => submit(computer(game, difficulty)))
   } else {
     setPhase('ready')
     highlight()
@@ -654,14 +657,24 @@ function formats(complete = false) {
   panel('formats', 'Nouvelle partie')
   if (!complete) add('p', 'Choisissez la durée du match. La partie en cours sera remplacée.')
   else $('close').hidden = true
+  const selected = difficultyPicker(content, difficulty)
   const choices = add('div', '')
   choices.className = 'pages'
-  for (const n of matchFormats) button(n + ' points', () => fresh(n), 'sub', choices)
+  for (const n of matchFormats)
+    button(
+      n + ' points',
+      () => {
+        difficulty = selected()
+        fresh(n)
+      },
+      'sub',
+      choices,
+    )
   button('Annuler', complete ? showPoint : pause, 'sub')
 }
 function pause() {
   panel('pause', 'Temps mort')
-  add('p', 'Vous ' + game.scores[0] + ' – ' + game.scores[1] + ' Ordinateur · ' + game.goal + ' points')
+  add('p', 'Solo · ' + levels[difficulty].name + ' · Set ' + setNumber(game) + ' · ' + game.goal + ' points')
   content.append(setTable(player, [...game.sets.slice(0, setNumber(game) - 1), game.scores]))
   toggle('Jouer en un clic si le choix est unique', quick, (value) => (quick = value))
   toggle('Réduire les animations', reduced, (value) => (reduced = value))

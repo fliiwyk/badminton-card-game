@@ -292,7 +292,7 @@ test('Slice + Point gagnant est un seul coup qui conserve sa trajectoire et util
   assert.ok(next.deck.includes(5) && next.deck.includes(47))
 })
 
-test('Seul OUT déjà en main peut contrer un slice gagnant, même à la balle de match', () => {
+test('Seul OUT déjà en main peut contrer un slice gagnant, même au volant de match', () => {
   const g = sliceDeal(true)
   g.scores = [4, 5]
   g.sets = [[1, 5]]
