@@ -12,7 +12,7 @@ export const label = {
   rush: 'Rush',
   slice: 'Slice',
   attack: 'Attaque',
-  serveOut: 'Service perdu',
+  serveOut: 'Faute de service',
   winningSmash: 'Smash gagnant',
   winPoint: 'Point gagnant',
   calledOut: 'Challenge OUT',
@@ -25,7 +25,7 @@ export const effects: Record<Special, string> = {
     'Contestez un coup technique ordinaire ou accompagné de Point gagnant. Vous marquez et prenez le service.',
   winningSmash:
     'Sur un dégagé, un lob, un lift, une défense ou un service long, cette carte donne immédiatement le point.',
-  serveOut: 'Vous marquez directement sur un service adverse.',
+  serveOut: 'Le service adverse finit dans le filet. Vous marquez le point et prenez le service.',
   joker:
     'Sur un service ou un coup technique ordinaire, vous imposez un retour technique depuis le mi-court gauche ou droit.',
 }

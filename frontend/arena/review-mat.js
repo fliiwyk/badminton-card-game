@@ -21,8 +21,9 @@ export function makeGrain() {
 
 // The replay only needs one plane. Intersect the camera ray with the mat in
 // metres so that paint, contact and the two penumbrae stay on the same floor.
-export function makeMat(grain, cork, skirt, contact, stands) {
+export function makeMat(grain, cork, skirt, contact, stands, service = false) {
   const mat = new T.ShaderMaterial({
+    defines: service ? { AT_NET: 1 } : {},
     uniforms: {
       stands: { value: stands || grain },
       cork: { value: cork },
@@ -66,6 +67,10 @@ export function makeMat(grain, cork, skirt, contact, stands) {
         // A 40 mm painted stripe. White is in-bounds, positive X is out.
         float line=1.-smoothstep(.020-edge,.020+edge,abs(p.x+.020+fine*.00012));
         float distanceFromLamp=length((p-vec2(.005,-.045))*vec2(1.7,1.));
+        #ifdef AT_NET
+          line=1.-smoothstep(.020-edge,.020+edge,abs(abs(p.x)-1.98));
+          distanceFromLamp=.52*length(p-vec2(-.22,.045));
+        #endif
         float pool=exp(-3.85*distanceFromLamp);
         vec3 floorColor=mix(vec3(.016,.273,.245),vec3(.035,.65,.525),pool);
         floorColor*=1.-smoothstep(.0,.13,p.x)*.115;
@@ -77,11 +82,18 @@ export function makeMat(grain, cork, skirt, contact, stands) {
         col+=vec3(.32,.43,.47)*spec*(1.-line*.65);
         col+=relief*(.75+spec)*(1.-line*.4);
         // Faint lanes in the distance and a defocused courtside barrier.
+        #ifdef AT_NET
+        float farLine=1.-smoothstep(.01,.09,abs(p.y+2.6));
+        #else
         float farLine=1.-smoothstep(.01,.09,abs(p.y+.68));
+        #endif
         col=mix(col,vec3(.59,.77,.78),farLine*.29);
         float horizon=ray.y+.085;
         // Only the seating tiers and floodlights of the existing Blender hall.
         vec2 uv=vec2(.52+ray.x*.59,.42+horizon*2.00);
+        #ifdef AT_NET
+          uv=vec2(.48+ray.x*.52,.49+horizon*1.07);
+        #endif
         vec3 wall=texture2D(stands,clamp(uv,.01,.99),4.3).rgb;
         col=mix(col,wall,smoothstep(-.021,.009,horizon));
         float shadow=shade(p,cork,.013);

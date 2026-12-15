@@ -1,5 +1,6 @@
 import { MathUtils, TextureLoader, WebGLRenderer } from 'three'
-import { beats, build, duration, revealTime, verdict } from './review-scene'
+import * as line from './review-scene'
+import * as net from './service-scene'
 import gym from './media/gymnase.webp'
 import './review.css'
 
@@ -8,29 +9,41 @@ const { smoothstep: ease } = MathUtils
 // Keep one small, idle WebGL context between calls. No extra animation loop:
 // the shot shares the court clock, including pause, resize and reduced motion.
 let studio
-export function prepareReview() {
-  if (studio !== undefined) return studio
+function createStudio() {
   const canvas = document.createElement('canvas')
   const context = canvas.getContext('webgl2', { antialias: true, alpha: false })
-  if (!context) return (studio = null)
+  if (!context) return null
   const renderer = new WebGLRenderer({ canvas, context })
   const hall = new TextureLoader().load(gym)
-  const plan = build(hall)
   canvas.addEventListener('webglcontextlost', () => {
     studio = null
   })
   renderer.setSize(16, 16, false)
-  renderer.render(plan.scene, plan.camera)
-  studio = { renderer, ...plan }
-  return studio
+  return { renderer, hall, plans: new Map() }
 }
 
-export function startReview(stage, name, kind, cue, skip) {
-  const shot = prepareReview()
+export function prepareReview(move) {
+  if (studio === undefined) studio = createStudio()
+  if (!studio) return null
+  const { renderer, hall, plans } = studio
+  const take = move === 'serveOut' ? net : line
+  if (!plans.has(take)) {
+    const plan = take.build(hall)
+    renderer.render(plan.scene, plan.camera)
+    plans.set(take, { renderer, ...plan })
+  }
+  return plans.get(take)
+}
+
+export function startReview(stage, name, kind, cue, skip, move) {
+  const shot = prepareReview(move)
   if (!shot) return null
-  const { renderer, camera, scene, at } = shot
+  const service = move === 'serveOut'
+  const { renderer, camera, scene, at, duration } = shot
+  const { impact, verdict } = service ? net : line
   const screen = document.createElement('div')
   screen.id = 'review'
+  screen.dataset.move = move
   screen.setAttribute('role', 'status')
   screen.setAttribute('aria-label', 'Arbitrage vidéo. Espace pour passer.')
   screen.innerHTML = `
@@ -42,6 +55,10 @@ export function startReview(stage, name, kind, cue, skip) {
       <use href="#bc-top"/><use href="#bc-card"/><use href="#bc-crest" transform="translate(117 189) skewX(12) rotate(5) scale(.94)"/>
     </g></svg>
     <div class="decision" aria-hidden="true"><b>OUT</b></div>`
+  if (service) {
+    screen.querySelector('.replayFlag b').lastChild.textContent = 'Ralenti'
+    screen.querySelector('.decision b').textContent = 'Faute de service'
+  }
   screen.querySelector('span').textContent = name
   screen.prepend(renderer.domElement)
   screen.onclick = skip
@@ -56,12 +73,13 @@ export function startReview(stage, name, kind, cue, skip) {
   let width,
     height,
     nextBeat = 0,
-    stopBeat,
+    stopSound,
+    hit = false,
     announced = false
 
   function silence() {
-    stopBeat?.()
-    stopBeat = undefined
+    stopSound?.()
+    stopSound = undefined
   }
 
   function render(progress) {
@@ -80,19 +98,24 @@ export function startReview(stage, name, kind, cue, skip) {
     const start = 110 * (1 - ease(t, 0, 0.165)),
       end = 110 * (1 - ease(t, duration - 0.18, duration))
     screen.style.clipPath = `polygon(${start - 10}% 100%, ${start}% 0, ${end}% 0, ${end - 10}% 100%)`
-    const reveal = ease(t, verdict, verdict + revealTime)
+    const reveal = ease(t, verdict, verdict + line.revealTime)
     decision.style.opacity = reveal
     decision.style.transform = `translateY(${(1 - reveal) * 25}%) skewX(-11deg)`
     // The match clock stops during a timeout. Never queue wall-clock beats
     // or replay missed pulses after a resize, a skip or reduced motion.
-    while (nextBeat < beats.length && t >= beats[nextBeat]) {
-      if (!document.hidden && t - beats[nextBeat] < 0.11) stopBeat = cue('heartbeat', nextBeat)
+    while (!service && nextBeat < line.beats.length && t >= line.beats[nextBeat]) {
+      if (!document.hidden && t - line.beats[nextBeat] < 0.11) stopSound = cue('heartbeat', nextBeat)
       nextBeat++
+    }
+    if (!hit && t >= impact) {
+      hit = true
+      silence()
+      if (service && !document.hidden && t - impact < 0.11) stopSound = cue('netTouch')
     }
     if (!announced && t >= verdict) {
       announced = true
       silence()
-      screen.setAttribute('aria-label', 'Volant dehors')
+      screen.setAttribute('aria-label', service ? 'Faute de service' : 'Volant dehors')
     }
   }
   function finish() {

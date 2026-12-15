@@ -30,7 +30,7 @@ export function describePoint(game, names) {
           : game.pointReason,
       )
     case 'serveOut':
-      return single('Le service adverse est déclaré faute. Le point revient au réceptionneur.')
+      return single('Le volant touche le filet et retombe côté serveur. Le réceptionneur marque le point.')
     case 'winningSmash':
       return single(
         (previousName ? 'Après « ' + previousName + ' », cette' : 'Cette') +

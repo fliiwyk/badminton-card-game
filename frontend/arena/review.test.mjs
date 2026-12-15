@@ -93,7 +93,7 @@ test('Les plumes restent dans le cadre pendant toute la descente', () => {
   }
 })
 
-test('Les cinq doubles battements se rapprochent et prennent fin juste avant OUT', () => {
+test('Les cinq doubles battements se rapprochent et cessent avant le contact, même avec une image tardive', () => {
   assert.equal(beats.length, 5)
   let gap = Infinity
   for (let i = 1; i < beats.length; i++) {
@@ -101,8 +101,8 @@ test('Les cinq doubles battements se rapprochent et prennent fin juste avant OUT
     assert.ok(interval > beatDuration && interval < gap)
     gap = interval
   }
-  const quiet = verdict - beats.at(-1) - beatDuration
-  assert.ok(quiet > 0 && quiet < 0.15)
+  const quiet = impact - beats.at(-1) - beatDuration
+  assert.ok(quiet > 0.11 && quiet < 0.3)
   for (const rate of [44100, 48000]) {
     const pulse = new Float32Array(Math.round(rate * beatDuration))
     fillHeartbeat(pulse, rate)

@@ -84,6 +84,13 @@
     800 4.4em/0.98 Barlow,
     sans-serif;
 }
+#review[data-move='serveOut'] .decision {
+  bottom: 6%;
+  white-space: nowrap;
+}
+#review[data-move='serveOut'] .decision b {
+  font-size: min(3.1em, 8.6vw);
+}
 @media (max-aspect-ratio: 1) {
   #review {
     --unit: clamp(12px, 3.8vw, 22px);

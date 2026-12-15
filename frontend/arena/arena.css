@@ -955,18 +955,6 @@ body:has(#modal[open][data-view='point']) #playedCards {
   color: #b4aac8;
   margin-bottom: 0.3em;
 }
-#modal[data-view='point'] #content .sub:last-child {
-  padding: 5px 12px;
-  min-height: 32px;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  color: #ccc2df;
-  font-size: 16px;
-}
-#modal[data-view='point'] #content .sub:last-child:hover {
-  color: white;
-}
 @media (min-aspect-ratio: 1/1) and (max-height: 625px) {
   #modal[data-view='point'] .paperBox {
     gap: 3.3vw;
@@ -1008,10 +996,6 @@ body:has(#modal[open][data-view='point']) #playedCards {
     padding: 8px;
     min-height: 32px;
     font-size: 15px;
-  }
-  #modal[data-view='point'] #content .sub:last-child {
-    padding: 3px;
-    min-height: 24px;
   }
   #pointCards .decisive {
     width: min(36vw, 51dvh);
@@ -1080,10 +1064,6 @@ body:has(#modal[open][data-view='point']) #playedCards {
     min-height: 36px;
     padding: 8px;
     font-size: 16px;
-  }
-  #modal[data-view='point'] #content .sub:last-child {
-    min-height: 24px;
-    padding: 4px;
   }
 }
 

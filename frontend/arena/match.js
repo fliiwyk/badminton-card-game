@@ -252,7 +252,8 @@ function updateBoard({
 } = {}) {
   const side = training() || phase === 'point' ? '' : scoreState(scores, game.goal)
   stage.dataset.match = side
-  $('matchCaption').textContent = side === 'deuce' ? 'ÉGALITÉ' : side === 'both' ? 'POINT DÉCISIF' : 'BALLE DE MATCH'
+  $('matchCaption').textContent =
+    side === 'deuce' ? 'ÉGALITÉ' : side === 'both' ? 'POINT DÉCISIF' : 'BALLE DE MATCH'
   $('board').setAttribute(
     'aria-label',
     `${player[0]} ${scores[0]}, ${player[1]} ${scores[1]}. ${caption()}. ${matchPointLabel(side, player)}`.trim(),
@@ -421,16 +422,20 @@ function receive(done = landed, view, previousShot) {
   const f = game.top
   const stroke = shot(f, game.turn, previousShot)
   const draw = (t) => court.paint(stroke, t)
-  if (stroke.kind === 'calledOut' && !reduced) {
-    draw(1)
+  const serviceFault = stroke.kind === 'serveOut'
+  const review = serviceFault || stroke.kind === 'calledOut'
+  if (review && !reduced) {
+    if (!serviceFault) draw(1)
     message('')
-    replay = startReview(stage, nameOf(previousShot), stroke.challenged.kind, cue, skipReview)
+    const kind = serviceFault ? previousShot.move : stroke.challenged.kind
+    replay = startReview(stage, nameOf(previousShot), kind, cue, skipReview, stroke.kind)
     if (replay) {
       reviewMusic(true)
       schedule(
         replay.ms,
         () => {
           finishReview()
+          if (serviceFault) draw(1)
           done()
         },
         replay.render,
@@ -439,7 +444,7 @@ function receive(done = landed, view, previousShot) {
     }
   }
   if (stroke.start) cue('racket', stroke)
-  else if (f.move !== 'calledOut') cue('click')
+  else if (!review) cue('click')
   if (!stroke.ms || reduced) {
     draw(1)
     done()
@@ -545,7 +550,7 @@ function submit(action, drop) {
     strike()
     return
   }
-  const challenge = game.top.move === 'calledOut'
+  const replayCard = game.top.move === 'calledOut' || game.top.move === 'serveOut'
   setPhase('placing', { ...view, top: before.top })
   message('')
   cue('paper')
@@ -553,25 +558,25 @@ function submit(action, drop) {
   court.show(before.top, before.turn, 1)
   const opponent = before.turn !== seat
   const travel = opponent ? 410 : drop ? 365 : 540
-  const ms = challenge ? 600 : travel + (game.top.winPoint ? 110 : 0)
+  const ms = replayCard ? 600 : travel + (game.top.winPoint ? 110 : 0)
   const place = table.place(game.top, source, remaining, opponent, drop)
   let placed = false
   moveCards(
     ms,
     (t) => {
       place(t)
-      if (t >= (challenge ? 0.89 : 0.8) && !placed) {
+      if (t >= (replayCard ? 0.89 : 0.8) && !placed) {
         placed = true
         cue('place')
       }
     },
     () => {
-      if (!challenge || reduced) return strike()
+      if (!replayCard || reduced) return strike()
       // The flip is over. Keep the actual discard face, pre-point score and
       // previous trajectory readable before the replay wipes over the table.
       setPhase('challenge', view)
-      prepareReview()
-      schedule(1050, strike)
+      prepareReview(game.top.move)
+      schedule(game.top.move === 'serveOut' ? 770 : 1050, strike)
     },
   )
 }

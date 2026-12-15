@@ -31,6 +31,14 @@ function point(zone, side) {
 export function shot(face, receiver, previous) {
   const kind = kindOf(face)
   if (kind === 'calledOut') return { kind, ms: 0, challenged: shot(previous, 1 - receiver) }
+  if (kind === 'serveOut' && previous) {
+    const service = shot(previous, 1 - receiver)
+    // Keep the failed serve on the server's side when the replay closes.
+    const [x, y] = service.start
+    const u = (800 - x) / (service.end[0] - x)
+    const end = [800 + Math.sign(x - 800) * 48, y + u * (service.end[1] - y)]
+    return { kind, ms: 0, failedService: { ...service, end } }
+  }
   const profile = strokes[kind]
   if (!profile) return { kind, receiver, ms: 0 }
   const smash = kind === 'smash' || kind === 'winningSmash'

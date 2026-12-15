@@ -4,9 +4,9 @@ import { makeGrain, makeMat } from './review-mat.js'
 
 const { lerp: mix, smoothstep: ease } = T.MathUtils
 export const duration = 4.65
-export const impact = 2.32
-export const verdict = 3.55
-export const beats = [0.16, 1.02, 1.78, 2.49, 3.11]
+export const impact = 3.12
+export const verdict = 3.68
+export const beats = [0.12, 0.84, 1.49, 2.06, 2.56]
 export const revealTime = 0.14
 export const radius = 0.013
 export const landing = 0.017
@@ -17,7 +17,8 @@ export const landing = 0.017
 export function motion(t, kind) {
   // Start a metre above the mat. Ease into the slowest part of the
   // replay in the last few centimetres, then follow the short rebound.
-  const remaining = Math.max(0, impact - t)
+  // Stretch the approach, keeping the original metre of travel and rebound.
+  const remaining = Math.max(0, 1 - t / impact) * 2.32
   const before = remaining * (1 + 0.12 * remaining ** 2)
   const a = Math.max(0, t - impact) / 1.24
   const steep = ['lift', 'clear', 'lob', 'netDrop', 'drop', 'defense'].includes(kind)
@@ -38,14 +39,14 @@ export function motion(t, kind) {
   return { x, y, z, tilt, spin, descent: vy * before }
 }
 
-export function build(stands) {
+export function replayStage(stands, service = false) {
   const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(29, 16 / 9, 0.025, 3)
+    camera = new T.PerspectiveCamera(29, 16 / 9, 0.025, service ? 9 : 3)
   const grain = makeGrain(),
     bird = buildBird(grain)
   const skirt = new T.Vector3(),
     hit = new T.Vector2(landing, 0)
-  const mat = makeMat(grain, bird.position, skirt, hit, stands)
+  const mat = makeMat(grain, bird.position, skirt, hit, stands, service)
   const sky = new T.HemisphereLight(0xeeefff, 0x71a1ad, 1.87)
   const key = new T.DirectionalLight(0xfff4e3, 2.45)
   key.position.set(-0.55, 1, 0.48)
@@ -54,6 +55,11 @@ export function build(stands) {
   const fill = new T.DirectionalLight(0xeeedff, 0.82)
   fill.position.set(0.56, 0.29, 1)
   scene.add(mat, bird, sky, key, rim, fill)
+  return { scene, camera, bird, mat, skirt }
+}
+
+export function build(stands) {
+  const { scene, camera, bird, mat, skirt } = replayStage(stands)
   const aim = new T.Vector3()
   function at(t, kind = 'lift') {
     const { x, y, z, tilt, spin, descent } = motion(t, kind)
@@ -62,7 +68,7 @@ export function build(stands) {
     bird.rotateY(spin)
     skirt.set(0, 0.061, 0).applyQuaternion(bird.quaternion).add(bird.position)
     const drop = ease(t, 0, impact + 0.13),
-      rise = ease(t, impact + 0.36, verdict + 0.28)
+      rise = ease(t, impact + 0.18, verdict + 0.58)
     const end = ease(t, verdict - 0.22, duration)
     const follow = 1 - ease(t, impact - 0.5, impact)
     const tracking = 0.945 * descent + 0.016 * Math.expm1(-descent / 0.018)
@@ -90,6 +96,6 @@ export function build(stands) {
     at,
     duration,
     fps: 60,
-    keys: [0, 0.2, 1, 1.8, impact - 0.017, impact, impact + 0.017, 2.68, 3.17, verdict, 3.74, 4.4],
+    keys: [0, 0.2, 1, 1.8, 2.68, impact - 0.017, impact, impact + 0.017, 3.37, verdict, 3.93, 4.4],
   }
 }

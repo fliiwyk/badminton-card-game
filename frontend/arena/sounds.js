@@ -18,6 +18,22 @@ export function unlock() {
   const beat = ctx.createBuffer(1, Math.round(ctx.sampleRate * beatDuration), ctx.sampleRate)
   fillHeartbeat(beat.getChannelData(0), ctx.sampleRate)
   buffers.set('heartbeat', beat)
+  // One soft brush of nylon followed by the damped vibration of the cord.
+  const net = ctx.createBuffer(1, Math.round(ctx.sampleRate * 0.27), ctx.sampleRate)
+  const wave = net.getChannelData(0)
+  let seed = 1207,
+    low = 0,
+    high = 0
+  for (let i = 0; i < wave.length; i++) {
+    const t = i / net.sampleRate
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    low += 0.32 * (seed / 2147483648 - 1 - low)
+    high += 0.054 * (low - high)
+    const ring = Math.sin(2 * Math.PI * 143 * t) + 0.36 * Math.sin(2 * Math.PI * 294 * t)
+    wave[i] =
+      (1 - Math.exp(-770 * t)) * ((low - high) * 0.63 * Math.exp(-47 * t) + ring * 0.24 * Math.exp(-24 * t))
+  }
+  buffers.set('netTouch', net)
   for (const [path, url] of Object.entries(files)) {
     const name = path.split('/').pop().split('.')[0]
     fetch(url)
@@ -88,6 +104,7 @@ const recordings = {
 const strikeNames = new Set(Object.values(recordings).flatMap(([, ...clips]) => clips))
 const takes = new Map()
 export function chime(kind, motion) {
+  if (kind === 'netTouch') return sample('netTouch', 0.64)
   if (kind === 'racket') {
     const [level, ...names] = recordings[motion.kind]
     const take = takes.get(motion.kind) ?? 0

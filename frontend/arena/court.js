@@ -37,7 +37,7 @@ export function createCourt() {
 
   function paint(stroke, t) {
     const out = stroke.kind === 'calledOut'
-    const flight = out ? stroke.challenged : stroke
+    const flight = out ? stroke.challenged : stroke.failedService ?? stroke
     const visible = Boolean(flight.start)
     model.style.visibility =
       fallback.style.visibility =

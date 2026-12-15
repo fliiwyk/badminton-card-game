@@ -44,7 +44,7 @@ Challenge OUT permet aussi de contester un coup technique ordinaire et de gagner
 | Carte | Quand et comment la jouer |
 | --- | --- |
 | Joker | En réponse à un service ou à un coup technique ordinaire. L’adversaire doit repartir du mi-court gauche ou droit avec une carte technique. |
-| Service perdu | En réponse à un service adverse, court ou long. Le réceptionneur marque immédiatement. |
+| Faute de service | En réponse à un service adverse, court ou long. Le réceptionneur marque immédiatement. |
 | Smash gagnant | Sur un dégagé, un lob, un lift, une défense ou un service long. Cette carte spéciale donne immédiatement le point. |
 
 Un smash technique accompagné de **Point gagnant** peut être contesté par OUT. La carte spéciale **Smash gagnant** donne directement le point.
@@ -54,7 +54,9 @@ Un smash technique accompagné de **Point gagnant** peut être contesté par OUT
 - Après avoir joué, complétez votre main jusqu’à sept cartes si nécessaire. Avec sept cartes ou plus, vous ne piochez pas de remplacement.
 - Sans réponse possible, piochez une carte à la fois, jusqu’à trois fois, sans dépasser dix cartes en main. Dès qu’une réponse est possible, jouez. La troisième pioche peut encore sauver l’échange.
 - Si aucune réponse n’est possible et que vous ne pouvez plus piocher, votre adversaire gagne le point.
-- À la fin de l’échange, chaque joueur revient à sept cartes. La carte de service retourne sous sa pioche et les cartes jouées rejoignent le bas du paquet principal.
+- À la fin de l’échange, la carte de service retourne sous sa pioche et les cartes jouées rejoignent le bas du paquet principal.
+
+**Précision sur les sept cartes.** Le point 3 de la page 54 indique un minimum de sept cartes et suspend la pioche de remplacement au-dessus de ce minimum. Le point 5 décrit la remise des cartes jouées sous les pioches. La page fournie ne précise pas le sort des cartes supplémentaires encore en main. La version numérique remet actuellement les cartes au-delà de la septième sous la pioche au début de l’échange suivant.
 
 ## Dans la version navigateur
 
