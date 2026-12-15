@@ -28,7 +28,8 @@ test('Les deux prises du smash ressortent sans écrêter la frappe', () => {
 
 test('Couper la musique reste prioritaire sur les changements de niveau du ralenti', () => {
   for (const during of [false, true]) assert.equal(musicLevel(0, during), 0)
-  assert.ok(musicLevel(45, true) < musicLevel(45, false))
+  assert.equal(musicLevel(100, true), 0)
+  assert.ok(musicLevel(45, false) > 0)
   assert.ok(musicLevel(45, false) < musicLevel(100, false))
   assert.equal(musicLevel(100, false), musicLevel(110, false))
 })

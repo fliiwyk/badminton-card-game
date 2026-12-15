@@ -1,4 +1,5 @@
 import { liftStroke } from './mix'
+import { beatDuration, fillHeartbeat } from './heartbeat'
 import { connectMusic, softenMusic } from './soundtrack'
 import { chime as synth, unlock as unlockAudio } from '../src/game/sound'
 
@@ -14,6 +15,9 @@ export function unlock() {
   master = ctx.createGain()
   master.connect(ctx.destination)
   connectMusic(ctx, master)
+  const beat = ctx.createBuffer(1, Math.round(ctx.sampleRate * beatDuration), ctx.sampleRate)
+  fillHeartbeat(beat.getChannelData(0), ctx.sampleRate)
+  buffers.set('heartbeat', beat)
   for (const [path, url] of Object.entries(files)) {
     const name = path.split('/').pop().split('.')[0]
     fetch(url)
@@ -30,7 +34,7 @@ export function mute(value) {
 }
 
 function sample(name, volume, rate = 1, pan = 0) {
-  if (!buffers.has(name)) return false
+  if (!buffers.has(name)) return
   const source = ctx.createBufferSource(),
     gain = ctx.createGain()
   source.buffer = buffers.get(name)
@@ -43,7 +47,10 @@ function sample(name, volume, rate = 1, pan = 0) {
     gain.connect(stereo).connect(master)
   } else gain.connect(master)
   source.start(ctx.currentTime)
-  return true
+  return () => {
+    gain.gain.setTargetAtTime(0, ctx.currentTime, 0.003)
+    source.stop(ctx.currentTime + 0.018)
+  }
 }
 
 // Decode and master the short mono recordings once, outside the animation loop.
@@ -89,9 +96,7 @@ export function chime(kind, motion) {
     sample(names[take], level, 1, (motion.start[0] - 800) / 1040)
     return
   }
-  // Foley for the slow-motion cork uses a pitched-down net touch.
-  if (kind === 'cork') return sample('net', 0.32, 0.58, 0.06)
-  if (kind === 'crowd') return sample('crowd', 0.55)
+  if (kind === 'heartbeat') return sample('heartbeat', 0.39 + 0.045 * motion, 1 + 0.009 * motion)
   if (kind === 'paper' || kind === 'draw' || kind === 'place') {
     const clip = kind === 'paper' ? 'slide' : kind
     const level = kind === 'draw' ? 0.4 : kind === 'place' ? 0.22 : motion ? 0.14 : 0.38

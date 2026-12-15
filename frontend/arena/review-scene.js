@@ -3,9 +3,11 @@ import { buildBird } from './review-bird.js'
 import { makeGrain, makeMat } from './review-mat.js'
 
 const { lerp: mix, smoothstep: ease } = T.MathUtils
-export const duration = 3.05
-export const impact = 1.15
-export const verdict = 1.94
+export const duration = 4.65
+export const impact = 2.32
+export const verdict = 3.55
+export const beats = [0.16, 1.02, 1.78, 2.49, 3.11]
+export const revealTime = 0.14
 export const radius = 0.013
 export const landing = 0.017
 
@@ -13,8 +15,11 @@ export const landing = 0.017
 // Centre of the hemisphere, in metres. After the first touch the cork rebounds
 // and the skirt pitches forward. Shorter shots descend more vertically.
 export function motion(t, kind) {
-  const a = t - impact,
-    before = Math.max(0, -a)
+  // Start a metre above the mat. Ease into the slowest part of the
+  // replay in the last few centimetres, then follow the short rebound.
+  const remaining = Math.max(0, impact - t)
+  const before = remaining * (1 + 0.12 * remaining ** 2)
+  const a = Math.max(0, t - impact) / 1.24
   const steep = ['lift', 'clear', 'lob', 'netDrop', 'drop', 'defense'].includes(kind)
   const speed = steep ? 0.051 : kind === 'smash' ? 0.12 : 0.087
   const vx = speed * (1 + 0.32 * before)
@@ -27,9 +32,9 @@ export function motion(t, kind) {
   const x = landing - vx * before + 0.083 * (hop * (1.16 - 0.16 * hop)) + 0.023 * roll
   const y = radius + vy * before + 0.073 * hop * (1 - hop) + 0.0022 * second
   const z = -0.024 * before - 0.017 * hop - 0.004 * roll
-  const incline = Math.atan2(speed * (1 + 0.66 * before), 0.157 + 0.058 * before)
+  const incline = Math.atan2(speed * (1 + 0.64 * before), 0.157 + 0.058 * before)
   const tilt = mix(incline, -1.295, ease(a, 0, 0.72)) + 0.064 * second
-  const spin = (kind === 'slice' ? 8.6 : 4.7) * (Math.min(a, 0) + 0.35 * hop)
+  const spin = (kind === 'slice' ? 8.6 : 4.7) * (-before + 0.35 * hop)
   return { x, y, z, tilt, spin, descent: vy * before }
 }
 
@@ -57,13 +62,13 @@ export function build(stands) {
     bird.rotateY(spin)
     skirt.set(0, 0.061, 0).applyQuaternion(bird.quaternion).add(bird.position)
     const drop = ease(t, 0, impact + 0.13),
-      rise = ease(t, impact + 0.32, 2.29)
-    const end = ease(t, 1.68, duration)
-    const follow = 1 - ease(t, 0.1, impact)
-    const tracking = 0.91 * descent + 0.016 * Math.expm1(-descent / 0.018)
+      rise = ease(t, impact + 0.36, verdict + 0.28)
+    const end = ease(t, verdict - 0.22, duration)
+    const follow = 1 - ease(t, impact - 0.5, impact)
+    const tracking = 0.945 * descent + 0.016 * Math.expm1(-descent / 0.018)
     aim.set(
-      mix(0.007, 0.012, rise) + (x - 0.015) * 0.6 * follow,
-      mix(0.042, 0.001, rise) + tracking + 0.004 * ease(t, 0.28, 0.8) * (1 - ease(t, 1.32, 1.65)),
+      mix(0.007, 0.012, rise) + (x - landing) * 0.91 * follow,
+      mix(0.046, 0.001, rise) + tracking,
       0.003 + z * follow,
     )
     // The lens descends with the cork, then cranes above the first footprint.
@@ -71,12 +76,12 @@ export function build(stands) {
     const azimuth = mix(-0.31, 0.22, drop) + 0.26 * rise + 0.045 * end
     const elevation = mix(0.065, 0.405, drop) + 0.59 * rise + 0.08 * end
     const distance =
-      (mix(0.465, 0.296, drop) - 0.134 * rise - 0.012 * end) * Math.max(1, 1.05 / camera.aspect)
+      (0.296 + 0.55 * descent - 0.134 * rise - 0.012 * end) * Math.max(1, 1.09 / camera.aspect)
     camera.position.setFromSphericalCoords(distance, Math.PI / 2 - elevation, azimuth).add(aim)
     camera.lookAt(aim)
     camera.focus = distance
     mat.material.uniforms.focal.value = distance
-    mat.material.uniforms.mark.value = ease(t, impact + 0.045, impact + 0.255)
+    mat.material.uniforms.mark.value = ease(t, verdict, verdict + revealTime)
   }
   at(0)
   return {
@@ -85,6 +90,6 @@ export function build(stands) {
     at,
     duration,
     fps: 60,
-    keys: [0, 0.36, 0.91, impact - 0.017, impact, impact + 0.017, 1.4, 1.78, verdict, 2.49, 3],
+    keys: [0, 0.2, 1, 1.8, impact - 0.017, impact, impact + 0.017, 2.68, 3.17, verdict, 3.74, 4.4],
   }
 }

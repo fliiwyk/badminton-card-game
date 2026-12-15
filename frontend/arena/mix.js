@@ -11,7 +11,7 @@ export function liftStroke(input, output, smash) {
 
 export function musicLevel(volume, reviewing) {
   // Courtside Cards measures −15.2 LUFS. At 45%, aim for −36.8 behind play.
-  return Math.min(100, Math.max(0, volume)) * 0.00185 * (reviewing ? 0.28 : 1)
+  return reviewing ? 0 : Math.min(100, Math.max(0, volume)) * 0.00185
 }
 
 // 40 bars at 100 BPM. This MP3 has 26 ms of padding and the first beat

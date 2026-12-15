@@ -1,13 +1,16 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Vector3 } from 'three'
-import { build, duration, impact, landing, motion, radius, verdict } from './review-scene.js'
+import { beatDuration, fillHeartbeat } from './heartbeat.js'
+import { beats, build, duration, impact, landing, motion, radius, revealTime, verdict } from './review-scene.js'
 
 test('Le bouchon touche le sol hors ligne avant la marque et le verdict', () => {
   const { scene, at } = build()
   const { mark, hit } = scene.getObjectByName('Tapis').material.uniforms
   assert.ok(verdict > impact && verdict + 0.8 < duration)
   for (const kind of ['lift', 'slice', 'smash', 'netDrop']) {
+    assert.ok(motion(0, kind).descent > 0.95)
+    assert.ok(motion(0.17, kind).descent > 0.8)
     const centre = motion(impact, kind)
     assert.equal(centre.y, radius)
     assert.ok(centre.x - radius > 0)
@@ -19,8 +22,8 @@ test('Le bouchon touche le sol hors ligne avant la marque et le verdict', () => 
       const pos = scene.getObjectByName('Volant').position
       if (t < impact) assert.ok(pos.y > radius)
       else assert.ok(pos.y >= radius)
-      if (t <= impact) assert.equal(mark.value, 0)
-      if (t >= verdict) assert.equal(mark.value, 1)
+      if (t <= verdict) assert.equal(mark.value, 0)
+      if (t >= verdict + revealTime) assert.equal(mark.value, 1)
       assert.deepEqual(hit.value.toArray(), [landing, 0])
     }
   }
@@ -54,7 +57,7 @@ test('Le contact et la première empreinte sont dans le champ sur PC et téléph
   for (const aspect of [390 / 844, 1, 16 / 10, 16 / 9, 21 / 9]) {
     camera.aspect = aspect
     camera.updateProjectionMatrix()
-    for (const t of [impact, impact + 0.1, verdict, 2.4, duration]) {
+    for (const t of [impact, impact + 0.1, verdict, verdict + revealTime, duration]) {
       at(t, 'smash')
       camera.updateMatrixWorld()
       const mark = target.clone().project(camera)
@@ -64,5 +67,48 @@ test('Le contact et la première empreinte sont dans le champ sur PC et téléph
         assert.ok(Math.abs(cork.x) < 0.34 && Math.abs(cork.y) < 0.58)
       }
     }
+  }
+})
+
+test('Les plumes restent dans le cadre pendant toute la descente', () => {
+  const { scene, camera, at } = build()
+  const bird = scene.getObjectByName('Volant')
+  const tip = new Vector3()
+  for (const aspect of [390 / 844, 1, 16 / 9]) {
+    camera.aspect = aspect
+    camera.updateProjectionMatrix()
+    for (const kind of ['lift', 'slice', 'smash']) {
+      for (let i = 0; i < impact * 60; i++) {
+        at(i / 60, kind)
+        camera.updateMatrixWorld()
+        bird.updateMatrixWorld()
+        for (let j = 0; j < 16; j++) {
+          const a = (Math.PI * j) / 8
+          tip.set(33 * Math.sin(a), 73, 33 * Math.cos(a)).applyMatrix4(bird.matrixWorld).project(camera)
+          assert.ok(Math.abs(tip.x) < 0.94 && Math.abs(tip.y) < 0.94 && Math.abs(tip.z) < 1)
+        }
+      }
+    }
+  }
+})
+
+test('Les cinq doubles battements se rapprochent et prennent fin juste avant OUT', () => {
+  assert.equal(beats.length, 5)
+  let gap = Infinity
+  for (let i = 1; i < beats.length; i++) {
+    const interval = beats[i] - beats[i - 1]
+    assert.ok(interval > beatDuration && interval < gap)
+    gap = interval
+  }
+  const quiet = verdict - beats.at(-1) - beatDuration
+  assert.ok(quiet > 0 && quiet < 0.15)
+  for (const rate of [44100, 48000]) {
+    const pulse = new Float32Array(Math.round(rate * beatDuration))
+    fillHeartbeat(pulse, rate)
+    const energy = (start, end) => pulse.slice(start * rate, end * rate).reduce((sum, v) => sum + v * v, 0)
+    assert.ok(pulse.every((sample) => Math.abs(sample) < 1))
+    assert.ok(energy(0, 0.19) > energy(0.205, beatDuration))
+    assert.ok(energy(0.205, beatDuration) > 1)
+    assert.equal(energy(0.19, 0.205), 0)
   }
 })

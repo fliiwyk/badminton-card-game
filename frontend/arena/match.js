@@ -86,7 +86,7 @@ let waiting = null,
 const isHuman = () => !inMenu && phase === 'ready' && game.phase === 'rally' && game.turn === seat
 const canDraw = () => isHuman() && !plays(game).length
 const cue = (kind, motion) => {
-  if (sound) chime(kind, motion)
+  if (sound) return chime(kind, motion)
 }
 const pose = (id, str) => $(id).setAttribute('transform', str)
 
@@ -361,6 +361,12 @@ function landed() {
     highlight()
   }
 }
+function finishReview() {
+  if (!replay) return
+  replay.finish()
+  replay = null
+  reviewMusic(false)
+}
 function skipReview() {
   if (!replay || modal.open) return
   cancelAnimationFrame(raf)
@@ -383,9 +389,7 @@ function receive(done = landed, view, previousShot) {
       schedule(
         replay.ms,
         () => {
-          replay.finish()
-          reviewMusic(false)
-          replay = null
+          finishReview()
           done()
         },
         replay.render,
@@ -498,6 +502,7 @@ function submit(action) {
   )
 }
 function fresh(goal, nextMode = mode, index = 0) {
+  finishReview()
   waiting = null
   cancelAnimationFrame(raf)
   table.clear()
@@ -544,6 +549,7 @@ function mainAction() {
 // Dialogs inspect the current match. All actual moves go through the engine.
 function panel(view, title, id) {
   cancelAnimationFrame(raf)
+  replay?.silence()
   $('pointCards')?.remove()
   modal.dataset.view = view
   $('modalName').textContent = title

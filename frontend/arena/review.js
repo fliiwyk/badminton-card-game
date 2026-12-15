@@ -1,5 +1,5 @@
 import { MathUtils, TextureLoader, WebGLRenderer } from 'three'
-import { build, duration, impact, verdict } from './review-scene'
+import { beats, build, duration, revealTime, verdict } from './review-scene'
 import gym from './media/gymnase.webp'
 import './review.css'
 
@@ -41,11 +41,12 @@ export function startReview(stage, name, kind, cue, skip) {
     <svg class="replayBrand" viewBox="0 0 882 338"><g fill="currentColor" transform="translate(49 61) rotate(-3.9) skewX(-12) scale(.955 1)">
       <use href="#bc-top"/><use href="#bc-card"/><use href="#bc-crest" transform="translate(117 189) skewX(12) rotate(5) scale(.94)"/>
     </g></svg>
-    <div class="decision"><b>OUT</b></div>`
+    <div class="decision" aria-hidden="true"><b>OUT</b></div>`
   screen.querySelector('span').textContent = name
   screen.prepend(renderer.domElement)
   screen.onclick = skip
   const lost = () => {
+    silence()
     screen.hidden = true
   }
   renderer.domElement.addEventListener('webglcontextlost', lost)
@@ -54,8 +55,14 @@ export function startReview(stage, name, kind, cue, skip) {
   const decision = screen.querySelector('.decision')
   let width,
     height,
-    touched = false,
+    nextBeat = 0,
+    stopBeat,
     announced = false
+
+  function silence() {
+    stopBeat?.()
+    stopBeat = undefined
+  }
 
   function render(progress) {
     if (!studio) return
@@ -73,25 +80,28 @@ export function startReview(stage, name, kind, cue, skip) {
     const start = 110 * (1 - ease(t, 0, 0.165)),
       end = 110 * (1 - ease(t, duration - 0.18, duration))
     screen.style.clipPath = `polygon(${start - 10}% 100%, ${start}% 0, ${end}% 0, ${end - 10}% 100%)`
-    const reveal = ease(t, verdict, verdict + 0.14)
+    const reveal = ease(t, verdict, verdict + revealTime)
     decision.style.opacity = reveal
     decision.style.transform = `translateY(${(1 - reveal) * 25}%) skewX(-11deg)`
-    if (!touched && t >= impact) {
-      touched = true
-      if (t < impact + 0.18) cue('cork')
+    // The match clock stops during a timeout. Never queue wall-clock beats
+    // or replay missed pulses after a resize, a skip or reduced motion.
+    while (nextBeat < beats.length && t >= beats[nextBeat]) {
+      if (!document.hidden && t - beats[nextBeat] < 0.11) stopBeat = cue('heartbeat', nextBeat)
+      nextBeat++
     }
     if (!announced && t >= verdict) {
       announced = true
+      silence()
       screen.setAttribute('aria-label', 'Volant dehors')
-      if (t < verdict + 0.18) cue('crowd')
     }
   }
   function finish() {
+    silence()
     renderer.domElement.removeEventListener('webglcontextlost', lost)
     screen.remove()
     stage.inert = false
     renderer.setSize(16, 16, false)
   }
   render(0)
-  return { ms: duration * 1000, render, finish }
+  return { ms: duration * 1000, render, silence, finish }
 }

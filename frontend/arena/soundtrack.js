@@ -10,7 +10,7 @@ let volume = 0,
 function sync() {
   if (!ctx) return
   const gain = document.hidden ? 0 : musicLevel(volume, reviewing)
-  level.gain.setTargetAtTime(gain, ctx.currentTime, gain ? 0.12 : 0.012)
+  level.gain.setTargetAtTime(gain, ctx.currentTime, volume && !document.hidden ? 0.09 : 0.012)
   if (!gain || loading) return
   loading = fetch(song)
     .then((r) => r.arrayBuffer())
