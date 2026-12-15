@@ -8,7 +8,7 @@ import { lessons, dealLesson, solves } from './lessons'
 import outfit from './media/Outfit-LICENSE.txt?raw'
 import { createCourt } from './court'
 import { bindDrag } from './drag'
-import { directShot, isThirdDraw, lastDrawFrame } from './exchange'
+import { directShot, isThirdDraw, lastDrawFrame, lastDrawMs } from './exchange'
 import { shot } from './strokes'
 import { createCardTable } from '../gymnase/card-motion'
 import {
@@ -453,12 +453,13 @@ function lastDraw(remaining, final, away) {
   const deal = table.deal(remaining, final, away, (start, end, t) =>
     lastDrawFrame(start, end, courtCenter, t, Boolean(away)),
   )
+  const pulseAt = away ? 0.18 : 0.25
   let pulsed = false
   moveCards(
-    away ? 980 : 1260,
+    away ? 980 : lastDrawMs,
     (t) => {
       deal(t)
-      if (!pulsed && t >= 0.18 && t < 0.4) {
+      if (!pulsed && t >= pulseAt && t < 0.4) {
         pulsed = true
         stopDrawBeat = cue('heartbeat', 0)
       }

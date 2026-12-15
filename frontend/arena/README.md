@@ -33,7 +33,7 @@ Cliquez sur une carte dorée ou faites-la glisser sur le terrain avec la souris 
 
 « Jouer les coups simples en un clic » est activé par défaut dans les réglages. Un choix déjà mémorisé reste valable. Seule une carte technique avec un unique retour possible et sans Point gagnant disponible part directement. Une carte spéciale, une combinaison possible ou plusieurs trajectoires autorisées ouvrent toujours le choix du coup, même après un glisser-déposer.
 
-La troisième pioche de secours marque un temps d’arrêt au-dessus du terrain. Un battement de cœur précède le retournement de votre carte. Celle de l’ordinateur reste face cachée. Le score reste inchangé à l’écran jusqu’à la fin de la pioche. Les deux premières pioches et les cartes de remplacement gardent leur rythme habituel. Le mode « Réduire les animations » supprime cette attente.
+La troisième pioche de secours marque un temps d’arrêt au-dessus du terrain. Après un battement de cœur, votre carte se retourne en 0,90 s et reste visible de face pendant 0,32 s avant de rejoindre la main. La séquence dure 2,16 s au total. Celle de l’ordinateur reste face cachée. Le score reste inchangé à l’écran jusqu’à la fin de la pioche. Les deux premières pioches et les cartes de remplacement gardent leur rythme habituel. Le mode « Réduire les animations » supprime cette attente.
 
 ## Frappes et son
 

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { cards, newGame, options, plays, step } from '../src/game/engine'
-import { directShot, isThirdDraw, lastDrawFrame } from './exchange.js'
+import { directShot, isThirdDraw, lastDrawFrame, lastDrawMs } from './exchange.js'
 
 test('Le jeu rapide accepte uniquement le retour technique unique sans combinaison', () => {
   const g = newGame(5, true)
@@ -47,10 +47,15 @@ test('La dernière carte part du paquet, attend face cachée, puis rejoint la bo
   const center = { x: 800, y: 380 }
   const frame = (t, hidden = false) => lastDrawFrame(start, end, center, t, hidden)
   assert.deepEqual(frame(0).pose, start)
-  assert.equal(frame(0.42).pose.x, center.x)
-  assert.equal(frame(0.42).flip, 0)
-  assert.equal(frame(0.7).flip, 1)
-  assert.equal(frame(0.7).pose.x, center.x)
+  const at = (ms) => frame(ms / lastDrawMs)
+  assert.equal(at(420).pose.x, center.x)
+  assert.equal(at(600).flip, 0)
+  assert.ok(at(900).flip > 0 && at(900).flip < 0.5)
+  assert.equal(at(1050).flip, 0.5)
+  assert.ok(at(1200).flip > 0.5 && at(1200).flip < 1)
+  assert.equal(at(1500).flip, 1)
+  assert.equal(at(1820).pose.x, center.x)
+  assert.ok(at(1950).pose.x > center.x)
   assert.deepEqual(frame(1).pose, end)
   for (let i = 0; i <= 100; i++) assert.equal(frame(i / 100, true).flip, 0)
 })

@@ -17,12 +17,14 @@ function ease(t) {
   return x * x * (3 - 2 * x)
 }
 
-// The back hangs over the court before turning. The hand remains private
-// for the opponent, whose card goes straight from the hold to the fan.
+// Keep the travel to and from the court quick. Spend the extra time on
+// the turn itself (600–1500 ms) and hold the face still for another 320 ms.
+export const lastDrawMs = 2160
 export function lastDrawFrame(start, end, center, t, hidden) {
-  const lift = ease(t / 0.34)
-  const leave = hidden ? 0.61 : 0.73
-  const land = ease((t - leave) / (1 - leave))
+  const ms = t * lastDrawMs
+  const lift = hidden ? ease(t / 0.34) : ease(ms / 420)
+  const land = hidden ? ease((t - 0.61) / 0.39) : ease((ms - 1820) / (lastDrawMs - 1820))
+  const turn = Math.max(0, Math.min(1, (ms - 600) / 900))
   const blend = (from, mid, to) => from * (1 - lift) + mid * (lift - land) + to * land
   const float = Math.sin(Math.PI * t)
   return {
@@ -33,6 +35,8 @@ export function lastDrawFrame(start, end, center, t, hidden) {
       scale: blend(start.scale, 0.62, end.scale) * (1 + 0.06 * float),
     },
     lift: lift - land,
-    flip: hidden ? 0 : ease((t - 0.44) / 0.2),
+    // The projected width already eases at both ends. Slow the rotation
+    // slightly edge-on, just before the player sees the face.
+    flip: hidden ? 0 : turn + 0.04 * Math.sin(2 * Math.PI * turn),
   }
 }
