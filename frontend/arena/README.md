@@ -27,13 +27,21 @@ Le bouton Collection ouvre le Smash de la page 14. Les flèches permettent ensui
 
 Après un point, la dernière carte jouée s’agrandit à côté du score. Les deux cartes d’une combinaison restent visibles ensemble. Pour un Challenge OUT, le texte précise quel coup a été contesté. Seul « Échange suivant » permet de poursuivre. Pour rejoindre le menu en cours de match, ouvrez la pause au moment de choisir une carte. En fin de match, vous pouvez rejouer, changer de format ou quitter. L’option « Réduire les animations » affiche directement ce résultat.
 
+## Jouer une carte et piocher
+
+Cliquez sur une carte dorée ou faites-la glisser sur le terrain avec la souris ou le doigt. Relâchez-la hors du terrain ou appuyez sur Échap pour annuler le geste. Les touches de 1 à 9 puis 0 sélectionnent les cartes de la main.
+
+« Jouer les coups simples en un clic » est activé par défaut dans les réglages. Un choix déjà mémorisé reste valable. Seule une carte technique avec un unique retour possible et sans Point gagnant disponible part directement. Une carte spéciale, une combinaison possible ou plusieurs trajectoires autorisées ouvrent toujours le choix du coup, même après un glisser-déposer.
+
+La troisième pioche de secours marque un temps d’arrêt au-dessus du terrain. Un battement de cœur précède le retournement de votre carte. Celle de l’ordinateur reste face cachée. Le score reste inchangé à l’écran jusqu’à la fin de la pioche. Les deux premières pioches et les cartes de remplacement gardent leur rythme habituel. Le mode « Réduire les animations » supprime cette attente.
+
 ## Frappes et son
 
 La boucle instrumentale **Courtside Cards** démarre à la première interaction avec le son activé. Dans **Réglages** ou **Temps mort**, « Son du jeu » coupe tout et « Musique d’ambiance » permet de couper uniquement la musique. Le curseur règle le volume de la musique, initialement à 45 %. Le jeu mémorise le dernier niveau non nul. La musique baisse pendant les frappes et s’efface complètement pendant le ralenti. Elle se coupe lorsque l’onglet est masqué.
 
 La carte se pose avant le départ du volant. Pour lire un dégagé ou un lift, suivez l’écart entre le volant et son ombre. L’amorti ralentit à l’approche du filet, le mi-court reste tendu et le slice dessine la courbe annoncée au survol. Seul un smash fait brièvement vibrer la surface de jeu. « Réduire les animations » affiche directement la position finale.
 
-Pour essayer le ralenti, ouvrir **Entraînement → Le contre** et jouer **Challenge OUT**. La carte se pose à gauche du terrain en 0,60 s. Elle reste visible 1,05 s avant le ralenti de 4,65 s. La caméra suit le volant depuis un mètre au-dessus du tapis. Le contact à 2,32 s reste silencieux. Cinq battements de cœur se rapprochent. À 3,55 s, après le dernier battement, l’empreinte rouge et le verdict OUT apparaissent ensemble. Un clic ou Espace le passe, Échap le met en pause. Si WebGL 2 manque ou si les animations sont réduites, la partie se poursuit directement.
+Pour essayer le ralenti, ouvrir **Entraînement → Le contre** et jouer **Challenge OUT**. La carte se pose à gauche du terrain en 0,60 s. Elle reste visible 1,05 s avant le ralenti de 4,65 s. La caméra suit le volant depuis un mètre au-dessus du tapis. L’empreinte noire apparaît au contact du bouchon à 2,32 s, sans bruit de choc. Cinq battements de cœur se rapprochent. Le verdict OUT apparaît à 3,55 s, après le dernier battement. Un clic ou Espace le passe, Échap le met en pause. Si WebGL 2 manque ou si les animations sont réduites, la partie se poursuit directement.
 
 La scène reconstitue la décision de la carte. La frappe contestée détermine l’inclinaison et la rotation du volant. La position de l’empreinte est illustrative. Le moteur, les zones du jeu papier et la trajectoire sur le plateau restent inchangés.
 

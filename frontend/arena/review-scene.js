@@ -81,7 +81,7 @@ export function build(stands) {
     camera.lookAt(aim)
     camera.focus = distance
     mat.material.uniforms.focal.value = distance
-    mat.material.uniforms.mark.value = ease(t, verdict, verdict + revealTime)
+    mat.material.uniforms.mark.value = t >= impact ? 1 : 0
   }
   at(0)
   return {

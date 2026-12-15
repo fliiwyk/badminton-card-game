@@ -4,7 +4,7 @@ import { Vector3 } from 'three'
 import { beatDuration, fillHeartbeat } from './heartbeat.js'
 import { beats, build, duration, impact, landing, motion, radius, revealTime, verdict } from './review-scene.js'
 
-test('Le bouchon touche le sol hors ligne avant la marque et le verdict', () => {
+test('La marque apparaît exactement au contact du bouchon, avant le verdict', () => {
   const { scene, at } = build()
   const { mark, hit } = scene.getObjectByName('Tapis').material.uniforms
   assert.ok(verdict > impact && verdict + 0.8 < duration)
@@ -12,6 +12,8 @@ test('Le bouchon touche le sol hors ligne avant la marque et le verdict', () => 
     assert.ok(motion(0, kind).descent > 0.95)
     assert.ok(motion(0.17, kind).descent > 0.8)
     const centre = motion(impact, kind)
+    at(impact, kind)
+    assert.equal(mark.value, 1)
     assert.equal(centre.y, radius)
     assert.ok(centre.x - radius > 0)
     assert.ok(hit.value.x === centre.x && hit.value.y === centre.z)
@@ -22,8 +24,7 @@ test('Le bouchon touche le sol hors ligne avant la marque et le verdict', () => 
       const pos = scene.getObjectByName('Volant').position
       if (t < impact) assert.ok(pos.y > radius)
       else assert.ok(pos.y >= radius)
-      if (t <= verdict) assert.equal(mark.value, 0)
-      if (t >= verdict + revealTime) assert.equal(mark.value, 1)
+      assert.equal(mark.value, t < impact ? 0 : 1)
       assert.deepEqual(hit.value.toArray(), [landing, 0])
     }
   }

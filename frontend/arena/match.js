@@ -7,6 +7,8 @@ import { icon } from './home'
 import { lessons, dealLesson, solves } from './lessons'
 import outfit from './media/Outfit-LICENSE.txt?raw'
 import { createCourt } from './court'
+import { bindDrag } from './drag'
+import { directShot, isThirdDraw, lastDrawFrame } from './exchange'
 import { shot } from './strokes'
 import { createCardTable } from '../gymnase/card-motion'
 import {
@@ -73,11 +75,12 @@ let game = newGame(5, true),
   sound = prefs.sound ?? true,
   music = prefs.music ?? true,
   musicVolume = Number.isFinite(prefs.musicVolume) ? Math.max(1, Math.min(100, prefs.musicVolume)) : 45,
-  quick = prefs.quick ?? false,
+  quick = prefs.quick ?? true,
   reduced = prefs.reduced ?? matchMedia('(prefers-reduced-motion: reduce)').matches
 let phase = 'waiting',
   hovered = null,
   galleryPage = 0
+let courtCenter, stopDrawBeat
 let opening = null,
   replay = null
 let waiting = null,
@@ -90,7 +93,22 @@ const cue = (kind, motion) => {
 }
 const pose = (id, str) => $(id).setAttribute('transform', str)
 
+const drag = bindDrag({
+  hand,
+  court: $('courtBounds'),
+  ready: () => isHuman() && !modal.open,
+  drop: selectCard,
+  preview(id, over) {
+    hovered = id
+    highlight()
+    if (id === null) return
+    const action = directShot(game, id, quick) ? 'jouer' : 'choisir'
+    message(over ? 'Relâchez pour ' + action : 'Déposez la carte sur le terrain')
+  },
+})
+
 function layout() {
+  drag.cancel()
   const aspect = innerWidth / innerHeight
   const narrow = aspect < 1.12
   const tall = aspect < 0.79
@@ -110,6 +128,7 @@ function layout() {
     ? (boardWidth - 84) / 1128
     : Math.min((boardWidth - 370) / 1128, (baseHeight - 302 - top - 18) / 503)
   const courtWidth = 1128 * zoom
+  courtCenter = { x: 800, y: top + zoom * 248 }
   const floorEnd = top + 503 * zoom + 18
   pose('headerBand', `translate(0 ${header - 77})`)
   pose('surface', `translate(800 ${top}) scale(${zoom}) translate(-800 -129)`)
@@ -192,13 +211,13 @@ function drawHand(ids) {
   for (const node of hand.children) {
     const id = Number(node.dataset.id)
     const inspect = () => {
-      if (isHuman() && !modal.open) {
+      if (isHuman() && !modal.open && !drag.active()) {
         hovered = id
         highlight()
       }
     }
     const uninspect = () => {
-      if (hovered === id) {
+      if (hovered === id && !drag.active()) {
         hovered = null
         highlight()
       }
@@ -208,7 +227,7 @@ function drawHand(ids) {
     node.addEventListener('focus', inspect)
     node.addEventListener('blur', uninspect)
     node.onpointermove = (ev) => {
-      if (reduced || ev.pointerType !== 'mouse') return
+      if (reduced || drag.active() || ev.pointerType !== 'mouse') return
       const rect = node.getBoundingClientRect()
       node.style.setProperty('--tip', ((ev.clientX - rect.x - rect.width / 2) / rect.width) * 4 + 'deg')
     }
@@ -274,7 +293,8 @@ function highlight() {
   court.show(game.top, game.turn, 1, f)
   if (canDraw()) {
     const n = drawsLeft(game)
-    message('Piocher · ' + n + (n === 1 ? ' essai restant' : ' essais restants'), true)
+    const count = n + (n === 1 ? ' essai restant' : ' essais restants')
+    message(game.draws === 2 ? 'Piocher · Dernière chance' : 'Piocher · ' + count, true)
   } else if (game.top.winPoint !== undefined) {
     message(nameOf(game.top) + ' · Jouez Challenge OUT')
   } else if (hovered !== null && cards[hovered][0].move === 'winPoint') {
@@ -291,13 +311,14 @@ function highlight() {
         ? lessons[lesson].hint
         : local()
           ? player[seat] + ' · ' + (seat ? 'Camp droit' : 'Camp gauche') + ' · À vous de jouer'
-          : 'À vous de jouer · Choisissez une carte dorée',
+          : 'Jouez une carte dorée par clic ou glisser-déposer',
     )
   }
 }
 function setPhase(value, view) {
   phase = value
   stage.dataset.phase = value
+  stage.classList.remove('lastDraw')
   stage.classList.toggle('flight', phase === 'flight')
   stage.classList.toggle('interactive', phase === 'ready')
   hovered = null
@@ -422,10 +443,37 @@ function moveCards(ms, render, done) {
     render,
   )
 }
-function submit(action) {
+function silenceDraw() {
+  stopDrawBeat?.()
+  stopDrawBeat = undefined
+}
+function lastDraw(remaining, final, away) {
+  stage.classList.add('lastDraw')
+  message(away ? 'Dernière pioche de l’ordinateur' : 'Dernière pioche')
+  const deal = table.deal(remaining, final, away, (start, end, t) =>
+    lastDrawFrame(start, end, courtCenter, t, Boolean(away)),
+  )
+  let pulsed = false
+  moveCards(
+    away ? 980 : 1260,
+    (t) => {
+      deal(t)
+      if (!pulsed && t >= 0.18 && t < 0.4) {
+        pulsed = true
+        stopDrawBeat = cue('heartbeat', 0)
+      }
+    },
+    () => {
+      silenceDraw()
+      landed()
+    },
+  )
+}
+function submit(action, drop) {
   const before = game
   const next = step(before, action)
   if (next === before) return
+  drag.cancel()
   closePanel(false)
   game = next
   const source = before.hands[seat],
@@ -451,8 +499,12 @@ function submit(action) {
       return
     }
     setPhase('drawing', { handIds: remaining, rivalCount, scores: before.scores })
-    message(away ? 'L’ordinateur pioche…' : '')
     cue('draw')
+    if (isThirdDraw(before, action)) {
+      lastDraw(remaining, final, away)
+      return
+    }
+    message(away ? 'L’ordinateur pioche…' : '')
     const duration = (away ? 310 : action.type === 'draw' ? 550 : 425) + (incoming + away - 1) * 130
     moveCards(duration, table.deal(remaining, final, away), landed)
   }
@@ -479,8 +531,9 @@ function submit(action) {
   // Clear a hover preview without moving the shuttle before contact.
   court.show(before.top, before.turn, 1)
   const opponent = before.turn !== seat
-  const ms = challenge ? 600 : (opponent ? 410 : 540) + (game.top.winPoint ? 110 : 0)
-  const place = table.place(game.top, source, remaining, opponent)
+  const travel = opponent ? 410 : drop ? 365 : 540
+  const ms = challenge ? 600 : travel + (game.top.winPoint ? 110 : 0)
+  const place = table.place(game.top, source, remaining, opponent, drop)
   let placed = false
   moveCards(
     ms,
@@ -531,14 +584,11 @@ function fresh(goal, nextMode = mode, index = 0) {
   opening = startDeal(stage, game.top.id, cue, serve)
   schedule(opening.ms, opening.finish, opening.render)
 }
-function selectCard(id) {
-  if (!isHuman() || !game.hands[seat].includes(id)) return
-  const valid = options(game, id)
-  if (!training() && quick && valid.length === 1 && (!valid[0].from || winPointInHand(game) === undefined)) {
-    submit(play(valid[0]))
-    return
-  }
-  review(id)
+function selectCard(id, drop) {
+  if (!isHuman() || modal.open || !game.hands[seat].includes(id)) return
+  const face = directShot(game, id, quick)
+  if (face) submit(play(face), drop)
+  else review(id)
 }
 function mainAction() {
   if (!isHuman()) return
@@ -550,6 +600,8 @@ function mainAction() {
 function panel(view, title, id) {
   cancelAnimationFrame(raf)
   replay?.silence()
+  drag.cancel()
+  silenceDraw()
   $('pointCards')?.remove()
   modal.dataset.view = view
   $('modalName').textContent = title
@@ -760,7 +812,7 @@ function rules() {
   )
   add(
     'p',
-    'Survolez une carte bordée de doré pour voir la cible. Cliquez dessus et choisissez un retour autorisé depuis la zone où le volant vient de tomber.',
+    'Survolez une carte dorée pour voir la cible. Cliquez dessus ou glissez-la sur le terrain. Un coup simple se joue directement par défaut. Vous confirmez les cartes spéciales, les combinaisons et les coups à plusieurs trajectoires possibles.',
   )
   add(
     'p',
@@ -890,6 +942,13 @@ window.addEventListener('keydown', (e) => {
     return
   }
   if (inMenu) return
+  if (drag.active()) {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      drag.cancel()
+    }
+    return
+  }
   if (replay && e.key === ' ') {
     e.preventDefault()
     skipReview()
@@ -961,7 +1020,7 @@ function switches() {
     savePrefs()
   }
   syncSound()
-  toggle('Jouer en un clic si le choix est unique', quick, (value) => {
+  toggle('Jouer les coups simples en un clic', quick, (value) => {
     quick = value
     savePrefs()
   })

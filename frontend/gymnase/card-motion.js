@@ -18,7 +18,7 @@ function interpolate(a, b, t) {
 function transform(el, { x, y, angle, scale }) {
   el.setAttribute('transform', `translate(${x} ${y}) rotate(${angle}) scale(${scale})`)
 }
-function sprite(id, backId = 'cardBack') {
+export function cardSprite(id, backId = 'cardBack') {
   const node = document.createElementNS('http://www.w3.org/2000/svg', 'g')
   node.innerHTML = `<rect x="-180" y="-257" width="360" height="520" rx="15" fill="#0b2228"/>
     <g><use href="#${backId}" transform="scale(1.73 1.715)"/>${id ? '<use x="-180" y="-257" href="#face-' + id + '"/>' : ''}</g>`
@@ -149,9 +149,9 @@ export function createCardTable() {
     $('cardMotion').replaceChildren()
     $('previousContents').style.removeProperty('opacity')
   }
-  function place(shot, source, remaining, opponent) {
+  function place(shot, source, remaining, opponent, drop) {
     const ids = shot.winPoint ? [shot.winPoint, shot.id] : [shot.id]
-    const cards = ids.map((id) => sprite(id, 'backClub'))
+    const cards = ids.map((id) => cardSprite(id, 'backClub'))
     return (progress) => {
       // Retire the old face and its caption together as the next card lands.
       $('previousContents').style.opacity = 1 - ease((progress - 0.57) / 0.3)
@@ -168,10 +168,13 @@ export function createCardTable() {
           y: left.y + local.y * left.scale,
           scale: local.scale * left.scale,
         }
-        const start = opponent
-          ? rivalPose(i, held + cards.length)
-          : inHand(source.indexOf(ids[i]), source.length)
-        if (!opponent) start.y -= 21 * start.scale
+        const fromDrop = drop?.id === ids[i]
+        const start = fromDrop
+          ? drop.pose
+          : opponent
+            ? rivalPose(i, held + cards.length)
+            : inHand(source.indexOf(ids[i]), source.length)
+        if (!opponent && !fromDrop) start.y -= 21 * start.scale
         const delay = ids.length === 2 ? 0.18 : 0
         const t = clamp((progress - delay * i) / (1 - delay))
         const travel = ease(t / 0.89)
@@ -186,11 +189,11 @@ export function createCardTable() {
       })
     }
   }
-  function deal(source, final, opponentCount) {
+  function deal(source, final, opponentCount, drawFrame) {
     const drawn = final.filter((id) => !source.includes(id))
     const cards = opponentCount
-      ? Array.from({ length: opponentCount }, () => sprite(undefined, 'backClub'))
-      : drawn.map((id) => sprite(id))
+      ? Array.from({ length: opponentCount }, () => cardSprite(undefined, 'backClub'))
+      : drawn.map((id) => cardSprite(id))
     return (progress) => {
       const shift = ease(progress / 0.77)
       const total = rival.children.length + opponentCount
@@ -206,6 +209,11 @@ export function createCardTable() {
           : inHand(final.indexOf(drawn[i]), final.length)
         const delay = cards.length > 1 ? 0.23 : 0
         const t = clamp((progress - i * delay) / (1 - delay * (cards.length - 1)))
+        if (drawFrame) {
+          const frame = drawFrame(start, end, t)
+          paint(frame.pose, frame.lift, opponentCount ? 0 : frame.flip)
+          return
+        }
         const travel = ease(t)
         const lift = Math.sin(travel * Math.PI)
         const pose = interpolate(start, end, travel)

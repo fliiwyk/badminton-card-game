@@ -1168,3 +1168,33 @@ label:has(#musicEnabled:checked) + .musicVolume {
     padding-block: 7px;
   }
 }
+
+/* Some browsers resolve touch-action at the root of the SVG. Keep pinch
+   zoom on the fixed board, and let one finger move a playable card. */
+#stage.interactive #board {
+  touch-action: pinch-zoom;
+}
+#stage.interactive #hand .playable {
+  cursor: grab;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+#hand .carried {
+  opacity: 0;
+}
+#board.dragging,
+#board.dragging .button,
+#stage.interactive #board.dragging #hand .playable {
+  cursor: grabbing;
+}
+#board.dragging #courtBounds {
+  stroke: var(--lilac);
+  stroke-width: 4;
+}
+#board.overCourt #courtBounds {
+  stroke: #ffe198;
+  stroke-width: 6;
+}
+#stage.lastDraw #status {
+  fill: #ffe198;
+}

@@ -95,7 +95,7 @@ export function makeMat(grain, cork, skirt, contact, stands) {
         float radius=.0074*mark;
         float spot=1.-smoothstep(radius-pixel,radius+pixel,d);
         float border=1.-smoothstep(.00054-pixel*.6,.00054+pixel*.6,abs(d-radius-.00165));
-        col=mix(col,vec3(1.,.23,.235),spot*mark);
+        col=mix(col,vec3(.008,.010,.014),spot*mark);
         col=mix(col,vec3(1.,.98,.93),border*mark);
         gl_FragColor=vec4(col,1.);
       }
