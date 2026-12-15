@@ -1,0 +1,106 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { cards, newGame, play, step, computer } from '../src/game/engine'
+import { dealLesson } from './lessons.js'
+import { matchClock, matchPoint, matchPointLabel, matchStats } from './result.js'
+import { musicLevel } from './mix.js'
+
+test('Chaque format annonce les balles de match des deux côtés avant le point décisif', () => {
+  for (const goal of [5, 11, 21]) {
+    const n = goal - 1
+    assert.equal(matchPoint([n - 1, n - 1], goal), '')
+    assert.equal(matchPoint([n, 0], goal), 'left')
+    assert.equal(matchPoint([1, n], goal), 'right')
+    assert.equal(matchPoint([n, n], goal), 'both')
+    assert.equal(matchPoint([n, goal], goal), '')
+    assert.equal(matchPoint([goal, n], goal), '')
+  }
+  const solo = ['Vous', 'Ordinateur']
+  assert.equal(matchPointLabel('left', solo), 'Balle de match pour vous')
+  assert.equal(matchPointLabel('right', solo), 'Balle de match pour l’ordinateur')
+  assert.equal(matchPointLabel('right', ['Joueur 1', 'Joueur 2']), 'Balle de match pour le joueur 2')
+  assert.match(matchPointLabel('both', solo), /deux joueurs/)
+})
+
+test('Le service et le slice gagnant font deux frappes, y compris avec la carte bonus', () => {
+  const match = step(dealLesson(1), play(cards[5][1], 46))
+  assert.deepEqual(matchStats(match.history), {
+    hits: [1, 1],
+    winners: [1, 0],
+    outs: [0, 0],
+    longest: 2,
+    points: [0],
+  })
+})
+
+test('Le OUT annule le point gagnant, sans ajouter de frappe au service, à l’amorti et au lift', () => {
+  const match = step(dealLesson(2), play(cards[49][0]))
+  assert.deepEqual(matchStats(match.history), {
+    hits: [1, 2],
+    winners: [0, 0],
+    outs: [1, 0],
+    longest: 3,
+    points: [0],
+  })
+})
+
+test('Le smash spécial compte pour une frappe gagnante, les pioches et décisions pour aucune', () => {
+  const g = newGame(5, true)
+  g.hands[0] = [53, 7, 8, 10, 11, 12, 14]
+  const first = step(g, play(cards[53][0]))
+  const next = newGame(5, true)
+  next.hands[0] = [7, 8, 10, 11, 12, 14, 15]
+  next.deck = [17, 18, 20, 22]
+  const last = [1, 2, 3].reduce((state) => step(state, { type: 'draw' }), next)
+  const log = [...first.history, ...last.history]
+  const copy = structuredClone(log)
+  assert.deepEqual(matchStats(log), {
+    hits: [1, 2],
+    winners: [1, 0],
+    outs: [0, 0],
+    longest: 2,
+    points: [0, 1],
+  })
+  assert.deepEqual(log, copy)
+})
+
+test('Les segments du bilan correspondent au score et à l’ordre des points d’un match complet', () => {
+  let g = newGame(21)
+  const expected = []
+  for (let i = 0; i < 3000 && g.phase !== 'over'; i++) {
+    g = step(g, g.phase === 'point' ? { type: 'next' } : computer(g))
+    if (g.phase !== 'rally') expected.push(g.server)
+  }
+  assert.equal(g.phase, 'over')
+  const { points, hits, winners, outs, longest } = matchStats(g.history)
+  assert.deepEqual(points, expected)
+  assert.ok(longest >= 1 && longest <= hits[0] + hits[1])
+  for (const side of [0, 1]) {
+    assert.equal(points.filter((s) => s === side).length, g.scores[side])
+    assert.ok(winners[side] + outs[side] <= g.scores[side])
+  }
+})
+
+test('Le chrono cumule les phases actives, se fige au résultat et repart à zéro à la revanche', () => {
+  const timer = matchClock()
+  timer.run(false, 40)
+  timer.run(true, 1000)
+  timer.run(true, 2100)
+  timer.run(false, 60500)
+  timer.run(false, 180000)
+  assert.equal(timer.display(), '00:59')
+  timer.run(true, 200000)
+  timer.run(false, 201500)
+  assert.equal(timer.display(), '01:01')
+  timer.run(true, 202000)
+  timer.run(false, 3802000)
+  assert.equal(timer.display(), '01:01:01')
+  assert.equal(matchClock().display(), '00:00')
+})
+
+test('La balle de match atténue la musique et respecte la coupure du Challenge OUT et le mode muet', () => {
+  assert.ok(musicLevel(45, false, true) < musicLevel(45, false))
+  assert.ok(musicLevel(45, false, true) > 0)
+  assert.equal(musicLevel(100, true, true), 0)
+  assert.equal(musicLevel(0, false, true), 0)
+})

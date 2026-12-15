@@ -3,6 +3,7 @@ import { startDeal } from './deal'
 import { prepareReview, startReview } from './review'
 import { mount } from './skin'
 import { describePoint, revealPoint } from './point'
+import { matchClock, matchPoint, matchPointLabel, matchStats } from './result'
 import { icon } from './home'
 import { lessons, dealLesson, solves } from './lessons'
 import outfit from './media/Outfit-LICENSE.txt?raw'
@@ -28,7 +29,7 @@ import { printOrder } from '../src/game/printed'
 import { effects, family, label, shotName } from '../src/game/labels'
 import { replies } from '../../backend/src/data/replies'
 import { chime, mute, unlock } from './sounds'
-import { reviewMusic, setMusic } from './soundtrack'
+import { matchMusic, reviewMusic, setMusic } from './soundtrack'
 import credits from './media/sounds/credits.txt?raw'
 import notices from '../src/NOTICE.txt?raw'
 import atkinson from '../gymnase/fonts/atkinson-hyperlegible-LICENSE.txt?raw'
@@ -36,6 +37,7 @@ import barlow from '../gymnase/fonts/barlow-condensed-LICENSE.txt?raw'
 import '../gymnase/game.css'
 import '../gymnase/bird.css'
 import './arena.css'
+import './result.css'
 
 const $ = (id) => document.getElementById(id)
 mount()
@@ -81,6 +83,7 @@ let phase = 'waiting',
   hovered = null,
   galleryPage = 0
 let courtCenter, stopDrawBeat
+let timer = matchClock()
 let opening = null,
   replay = null
 let waiting = null,
@@ -247,9 +250,11 @@ function updateBoard({
   stock = game.deck.length,
   scores = game.scores,
 } = {}) {
+  const side = training() || phase === 'point' ? '' : matchPoint(scores, game.goal)
+  stage.dataset.match = side
   $('board').setAttribute(
     'aria-label',
-    player[0] + ' ' + scores[0] + ', ' + player[1] + ' ' + scores[1] + '. ' + caption() + '.',
+    `${player[0]} ${scores[0]}, ${player[1]} ${scores[1]}. ${caption()}. ${matchPointLabel(side, player)}`.trim(),
   )
   scores.forEach((value, i) => {
     $('name' + i).textContent = player[i]
@@ -315,6 +320,19 @@ function highlight() {
     )
   }
 }
+function syncMatch() {
+  const playing =
+    !inMenu &&
+    !training() &&
+    !document.hidden &&
+    !['opening', 'point', 'handoff', 'waiting'].includes(phase) &&
+    (!modal.open || modal.dataset.view === 'card')
+  timer.run(playing)
+  // Keep the music continuous as the screen passes between players.
+  matchMusic(!inMenu && Boolean(stage.dataset.match))
+}
+document.addEventListener('visibilitychange', syncMatch)
+
 function setPhase(value, view) {
   phase = value
   stage.dataset.phase = value
@@ -323,6 +341,7 @@ function setPhase(value, view) {
   stage.classList.toggle('interactive', phase === 'ready')
   hovered = null
   updateBoard(view)
+  syncMatch()
 }
 
 // Pause the timeline as well as the opponent while a dialog is open.
@@ -369,7 +388,7 @@ function landed() {
           ? 'Point pour vous'
           : 'Point pour l’ordinateur',
     )
-    cue(game.server === 0 ? 'win' : 'lose')
+    cue(local() || game.server === 0 ? 'win' : 'lose')
     schedule(reduced ? 50 : 680, () => showPoint(true))
   } else if (local() && game.turn !== seat) {
     handoff()
@@ -566,6 +585,7 @@ function fresh(goal, nextMode = mode, index = 0) {
   seat = 0
   player = local() ? ['Joueur 1', 'Joueur 2'] : ['Vous', 'Ordinateur']
   game = training() ? dealLesson(lesson) : newGame(goal)
+  timer = matchClock()
   showStage()
   if (training()) return lessonBrief()
   const serve = () => {
@@ -605,6 +625,7 @@ function panel(view, title, id) {
   silenceDraw()
   $('pointCards')?.remove()
   modal.dataset.view = view
+  modal.toggleAttribute('data-final', view === 'point' && game.phase === 'over')
   $('modalName').textContent = title
   $('close').hidden = ['point', 'handoff', 'brief', 'result', 'gift'].includes(view)
   $('enlarge').hidden = !id
@@ -612,6 +633,7 @@ function panel(view, title, id) {
   content.replaceChildren()
   if (!modal.open) modal.showModal()
   modal.scrollTop = 0
+  syncMatch()
 }
 function closePanel(resume = true) {
   if (!modal.open) return
@@ -622,6 +644,7 @@ function closePanel(resume = true) {
     .getAnimations?.()
     .forEach((a) => a.cancel())
   if (resume && !inMenu) {
+    syncMatch()
     hovered = null
     if (isHuman()) highlight()
     resumeClock()
@@ -691,7 +714,7 @@ function showPoint(animate = false) {
     'point',
     local()
       ? over
-        ? 'Victoire du joueur ' + (game.server + 1) + ' !'
+        ? player[game.server] + ' gagne !'
         : 'Point pour le joueur ' + (game.server + 1)
       : over
         ? won
@@ -702,21 +725,27 @@ function showPoint(animate = false) {
           : 'Point pour l’ordinateur',
   )
 
-  if (!over)
-    add(
-      'p',
+  if (!over) {
+    const side = matchPoint(game.scores, game.goal)
+    const line = add('div', '')
+    line.className = 'nextServe'
+    if (side) add('strong', matchPointLabel(side, player), line)
+    line.append(
       local()
         ? player[game.server] + ' sert au prochain échange.'
         : won
           ? 'Vous servez au prochain échange.'
           : 'L’ordinateur sert au prochain échange.',
-    ).className = 'nextServe'
-  const next = button(over ? 'Rejouer' : 'Échange suivant', () =>
+    )
+  }
+  const next = button(over ? 'Revanche' : 'Échange suivant', () =>
     over ? fresh(game.goal) : submit({ type: 'next' }),
   )
   if (over) {
-    button('Changer de format', () => formats(true), 'sub')
-    button('Menu principal', () => menu(false), 'sub')
+    const actions = add('div', '')
+    actions.className = 'finalActions'
+    button('Changer de format', () => formats(true), 'sub', actions)
+    button('Menu principal', () => menu(false), 'sub', actions)
   }
   revealPoint(
     modal,
@@ -725,6 +754,7 @@ function showPoint(animate = false) {
     game.scores,
     game.server,
     animate === true && !reduced,
+    over ? { ...matchStats(game.history), time: timer.display(), mode: caption(), goal: game.goal } : null,
   )
   next.focus({ preventScroll: true })
 }
@@ -1067,6 +1097,7 @@ function menu(keep) {
   cancelAnimationFrame(raf)
   suspended = keep
   inMenu = true
+  syncMatch()
   closePanel(false)
   hovered = null
   stage.inert = true
@@ -1090,6 +1121,7 @@ function resume() {
   if (local() && phase === 'ready') handoff()
   else if (isHuman()) highlight()
   else resumeClock()
+  syncMatch()
 }
 function startMode(kind) {
   panel('start', kind === 'solo' ? 'Jouer en solo' : 'Duel local')
@@ -1115,6 +1147,7 @@ function handoff(service = false) {
   setPhase('handoff', { handIds: [], rivalCount: 0 })
   message('')
   panel('handoff', player[seat])
+  if (stage.dataset.match) add('strong', matchPointLabel(stage.dataset.match, player)).className = 'modeNote'
   add('p', 'Passez l’écran au joueur ' + (seat + 1) + '. Votre camp est à ' + (seat ? 'droite.' : 'gauche.'))
   button('Voir ma main', () => {
     closePanel(false)

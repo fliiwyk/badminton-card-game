@@ -27,6 +27,18 @@ Le bouton Collection ouvre le Smash de la page 14. Les flèches permettent ensui
 
 Après un point, la dernière carte jouée s’agrandit à côté du score. Les deux cartes d’une combinaison restent visibles ensemble. Pour un Challenge OUT, le texte précise quel coup a été contesté. Seul « Échange suivant » permet de poursuivre. Pour rejoindre le menu en cours de match, ouvrez la pause au moment de choisir une carte. En fin de match, vous pouvez rejouer, changer de format ou quitter. L’option « Réduire les animations » affiche directement ce résultat.
 
+## Balle de match et bilan
+
+En solo et en duel, à 4, 10 ou 20 points selon le format, le tableau annonce **Balle de match**. La couleur rappelle le joueur à un point de la victoire. À égalité, les deux scores sont en couleur et la prochaine frappe peut décider du match pour l’un comme pour l’autre. On peut gagner 21–20. Le parquet s’assombrit, les lignes restent claires et la musique devient plus sourde jusqu’à l’attribution du point.
+
+Le bilan conserve les cartes décisives et compare les deux joueurs. Chaque segment sous le score représente un point dans l’ordre du match, en violet pour le camp gauche ou en orange pour le camp droit. Survolez un segment pour retrouver le score à cet instant.
+
+- Les coups comprennent les services, les frappes techniques et le Smash gagnant. Le plus long échange se mesure en coups. Les pioches, le Joker et les décisions d’arbitrage ne sont pas des frappes.
+- Une combinaison avec Point gagnant compte pour un seul coup. Le bilan crédite un point gagnant si la combinaison aboutit ou si la carte Smash gagnant est jouée. Un Challenge OUT réussi crédite uniquement le joueur qui a contesté le coup.
+- Le chrono cumule les échanges du service au résultat, choix des cartes inclus. Il s’arrête pendant les pauses, les consultations hors du choix de carte, le passage de main en duel, les intervalles entre points et lorsque l’onglet est masqué.
+
+**Revanche** relance le même mode et le même format avec une nouvelle distribution, un score vierge et le chrono à zéro.
+
 ## Jouer une carte et piocher
 
 Cliquez sur une carte dorée ou faites-la glisser sur le terrain avec la souris ou le doigt. Relâchez-la hors du terrain ou appuyez sur Échap pour annuler le geste. Les touches de 1 à 9 puis 0 sélectionnent les cartes de la main.

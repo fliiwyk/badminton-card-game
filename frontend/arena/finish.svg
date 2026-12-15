@@ -1,4 +1,9 @@
 <defs>
+ <radialGradient id="matchLight" r="68%">
+  <stop stop-color="#110b28" stop-opacity=".05"/>
+  <stop offset=".54" stop-color="#110b28" stop-opacity=".18"/>
+  <stop offset="1" stop-color="#08051b" stop-opacity=".58"/>
+ </radialGradient>
  <linearGradient id="award" x2=".2" y2="1"><stop stop-color="#fff1a1"/><stop offset=".56" stop-color="#ffc243"/><stop offset="1" stop-color="#f68d16"/></linearGradient>
  <linearGradient id="glass" x2=".14" y2="1"><stop stop-color="#2d2545"/><stop offset="1" stop-color="#151022"/></linearGradient>
  <linearGradient id="paint" x2=".12" y2="1"><stop stop-color="#49bf90"/><stop offset="1" stop-color="#1c9867"/></linearGradient>

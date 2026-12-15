@@ -76,16 +76,22 @@ export function mount() {
   group(
     $('score'),
     `<rect x="-209" y="14" width="418" height="103" rx="20" fill="url(#glass)" stroke="#504064" stroke-width="2"/>
-   <g font-family="Outfit" font-weight="600" font-size="23" letter-spacing=".65">
+   <g class="scoreDigits" font-family="Outfit" font-weight="600" font-size="23" letter-spacing=".65">
    <text id="name0" x="-148" y="73" fill="#cbb2ff">Vous</text>
    <text id="name1" x="148" y="73" letter-spacing="0" fill="#ffb365">Ordinateur</text>
    <g fill="#fff" font-weight="750" font-variant-numeric="tabular-nums"><text id="score0" x="-66" y="87">0</text><text id="score1" x="66" y="87">0</text></g>
-   <g fill="#abc2d1"><text id="goal" y="62">5</text><text y="81" font-size="13" letter-spacing="2">PTS</text></g></g>`,
+   <g fill="#abc2d1"><text id="goal" y="62">5</text><text y="81" font-size="13" letter-spacing="2">PTS</text></g></g>
+   <g id="matchFlag" aria-hidden="true">
+     <path d="M-209 88H209V108Q209 128 189 128H-189Q-209 128-209 108Z"/>
+     <text y="118" fill="#171126" font-size="30" font-style="italic" font-weight="900" letter-spacing="1.5">BALLE DE MATCH</text>
+   </g>`,
   )
   const floor = $('surface').querySelector('[clip-path]')
   group(
     floor,
-    '<rect x="-500" y="75" width="2600" height="580" fill="url(#timber)"/><rect x="-500" y="75" width="2600" height="580" fill="url(#floor)"/>',
+    `<rect x="-500" y="75" width="2600" height="580" fill="url(#timber)"/>
+     <rect x="-500" y="75" width="2600" height="580" fill="url(#floor)"/>
+     <rect class="matchShade" x="-500" y="75" width="2600" height="580" fill="#080515" fill-opacity=".64"/>`,
   )
   const court = $('courtBounds').parentElement
   group(
@@ -95,7 +101,8 @@ export function mount() {
    <rect x="-561" y="-238" width="1122" height="490" rx="6" fill="url(#courtLight)"/>
    <rect x="-539" y="-219" width="1078" height="452" fill="url(#lines)"/>
    <rect x="-560" y="-238" width="1120" height="490" rx="6" fill="url(#flood)"/>
-   <rect x="-560" y="-238" width="1120" height="490" fill="url(#weave)" opacity=".57"/>`,
+   <rect x="-560" y="-238" width="1120" height="490" fill="url(#weave)" opacity=".57"/>
+   <rect class="matchShade" x="-564" y="-241" width="1128" height="496" rx="8" fill="url(#matchLight)"/>`,
   )
   court.nextElementSibling.firstElementChild.setAttribute('stroke', '#def9e9')
   court.nextElementSibling.firstElementChild.setAttribute('stroke-width', 4.4)

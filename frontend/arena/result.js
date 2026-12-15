@@ -1,0 +1,70 @@
+// The scoreboard can lag behind the engine while a card is in the air.
+// Always use the scores actually being shown, including at 20–20.
+export function matchPoint(scores, goal) {
+  if (scores.some((score) => score >= goal)) return ''
+  const [left, right] = scores.map((score) => score === goal - 1)
+  return left && right ? 'both' : left ? 'left' : right ? 'right' : ''
+}
+
+export function matchPointLabel(side, names) {
+  if (!side) return ''
+  if (side === 'both') return 'Balle de match pour les deux joueurs'
+  const name = names[side === 'left' ? 0 : 1]
+  const who = name === 'Vous' ? 'vous' : name === 'Ordinateur' ? 'l’ordinateur' : 'le ' + name.toLowerCase()
+  return 'Balle de match pour ' + who
+}
+
+// Use the public log, never the hands. A service and a winning smash are
+// strokes. A bonus is part of its stroke. Draws and rulings are not strokes.
+export function matchStats(history) {
+  const hits = [0, 0],
+    winners = [0, 0],
+    outs = [0, 0]
+  const points = []
+  let length = 0,
+    longest = 0,
+    last
+  for (const entry of history) {
+    const { player, move } = entry
+    if (move === 'draw') continue
+    if (move === 'point') {
+      if (last?.player === player) {
+        if (last.move === 'calledOut') outs[player]++
+        if (last.winPoint !== undefined || last.move === 'winningSmash') winners[player]++
+      }
+      points.push(player)
+      longest = Math.max(longest, length)
+      length = 0
+      last = undefined
+      continue
+    }
+    if (entry.from || move === 'winningSmash') {
+      hits[player]++
+      length++
+    }
+    last = entry
+  }
+  return { hits, winners, outs, points, longest }
+}
+
+// One monotonic timer per match. Opening a second panel, resizing the
+// court or returning to the final score cannot add the same interval twice.
+export function matchClock() {
+  let elapsed = 0,
+    start
+  return {
+    run(active, now = performance.now()) {
+      if (active && start === undefined) start = now
+      if (!active && start !== undefined) {
+        elapsed += now - start
+        start = undefined
+      }
+    },
+    display() {
+      const seconds = Math.floor(elapsed / 1000)
+      const parts = [Math.floor(seconds / 60) % 60, seconds % 60]
+      if (seconds >= 3600) parts.unshift(Math.floor(seconds / 3600))
+      return parts.map((n) => String(n).padStart(2, '0')).join(':')
+    },
+  }
+}

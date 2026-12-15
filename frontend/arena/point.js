@@ -1,4 +1,5 @@
 import { shotName } from '../src/game/labels'
+import { icon } from './home'
 
 // The public top card remains the scoring stroke even if the rally ends on a draw.
 // OUT, on the other hand, is itself the last card. Its target is in the public log.
@@ -43,7 +44,53 @@ export function describePoint(game, names) {
   }
 }
 
-export function revealPoint(modal, summary, names, scores, winner, animate) {
+function finalScore(stats, names, score, cards, info) {
+  const { mode, goal, time, hits, winners, outs, points, longest } = stats
+  cards.setAttribute('role', 'group')
+  cards.setAttribute('aria-label', 'Dernier point')
+  cards.append(info)
+  const meta = document.createElement('div')
+  meta.className = 'finalMeta'
+  meta.innerHTML = `<span>${mode} · ${goal} points</span><span>${icon('clock')}<span class="sr">Durée du match</span>${time}</span>`
+  score.before(meta)
+
+  // Each segment represents a rally, in order, in the player's score colour.
+  const strip = document.createElement('div')
+  strip.className = 'pointStrip'
+  strip.setAttribute('role', 'img')
+  strip.setAttribute('aria-label', 'Points dans l’ordre du match. ' + points.map((p) => names[p]).join(', '))
+  const tally = [0, 0]
+  for (const p of points) {
+    tally[p]++
+    const mark = document.createElement('span')
+    mark.dataset.side = p
+    mark.title = names[p] + ' · ' + tally.join(' – ')
+    strip.append(mark)
+  }
+  const rows = document.createElement('div')
+  rows.className = 'figures'
+  const row = (label, values, detail) => {
+    const line = document.createElement('div')
+    line.title = detail
+    line.setAttribute('role', 'group')
+    line.setAttribute('aria-label', `${label}. ${names[0]} ${values[0]}, ${names[1]} ${values[1]}.`)
+    line.innerHTML = `<b>${values[0]}</b><span>${label}</span><b>${values[1]}</b>`
+    rows.append(line)
+  }
+  row(
+    hits[0] + hits[1] + ' coups joués',
+    hits,
+    'Services compris. Un coup avec Point gagnant compte une seule fois.',
+  )
+  row('Points gagnants', winners, 'Combinaisons gagnantes non contrées et Smash gagnant')
+  row('Challenges OUT', outs, 'Challenges OUT réussis')
+  const record = document.createElement('div')
+  record.className = 'rallyRecord'
+  record.innerHTML = `Plus long échange · <b>${longest} coup${longest > 1 ? 's' : ''}</b>`
+  score.after(strip, rows, record)
+}
+
+export function revealPoint(modal, summary, names, scores, winner, animate, stats) {
   const box = modal.querySelector('.paperBox')
   const cards = document.createElement('div')
   cards.id = 'pointCards'
@@ -81,6 +128,7 @@ export function revealPoint(modal, summary, names, scores, winner, animate) {
   detail.textContent = summary.detail
   info.append(title, detail)
   content.prepend(result, info)
+  if (stats) finalScore(stats, names, result, cards, info)
   if (!animate || !cards.animate) return
 
   // Project each face from its last position on the table into its final slot.
@@ -116,6 +164,16 @@ export function revealPoint(modal, summary, names, scores, winner, animate) {
     appear,
   )
   cards.querySelector('span')?.animate([{ opacity: 0 }, { opacity: 1 }], appear)
+  if (stats) {
+    info.animate([{ opacity: 0 }, { opacity: 1 }], { ...appear, delay: appear.delay + 210 })
+    content
+      .querySelector('.pointStrip')
+      .animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], {
+        ...appear,
+        delay: appear.delay + 360,
+        duration: 530,
+      })
+  }
   result.querySelector('.winner strong').animate(
     [
       { transform: 'translateY(10px) scale(.8)', opacity: 0 },

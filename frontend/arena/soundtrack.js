@@ -3,13 +3,14 @@ import { musicLevel, joinCourtsideLoop } from './mix'
 
 // The browser unlocks Web Audio on the first gesture. One stereo source stays
 // in time across menus, new rallies and pauses. The master controls all audio.
-let ctx, level, duck, loading
+let ctx, level, duck, tone, loading
 let volume = 0,
-  reviewing = false
+  reviewing = false,
+  deciding = false
 
 function sync() {
   if (!ctx) return
-  const gain = document.hidden ? 0 : musicLevel(volume, reviewing)
+  const gain = document.hidden ? 0 : musicLevel(volume, reviewing, deciding)
   level.gain.setTargetAtTime(gain, ctx.currentTime, volume && !document.hidden ? 0.09 : 0.012)
   if (!gain || loading) return
   loading = fetch(song)
@@ -35,7 +36,11 @@ export function connectMusic(context, master) {
   duck = ctx.createGain()
   level = ctx.createGain()
   level.gain.value = 0
-  duck.connect(level).connect(master)
+  tone = ctx.createBiquadFilter()
+  tone.type = 'lowpass'
+  tone.Q.value = -3
+  tone.frequency.value = deciding ? 820 : 20000
+  duck.connect(tone).connect(level).connect(master)
   document.addEventListener('visibilitychange', sync)
   sync()
 }
@@ -46,6 +51,14 @@ export function setMusic(value) {
 }
 export function reviewMusic(active) {
   reviewing = active
+  sync()
+}
+// Pull the upper registers out of the same loop. Racket, paper and
+// heartbeat bypass the music bus, so their attacks remain clear.
+export function matchMusic(active) {
+  if (deciding === active) return
+  deciding = active
+  if (tone) tone.frequency.setTargetAtTime(active ? 820 : 20000, ctx.currentTime, active ? 0.13 : 0.22)
   sync()
 }
 export function softenMusic(smash) {
