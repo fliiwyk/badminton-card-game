@@ -31,14 +31,21 @@ Après un point, la dernière carte jouée s’agrandit à côté du score. Les 
 
 La carte se pose avant le départ du volant. Pour lire un dégagé ou un lift, suivez l’écart entre le volant et son ombre. L’amorti ralentit à l’approche du filet, le mi-court reste tendu et le slice dessine la courbe annoncée au survol. Seul un smash fait brièvement vibrer la surface de jeu. « Réduire les animations » affiche directement la position finale.
 
-Challenge OUT immobilise le coup contesté et présente un schéma de ligne dans l’autre demi-terrain. Le dessin illustre la décision de la carte. La carte spéciale Smash gagnant n’a pas de zone imprimée. Son animation part de la réception et vise le mi-court en face, sans ajouter de zone au moteur.
+Pour essayer le ralenti, ouvrir **Entraînement → Le contre** et jouer **Challenge OUT**. Une caméra au ras du sol suit le bouchon. Après le premier contact, le volant rebondit et découvre une empreinte rouge à l’extérieur de la ligne. Le ralenti dure 3,05 s. Un clic ou Espace le passe, Échap le met en pause. Si WebGL 2 manque ou si les animations sont réduites, la partie se poursuit directement.
 
-La version hors ligne embarque les [frappes de Joseph SARDIN](https://bigsoundbank.com/badminton-volant-sur-raquette-s0537.html) et les [bruits de cartes de Kenney](https://kenney.nl/assets/casino-audio), tous sous licence CC0. Les crédits sont aussi accessibles depuis Règles du jeu → Licences.
+La scène reconstitue la décision de la carte. La frappe contestée détermine l’inclinaison et la rotation du volant. La position de l’empreinte est illustrative. Le moteur, les zones du jeu papier et la trajectoire sur le plateau restent inchangés.
+
+La carte spéciale Smash gagnant n’a pas de zone imprimée. Son animation part de la réception et vise le mi-court en face, sans ajouter de zone au moteur.
+
+La version hors ligne embarque dix frappes et une réaction du public extraites du [point décisif de Kaja Stanković, filmé par le Badminton klub Ljubljana](https://commons.wikimedia.org/wiki/File:Zmagovalna_to%C4%8Dka_Kaje_Stankovi%C4%87_za_tretji_naslov_slovenske_prvakinje.webm) sous [licence CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Les extraits sont découpés, filtrés et équilibrés. Les frappes gardent leur hauteur originale et la résonance de la salle. Le son du bouchon au sol est une touche au filet ralentie. Les [bruits de cartes de Kenney](https://kenney.nl/assets/casino-audio) sont sous licence CC0. Les [crédits complets](media/sounds/credits.txt) figurent aussi dans Règles du jeu → Licences.
+
+Pour refaire les extraits avec FFmpeg depuis la racine du dépôt, utiliser le fichier WebM original de Wikimedia Commons et lancer `sh tools/match-audio.sh chemin/vers/match.webm`. Les horaires se rapportent à cette version de 32 secondes.
 
 ## Fabrication
 
 - `match.js` orchestre la présentation locale de cette maquette. La logique reste dans [le moteur partagé](../src/game/engine.ts). Le déplacement des cartes, le volant Three.js, ses coordonnées et les tracés imprimés viennent du [gymnase](../gymnase).
-- `strokes.js` calcule le mouvement à partir des deux zones du coup. `court.js` applique la pose au volant et projette la même courbe sur le terrain. `sounds.js` sélectionne la frappe enregistrée, sa position stéréo et la résonance du gymnase.
+- `strokes.js` calcule le mouvement à partir des deux zones du coup. `court.js` applique la pose au volant et projette la même courbe sur le terrain. `sounds.js` sélectionne la prise de son et sa position stéréo.
+- `review-scene.js` définit le cadrage et la chronologie du Challenge en mètres et en secondes. `review-bird.js` construit un modèle détaillé à seize plumes pour le gros plan. `review-mat.js` projette le sol, la peinture de 40 mm et les ombres. `review.js` relie la scène au temps de la partie et aux sons du contact et du verdict.
 - `deal-scene.js` définit le plan 3D de distribution. `deal.js` utilise Three.js et CSS3DRenderer pour placer les dessins vectoriels des cartes dans ce plan, puis les raccorder au plateau lors du premier service. Seules les cartes visibles sont identifiées. Les sons suivent les mouvements dans le champ stéréo.
 - `lessons.js` prépare les trois situations sans modifier le catalogue. La troisième démarre après deux actions jouées par le moteur.
 - `media/BadmintonCard.svg` contient le lettrage vectoriel et le symbole du volant. `finish.svg` définit le vernis, le dos et les matières. `skin.js` habille les tracés du gymnase.

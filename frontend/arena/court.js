@@ -25,21 +25,9 @@ export function createCourt() {
     `
     <g id="slipstream" style="display:none" fill="#e1fff6" pointer-events="none">
       <path d="M-23 -9L-133 -5L-28 -2Z"/><path d="M-24 4L-98 9L-23 10Z"/>
-    </g>
-    <g id="lineCall" pointer-events="none" style="display:none">
-      <rect x="-148" y="-75" width="296" height="156" rx="15" fill="#031e25" opacity=".35"/>
-      <rect x="-148" y="-78" width="296" height="154" rx="15" fill="#11222d" stroke="#f8eee3" stroke-width="2.5"/>
-      <path d="M-50 -76H-132Q-146 -76 -146 -62V60Q-146 74 -132 74H-50Z" fill="#128b76"/>
-      <path d="M-50 -77V75" stroke="#f8eee3" stroke-width="10"/>
-      <ellipse cx="-18" cy="0" rx="19" ry="22" transform="rotate(-18 -18 0)" fill="#ff6656" stroke="#ffb5a3" stroke-width="3"/>
-      <g text-anchor="middle" fill="#fff" font-family="Barlow" font-style="italic" font-weight="900">
-        <text x="74" y="-23" font-size="24" letter-spacing=".8">CHALLENGE</text>
-        <text x="71" y="46" font-size="83" fill="#ff8976">OUT</text>
-      </g>
     </g>`,
   )
-  const air = $('slipstream'),
-    call = $('lineCall')
+  const air = $('slipstream')
   shadow.setAttribute('fill', '#051b25')
   let vector
   const repaint = () => {
@@ -56,7 +44,6 @@ export function createCourt() {
       shadow.style.visibility =
         visible ? 'visible' : 'hidden'
     $('jokerTargets').setAttribute('display', 'none')
-    call.style.display = out ? '' : 'none'
     air.style.display = 'none'
     mat.removeAttribute('transform')
     if (!visible) {
@@ -91,16 +78,6 @@ export function createCourt() {
       )
       air.style.opacity = wake * (flight.impact ? 0.67 : 0.32)
       air.style.display = ''
-    }
-    if (out) {
-      // A symbolic line call on the empty half. The disputed stroke stays
-      // frozen at its actual endpoint, with no fabricated out-of-bounds shot.
-      const k = Math.min(1, t / 0.39)
-      call.setAttribute(
-        'transform',
-        `translate(${x < 800 ? 1118 : 482} ${flight.start[1] > 377 ? 272 : 483}) scale(${1 - 0.16 * (1 - k) ** 3})`,
-      )
-      call.style.opacity = Math.min(1, k * 2)
     }
   }
   function show(face, receiver, t = 1, preview) {

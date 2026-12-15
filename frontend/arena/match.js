@@ -1,5 +1,6 @@
 import { cardName, nameOf } from '../gymnase/artwork'
 import { startDeal } from './deal'
+import { prepareReview, startReview } from './review'
 import { mount } from './skin'
 import { describePoint, revealPoint } from './point'
 import { icon } from './home'
@@ -74,7 +75,8 @@ let game = newGame(5, true),
 let phase = 'waiting',
   hovered = null,
   galleryPage = 0
-let opening = null
+let opening = null,
+  replay = null
 let waiting = null,
   raf = 0,
   previous = 0
@@ -356,11 +358,36 @@ function landed() {
     highlight()
   }
 }
+function skipReview() {
+  if (!replay || modal.open) return
+  cancelAnimationFrame(raf)
+  const finish = waiting.done
+  waiting = null
+  finish()
+}
+
 function receive(done = landed, view, previousShot) {
   setPhase('flight', view)
   const f = game.top
   const stroke = shot(f, game.turn, previousShot)
   const draw = (t) => court.paint(stroke, t)
+  if (stroke.kind === 'calledOut' && !reduced) {
+    draw(1)
+    message('')
+    replay = startReview(stage, nameOf(previousShot), stroke.challenged.kind, cue, skipReview)
+    if (replay) {
+      schedule(
+        replay.ms,
+        () => {
+          replay.finish()
+          replay = null
+          done()
+        },
+        replay.render,
+      )
+      return
+    }
+  }
   if (stroke.start) cue('racket', stroke)
   else if (f.move !== 'calledOut') cue('click')
   if (!stroke.ms || reduced) {
@@ -436,6 +463,7 @@ function submit(action) {
     strike()
     return
   }
+  if (game.top.move === 'calledOut') prepareReview()
   setPhase('placing', { ...view, top: before.top })
   message('')
   cue('paper')
@@ -843,6 +871,11 @@ window.addEventListener('keydown', (e) => {
     return
   }
   if (inMenu) return
+  if (replay && e.key === ' ') {
+    e.preventDefault()
+    skipReview()
+    return
+  }
   if (opening) {
     if (e.key === 'Escape' || e.key === ' ') {
       e.preventDefault()

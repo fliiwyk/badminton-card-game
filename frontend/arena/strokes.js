@@ -30,7 +30,7 @@ function point(zone, side) {
 }
 export function shot(face, receiver, previous) {
   const kind = kindOf(face)
-  if (kind === 'calledOut') return { kind, ms: 590, challenged: shot(previous, 1 - receiver) }
+  if (kind === 'calledOut') return { kind, ms: 0, challenged: shot(previous, 1 - receiver) }
   const profile = strokes[kind]
   if (!profile) return { kind, receiver, ms: 0 }
   const smash = kind === 'smash' || kind === 'winningSmash'
