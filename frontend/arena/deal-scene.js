@@ -6,7 +6,8 @@ const { lerp: mix, smoothstep: ease } = MathUtils
 const rad = Math.PI / 180
 export const cardWidth = 0.063
 export const duration = 1.96
-export const redealDuration = 1.52
+const shuffleTime = 0.4
+export const redealDuration = 1.52 + shuffleTime
 
 // Standalone marks for blocking and reverse-time checks without a browser.
 function marks() {
@@ -45,10 +46,12 @@ export function build(targets = marks(), width = 1600, height = 1000, betweenSet
     frame = { w, h, slots, netY, focal, unit, distance: focal / unit }
   }
   resize(width, height, targets)
-  // Keep the table in view between sets. Collect both rows face down on
-  // the net, then peel off the two hands in opposite directions.
-  function redeal(t) {
+  // Collect the backs at the net. Split odd and even layers into two
+  // packets, interleave them from the bottom up, then deal the new hands.
+  function redeal(seconds) {
     const { w, h, slots, netY, unit, distance } = frame
+    const shuffle = MathUtils.clamp((seconds - 0.46) / shuffleTime, 0, 1)
+    const t = seconds - shuffle * shuffleTime
     camera.position.z = camera.focus = distance
     items.forEach((card, j) => {
       const { kind, index, angle, x, y, width, hidden } = slots[j]
@@ -57,6 +60,8 @@ export function build(targets = marks(), width = 1600, height = 1000, betweenSet
       const side = kind === 'rival' ? -1 : 1
       const lane = row ? (index - 3) / 3 : serve ? -1 : 1
       const layer = j / items.length
+      const packet = j % 2 ? 1 : -1
+      const split = ease(shuffle, 0, 0.4) - ease(shuffle, 0.4 + layer * 0.27, 0.71 + layer * 0.29)
       const offset = row ? (side > 0 ? index : 6 - index) * 0.024 : 0
       const gather = ease(t, offset * 0.55, 0.38 + offset * 0.52)
       const start = row ? 0.46 + offset : serve ? 0.79 : 0.54
@@ -67,21 +72,24 @@ export function build(targets = marks(), width = 1600, height = 1000, betweenSet
       const scoop = Math.sin(Math.PI * gather)
       const flip = serve || (kind === 'hand' && !hidden) ? ease(t, start + 0.12, end - 0.1) : 0
       const fan = row ? Math.min(w * (w < h ? 0.1 : 0.19), h * 0.34) * lane : 0
-      const lift = stack * (0.025 + layer * 0.012) + scoop * 0.033 + bank * (0.035 + 0.016 * layer)
+      const lift =
+        stack * (0.025 + layer * 0.012) + scoop * 0.033 + bank * (0.035 + 0.016 * layer) + split * 0.012
       // The court sits higher on phones. Project the centre of each sheet
       // onto the net even when the cards are at different heights.
       const arc = Math.min(w, h) * (row ? -side * (0.07 - lane ** 2 * 0.08) : -0.08)
       const metresPerPixel = (1 - lift / distance) / unit
       card.position.set(
-        ((x - w / 2) * (1 - stack) + fan * bank) * metresPerPixel + stack * (layer - 0.5) * 0.006,
+        ((x - w / 2) * (1 - stack) + fan * bank) * metresPerPixel +
+          stack * (layer - 0.5) * 0.006 +
+          packet * split * cardWidth * 0.77,
         (h / 2 - mix(y, netY, stack) + arc * bank) * metresPerPixel,
         lift,
       )
       card.scale.setScalar(mix(width / (cardWidth * unit), 1.13, stack))
       card.rotation.set(
         side * (scoop * 24 - bank * 20) * rad,
-        Math.PI * flip + lane * (bank * 24 - scoop * 14) * rad,
-        (mix(-angle, -9 + 12 * layer, stack) + lane * (scoop * 18 - bank * 23)) * rad,
+        Math.PI * flip + (lane * (bank * 24 - scoop * 14) + packet * split * 15) * rad,
+        (mix(-angle, -9 + 12 * layer, stack) + lane * (scoop * 18 - bank * 23) - packet * split * 10) * rad,
         'ZXY',
       )
       card.userData.lift = stack + bank * 0.3
@@ -179,7 +187,7 @@ export function build(targets = marks(), width = 1600, height = 1000, betweenSet
     duration: betweenSets ? redealDuration : duration,
     fps: 60,
     keys: betweenSets
-      ? [0, 0.21, 0.45, 0.78, 1.08, 1.35, redealDuration]
+      ? [0, 0.21, 0.45, 0.62, 0.74, 0.86, 1.18, 1.48, 1.75, redealDuration]
       : [0, 0.24, 0.46, 0.74, 0.98, 1.22, 1.52, 1.78, 1.96],
   }
 }

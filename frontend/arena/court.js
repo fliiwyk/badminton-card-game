@@ -1,6 +1,7 @@
 import { createShuttle } from '../gymnase/shuttle'
 import { guide, place, targets } from '../gymnase/flight'
 import { pose, route, shot } from './strokes'
+import { createFlame } from './flame'
 
 const $ = (id) => document.getElementById(id)
 function trace(stroke, frame, preview) {
@@ -28,6 +29,7 @@ export function createCourt() {
     </g>`,
   )
   const air = $('slipstream')
+  const flame = createFlame(shadow)
   shadow.setAttribute('fill', '#051b25')
   let vector
   const repaint = () => {
@@ -37,7 +39,7 @@ export function createCourt() {
 
   function paint(stroke, t) {
     const out = stroke.kind === 'calledOut'
-    const flight = out ? stroke.challenged : stroke.failedService ?? stroke
+    const flight = out ? stroke.challenged : (stroke.failedService ?? stroke)
     const visible = Boolean(flight.start)
     model.style.visibility =
       fallback.style.visibility =
@@ -47,6 +49,7 @@ export function createCourt() {
     air.style.display = 'none'
     mat.removeAttribute('transform')
     if (!visible) {
+      flame(flight)
       vector = null
       $('guide').style.display = 'none'
       if (flight.kind === 'joker') targets(flight.receiver)
@@ -68,15 +71,13 @@ export function createCourt() {
     repaint()
     trace(flight, frame, false)
 
-    if (flight.time <= 525 && u > 0 && u < 1) {
+    flame(flight, frame)
+    if (!flight.fire && flight.time <= 525 && u > 0 && u < 1) {
       const wake = Math.min(1, u * 4, (1 - u) * 5)
       const length = Math.min(1, Math.hypot(x - flight.start[0], y - flight.start[1]) / 140)
       place(air, x, y, angle)
-      air.setAttribute(
-        'transform',
-        air.getAttribute('transform') + ' scale(' + length * (flight.impact ? 1 : 0.65) + ' 1)',
-      )
-      air.style.opacity = wake * (flight.impact ? 0.67 : 0.32)
+      air.setAttribute('transform', air.getAttribute('transform') + ' scale(' + length * 0.65 + ' 1)')
+      air.style.opacity = wake * 0.32
       air.style.display = ''
     }
   }

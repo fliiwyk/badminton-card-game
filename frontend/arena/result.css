@@ -1,35 +1,81 @@
-/* The banner fits inside the scoreboard. The shading stays behind the
-   lines, net, trajectory and shuttle, even as the court shakes. */
-#stage[data-match]:not([data-match='']) #scoreFormat {
+#score.practice :is(#setsLabel, .setTotal) {
   display: none;
 }
+#setBanner {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 20;
+  background: #0f0923bb;
+  backdrop-filter: blur(5px);
+  overflow: hidden;
+}
+.setRibbon {
+  width: 100em;
+  font-size: min(0.84vw, 1.52dvh, 12px);
+  color: #fff;
+}
+.setHeading {
+  display: flex;
+  align-items: baseline;
+  gap: 2em;
+  padding: 0 3em 2em;
+}
+.setHeading strong {
+  font: italic 900 9em/1 Barlow;
+  text-transform: uppercase;
+}
+.setHeading span {
+  font: 520 3.6em/1 Outfit;
+  color: #e6dafd;
+}
+.setLine {
+  display: grid;
+  grid-template-columns: 1fr 16em 16em;
+  overflow: hidden;
+  background: #f7f5ff;
+  border-left: solid 1.7em #b287ff;
+  border-radius: 0.9em;
+}
+.setLine strong {
+  text-transform: uppercase;
+  font: 800 9.5em/1 Barlow;
+  color: #201734;
+  align-self: center;
+  padding-left: 0.35em;
+}
+.setLine b {
+  font: 780 9em/1.58 Outfit;
+  background: #7345c4;
+  text-align: center;
+}
+.setLine b:last-child {
+  background: #34284c;
+  color: #e6dcfc;
+}
+#newSet {
+  position: fixed;
+  left: 50%;
+  z-index: 20;
+  white-space: nowrap;
+  border-radius: 0.12em;
+  border-left: solid 0.16em #ba97ff;
+  background: #201734;
+  color: #fff;
+  text-transform: uppercase;
+  font: 800 min(7.5vw, 7dvh, 78px)/1 Barlow;
+  padding: 0.26em 0.57em 0.32em;
+  pointer-events: none;
+}
+/* Keep the pressure cue on the court, without adding anything to the score. */
 .matchShade {
   pointer-events: none;
   opacity: 0;
   transition: opacity 520ms ease;
 }
-#stage:is([data-match='both'], [data-match='deuce']) {
-  --flag: #f1e8ff;
-}
-#stage[data-match='left'] {
-  --flag: #d3baff;
-}
-#stage[data-match='right'] {
-  --flag: #ffbe7a;
-}
-#stage[data-match]:not([data-match='']) {
-  .matchShade {
-    opacity: 1;
-  }
-  #score > rect {
-    stroke: var(--flag);
-  }
-}
-#stage:is([data-match='left'], [data-match='both']) #score0 {
-  fill: #d3baff;
-}
-#stage:is([data-match='right'], [data-match='both']) #score1 {
-  fill: #ffbe7a;
+#stage[data-match]:not([data-match='']) .matchShade {
+  opacity: 1;
 }
 #modal .nextServe strong {
   display: block;

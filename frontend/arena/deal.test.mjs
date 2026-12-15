@@ -64,6 +64,13 @@ test('Entre deux sets, les cartes se regroupent puis seules les cartes publiques
   assert.ok(shot.duration < build().duration)
   shot.at(0.45)
   assert.ok(shot.items.every((card) => Math.hypot(card.position.x, card.position.y) < 0.004))
+  shot.at(0.62)
+  assert.equal(shot.items.filter((card) => card.position.x < -0.035).length, 8)
+  assert.equal(shot.items.filter((card) => card.position.x > 0.035).length, 8)
+  shot.at(0.74)
+  assert.ok(Math.abs(shot.items[0].position.x) < Math.abs(shot.items[15].position.x))
+  shot.at(0.86)
+  assert.ok(shot.items.every((card) => Math.hypot(card.position.x, card.position.y) < 0.004))
   for (let i = 0; i <= 100; i++) {
     shot.at((shot.duration * i) / 100)
     for (const card of shot.items.filter((c) => c.name.startsWith('rival'))) {

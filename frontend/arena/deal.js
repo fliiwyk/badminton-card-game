@@ -1,6 +1,7 @@
 import { MathUtils, Vector3 } from 'three'
 import { CSS3DObject, CSS3DRenderer } from 'three/addons/renderers/CSS3DRenderer.js'
 import { build, cardWidth } from './deal-scene.js'
+import { titleOpacity } from './interval'
 import './deal.css'
 
 const $ = (id) => document.getElementById(id)
@@ -43,7 +44,8 @@ function sheet(mark) {
   return print
 }
 
-export function startDeal(stage, serviceId, cue, onFinish, betweenSets = false) {
+export function startDeal(stage, serviceId, cue, onFinish, nextSet = '') {
+  const betweenSets = Boolean(nextSet)
   const marks = readMarks(serviceId)
   const plan = build(marks, innerWidth, innerHeight, betweenSets)
   const layer = document.createElement('div')
@@ -76,11 +78,15 @@ export function startDeal(stage, serviceId, cue, onFinish, betweenSets = false) 
         [0.05, 'hand0', 0.86],
         [0.18, 'rival1', 0.96],
         [0.42, 'deck', 0.75],
-        [0.59, 'rival6', 1.11],
-        [0.78, 'hand2', 1.02],
-        [1.01, 'hand5', 1.16],
-        [1.25, 'hand6', 1.24],
-        [1.42, 'serve', 0.94],
+        [0.57, 'rival6', 1.11],
+        [0.67, 'rival5', 1.38],
+        [0.75, 'hand3', 1.24],
+        [0.84, 'serve', 0.92],
+        [1.01, 'rival6', 1.11],
+        [1.18, 'hand2', 1.02],
+        [1.41, 'hand5', 1.16],
+        [1.65, 'hand6', 1.24],
+        [1.82, 'serve', 0.94],
       ]
     : [
         [0.035, 'serve', 0.73],
@@ -98,22 +104,43 @@ export function startDeal(stage, serviceId, cue, onFinish, betweenSets = false) 
       ]
   const centre = new Vector3()
   let beat = 0
+  const duration = plan.duration + (betweenSets ? 0.93 : 0)
+  let title,
+    settled = false
+  if (betweenSets) {
+    title = document.createElement('strong')
+    title.id = 'newSet'
+    title.textContent = nextSet
+    title.setAttribute('role', 'status')
+    stage.after(title)
+  }
 
   function resize() {
+    settled = false
     for (const { renderer } of sheets) renderer.setSize(innerWidth, innerHeight)
     const court = $('courtBounds').getBoundingClientRect()
+    if (title) title.style.top = court.top + court.height / 2 + 'px'
     plan.resize(innerWidth, innerHeight, readMarks(serviceId), court.top + court.height / 2)
     eye.aspect = plan.camera.aspect
     eye.updateProjectionMatrix()
   }
-  function render(progress) {
-    const t = progress * plan.duration
+  function render(fraction) {
+    const seconds = fraction * duration
+    const t = Math.min(plan.duration, seconds)
+    const progress = t / plan.duration
+    if (title) {
+      const opacity = titleOpacity(seconds - plan.duration)
+      title.style.opacity = opacity
+      title.style.transform = `translate(-50%, -50%) skewX(-9deg) scale(${0.9 + opacity * 0.1})`
+      if (settled) return
+      settled = t === plan.duration
+    }
     plan.at(t)
     eye.position.copy(plan.camera.position).multiplyScalar(pixelsPerMetre)
     const reveal = MathUtils.smoothstep(t, 0.38, 1.49)
     stage.style.setProperty(
       '--deck-arrival',
-      betweenSets ? MathUtils.smoothstep(t, 1.1, 1.26) : MathUtils.smoothstep(t, 1.31, 1.55),
+      betweenSets ? MathUtils.smoothstep(t, 1.5, 1.66) : MathUtils.smoothstep(t, 1.31, 1.55),
     )
     stage.style.setProperty('--serve-arrival', MathUtils.smoothstep(t, plan.duration - 0.2, plan.duration))
     gym.style.opacity = betweenSets ? 0.42 * Math.sin(Math.PI * progress) : 1 - reveal
@@ -145,6 +172,7 @@ export function startDeal(stage, serviceId, cue, onFinish, betweenSets = false) 
     }
   }
   function finish() {
+    title?.remove()
     layer.remove()
     stage.style.removeProperty('--deck-arrival')
     stage.style.removeProperty('--serve-arrival')
@@ -154,5 +182,5 @@ export function startDeal(stage, serviceId, cue, onFinish, betweenSets = false) 
   stage.inert = true
   resize()
   render(0)
-  return { render, resize, finish, ms: plan.duration * 1000 }
+  return { render, resize, finish, ms: duration * 1000 }
 }

@@ -1,4 +1,4 @@
-import { liftStroke } from './mix'
+import { fillSmashAir, liftStroke } from './mix'
 import { beatDuration, fillHeartbeat } from './heartbeat'
 import { connectMusic, softenMusic } from './soundtrack'
 import { chime as synth, unlock as unlockAudio } from '../src/game/sound'
@@ -18,6 +18,9 @@ export function unlock() {
   const beat = ctx.createBuffer(1, Math.round(ctx.sampleRate * beatDuration), ctx.sampleRate)
   fillHeartbeat(beat.getChannelData(0), ctx.sampleRate)
   buffers.set('heartbeat', beat)
+  const air = ctx.createBuffer(1, Math.round(ctx.sampleRate * 0.385), ctx.sampleRate)
+  fillSmashAir(air.getChannelData(0), ctx.sampleRate)
+  buffers.set('smashAir', air)
   // One soft brush of nylon followed by the damped vibration of the cord.
   const net = ctx.createBuffer(1, Math.round(ctx.sampleRate * 0.27), ctx.sampleRate)
   const wave = net.getChannelData(0)
@@ -49,7 +52,7 @@ export function mute(value) {
   if (master) master.gain.setTargetAtTime(value ? 0 : 1, ctx.currentTime, 0.006)
 }
 
-function sample(name, volume, rate = 1, pan = 0) {
+function sample(name, volume, rate = 1, pan = 0, endPan = pan) {
   if (!buffers.has(name)) return
   const source = ctx.createBufferSource(),
     gain = ctx.createGain()
@@ -59,7 +62,9 @@ function sample(name, volume, rate = 1, pan = 0) {
   source.connect(gain)
   if (ctx.createStereoPanner) {
     const stereo = ctx.createStereoPanner()
-    stereo.pan.value = pan
+    stereo.pan.setValueAtTime(pan, ctx.currentTime)
+    if (endPan !== pan)
+      stereo.pan.linearRampToValueAtTime(endPan, ctx.currentTime + source.buffer.duration / rate)
     gain.connect(stereo).connect(master)
   } else gain.connect(master)
   source.start(ctx.currentTime)
@@ -106,11 +111,22 @@ const takes = new Map()
 export function chime(kind, motion) {
   if (kind === 'netTouch') return sample('netTouch', 0.64)
   if (kind === 'racket') {
-    const [level, ...names] = recordings[motion.kind]
-    const take = takes.get(motion.kind) ?? 0
-    takes.set(motion.kind, (take + 1) % names.length)
+    const power = motion.fire === 2
+    const stroke = power ? 'winningSmash' : motion.kind
+    const [level, ...names] = recordings[stroke]
+    const take = takes.get(stroke) ?? 0
+    takes.set(stroke, (take + 1) % names.length)
     softenMusic(Boolean(motion.impact))
-    sample(names[take], level, 1, (motion.start[0] - 800) / 1040)
+    const pan = (motion.start[0] - 800) / 1040
+    sample(names[take], level, 1, pan)
+    if (power && buffers.has('smashAir'))
+      sample(
+        'smashAir',
+        0.52,
+        (buffers.get('smashAir').duration * 1000) / motion.time,
+        (motion.start[0] - 800) / 700,
+        (motion.end[0] - 800) / 700,
+      )
     return
   }
   if (kind === 'heartbeat') return sample('heartbeat', 0.39 + 0.045 * motion, 1 + 0.009 * motion)

@@ -75,32 +75,26 @@ export function mount() {
   )
   group(
     $('score'),
-    `<rect x="-209" y="1" width="418" height="130" rx="16" fill="url(#glass)" stroke="#504064" stroke-width="2"/>
-    <g font-family="Outfit" font-variant-numeric="tabular-nums" font-weight="600" fill="#bcb3d3" font-size="18">
-      <path d="M-193 36H192M-193 82H192M138 12V120" stroke="#67577c" opacity=".65" />
-      <text id="scoreFormat" x="-189" y="26" text-anchor="start"><tspan id="goal">7</tspan><tspan> PTS</tspan></text>
-      <text id="matchCaption" x="-189" text-anchor="start" y="26" font-family="Barlow" font-size="22" font-weight="800" fill="var(--flag)"/>
-      <g text-anchor="start" font-size="26">
-        <text id="name0" x="-189" y="69" fill="#d5bcff">Vous</text>
-        <text id="name1" x="-189" y="115" fill="#ffbb78">Ordinateur</text>
+    `<g font-family="Outfit" font-variant-numeric="tabular-nums">
+      <g font-size="17" font-weight="650" fill="#ddd5eb">
+        <text id="setsLabel" x="70" y="18">SETS</text>
+        <text x="141" y="18"><tspan id="goal">7</tspan><tspan> PTS</tspan></text>
       </g>
-      <g id="setColumns">
-        ${[0, 1, 2]
-          .map(
-            (i) => `<g id="setColumn${i}" transform="translate(${-18 + i * 61} 0)">
-          <text y="26">S${i + 1}</text>
-          <g font-size="27"><text id="past${i}a" y="69"></text><text id="past${i}b" y="115"></text></g>
-        </g>`,
-          )
-          .join('')}
-        <text x="173" y="26">SETS</text>
-        <g fill="#ece6ff" font-size="29"><text id="sets0" x="173" y="69"/><text id="sets1" x="173" y="115"/></g>
-      </g>
-      <g id="liveSet" fill="#fff" font-weight="750">
-        <rect x="-28" y="5" width="56" height="121" rx="9" fill="#c3a3ff" opacity=".16"/>
-        <text id="liveLabel" y="26"/>
-        <g font-size="36"><text id="score0" y="71">0</text><text id="score1" y="117">0</text></g>
-      </g>
+      ${[0, 1]
+        .map(
+          (i) => `<g transform="translate(0 ${25 + 53 * i})">
+        <path d="M-168 0H105V51H-168Q-176 51 -176 43V8Q-176 0 -168 0" fill="#f3f1fa"/>
+        <path d="M-168 0H-163V51H-168Q-176 51 -176 43V8Q-176 0 -168 0" fill="${i ? '#ff994a' : '#9d6af2'}"/>
+        <text id="name${i}" x="-147" y="35" text-anchor="start" font-size="27" font-weight="680" fill="#19132b"/>
+        <g class="setTotal">
+          <path d="M43 0H105V51H43Z" fill="#373049"/>
+          <text id="sets${i}" x="73" y="36" font-size="30" font-weight="600" fill="#efe9ff"/>
+        </g>
+        <path d="M105 0H168Q176 0 176 8V43Q176 51 168 51H105Z" fill="#7345c4"/>
+        <text id="score${i}" x="140" y="39" font-size="39" font-weight="790" fill="#fff">0</text>
+      </g>`,
+        )
+        .join('')}
     </g>`,
   )
   const floor = $('surface').querySelector('[clip-path]')

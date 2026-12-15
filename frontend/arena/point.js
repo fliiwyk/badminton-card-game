@@ -97,7 +97,7 @@ function finalScore(stats, names, score, cards, info) {
   score.after(setTable(names, stats.sets), strip, rows, record)
 }
 
-export function revealPoint(modal, summary, names, scores, winner, animate, stats, sets) {
+export function revealPoint(modal, summary, names, scores, winner, animate, stats) {
   const box = modal.querySelector('.paperBox')
   const cards = document.createElement('div')
   cards.id = 'pointCards'
@@ -136,7 +136,6 @@ export function revealPoint(modal, summary, names, scores, winner, animate, stat
   info.append(title, detail)
   content.prepend(result, info)
   if (stats) finalScore(stats, names, result, cards, info)
-  else if (sets) result.after(setTable(names, sets))
   if (!animate || !cards.animate) return
 
   // Project each face from its last position on the table into its final slot.

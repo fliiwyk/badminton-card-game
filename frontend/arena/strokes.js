@@ -45,7 +45,8 @@ export function shot(face, receiver, previous) {
   const end = point(to, receiver)
   const curve = kind === 'slice' ? (start[1] < 377 ? 65 : -65) : 0
   const impact = smash ? 135 : 0
-  return { kind, ...profile, start, end, curve, impact, ms: profile.time + impact }
+  const fire = smash ? (kind === 'winningSmash' || face.winPoint !== undefined ? 2 : 1) : 0
+  return { kind, ...profile, start, end, curve, impact, fire, ms: profile.time + impact }
 }
 
 // Quadratic Bézier, truncated at u using de Casteljau. The guide, the preview,

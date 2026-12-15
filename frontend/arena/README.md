@@ -21,7 +21,7 @@ L’export contient les images, le modèle, les polices et le code du jeu. Il ne
 - **Duel local** fait jouer deux personnes à tour de rôle sur un seul appareil. Le joueur 1 a le camp gauche et le joueur 2 le camp droit. Après un changement de joueur, les deux mains sont masquées. Le nouveau joueur choisit « Voir ma main » pour retrouver ses cartes en bas de l’écran. Le haut montre uniquement les dos de la main adverse.
 - **Entraînement** propose trois exercices avec des distributions préparées à partir des 53 cartes. Chaque défi se termine après une tentative. Le moteur valide l’action suivant les [mêmes règles](../../REGLES.md) qu’en match. Les défis abordent l’amorti, le slice accompagné de Point gagnant et la réponse avec Challenge OUT.
 
-La distribution d’ouverture dure 1,96 seconde. Au clic sur **Set suivant**, les cartes se rassemblent au filet, puis rejoignent les deux mains en 1,52 seconde. Le terrain reste visible. Espace ou Échap permet de passer ces animations. L’option « Réduire les animations » les désactive. Les défis, la reprise et les échanges suivants démarrent directement.
+La distribution d’ouverture dure 1,96 seconde. Entre les sets, la carte du point gagné reste affichée jusqu’au clic sur **Set suivant**. Un bandeau central annonce le vainqueur et le score du set. Les cartes se regroupent au filet, se séparent en deux paquets, se mélangent puis rejoignent les deux mains en 1,92 seconde. Le titre **Deuxième set** ou **Set décisif** apparaît avant le service. Espace ou Échap permet de passer chaque animation. Avec « Réduire les animations », le résultat du set figure directement sous celui du point. Les défis, la reprise et les échanges suivants démarrent directement.
 
 Le bouton Collection ouvre le Smash de la page 14. Les flèches permettent ensuite de parcourir les 53 cartes. Pendant un échange, cliquer sur le dernier coup donne accès aux réponses possibles et à l’historique.
 
@@ -39,9 +39,9 @@ Les trois niveaux suivent les mêmes règles. L’ordinateur connaît sa main, l
 
 ## Tableau des sets et bilan
 
-En solo et en duel, le premier à remporter deux sets gagne. Le tableau affiche les points de chaque set et le total des sets gagnés. À chaque nouveau set, le vainqueur du précédent sert à 0–0 avec une nouvelle distribution de sept cartes par joueur.
+En solo et en duel, le premier à remporter deux sets gagne. Pendant le jeu, les noms et le nombre de sets remportés apparaissent à gauche des points en cours. L’en-tête rappelle l’objectif de points. Ouvrez la pause ou le bilan pour consulter les scores de tous les sets. À chaque nouveau set, le vainqueur du précédent sert à 0–0 avec une nouvelle distribution de sept cartes par joueur.
 
-Le tableau annonce **Volant de set** ou **Volant de match** selon que le prochain point permet de conclure le premier ou le deuxième set du joueur concerné. À 6–6, 14–14 ou 20–20 selon le format, le jeu continue jusqu’à deux points d’écart. À 29–29, le **Point décisif** attribue le set au premier à 30.
+L’écran de fin d’échange annonce **Volant de set** ou **Volant de match** selon que le prochain point permet de conclure le premier ou le deuxième set du joueur concerné. À 6–6, 14–14 ou 20–20 selon le format, le jeu continue jusqu’à deux points d’écart. À 29–29, le **Point décisif** attribue le set au premier à 30.
 
 Pendant les volants de match et les égalités de fin de partie, le parquet s’assombrit, les lignes restent claires et la musique devient plus sourde.
 
@@ -79,7 +79,7 @@ Un clic ou Espace passe le ralenti, Échap le met en pause. Si WebGL 2 manque ou
 
 La scène reconstitue la décision de la carte. La frappe contestée détermine l’inclinaison et la rotation du volant. La position de l’empreinte est illustrative. Le moteur, les zones du jeu papier et la trajectoire sur le plateau restent inchangés.
 
-La carte spéciale Smash gagnant n’a pas de zone imprimée. Son animation part de la réception et vise le mi-court en face, sans ajouter de zone au moteur.
+Une traînée de flammes suit les plumes pendant le smash. La carte spéciale **Smash gagnant** et la combinaison **Smash + Point gagnant** produisent une flamme plus longue et un souffle stéréo dans le sens du vol. Les deux peuvent toujours être contrées par un Challenge OUT. La carte spéciale Smash gagnant n’a pas de zone imprimée. Son animation part de la réception et vise le mi-court en face, sans ajouter de zone au moteur.
 
 La version hors ligne embarque neuf frappes extraites du [point décisif de Kaja Stanković, filmé par le Badminton klub Ljubljana](https://commons.wikimedia.org/wiki/File:Zmagovalna_to%C4%8Dka_Kaje_Stankovi%C4%87_za_tretji_naslov_slovenske_prvakinje.webm) sous [licence CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Les extraits sont découpés, filtrés et équilibrés. Les frappes gardent leur hauteur originale et la résonance de la salle. Pour le slice, deux de ces contacts sont retravaillés afin de faire entendre le frottement sur le cordage. Les [bruits de cartes de Kenney](https://kenney.nl/assets/casino-audio) sont sous licence CC0. Les [crédits complets](media/sounds/credits.txt) figurent aussi dans Règles du jeu → Licences.
 

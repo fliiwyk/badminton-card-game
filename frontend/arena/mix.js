@@ -9,6 +9,28 @@ export function liftStroke(input, output, smash) {
   }
 }
 
+// A short sweep of air behind the recorded string impact. The filter opens
+// as the shuttle passes the net and closes before it reaches the floor.
+export function fillSmashAir(data, rate) {
+  let seed = 7521,
+    low = 0,
+    high = 0,
+    body = 0
+  for (let i = 0; i < data.length; i++) {
+    const u = i / data.length
+    const t = i / rate
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    const noise = seed / 2147483648 - 1
+    const peak = Math.exp(-(((u - 0.39) / 0.19) ** 2))
+    high += (1 - Math.exp((-2 * Math.PI * (940 + 3200 * peak)) / rate)) * (noise - high)
+    low += (1 - Math.exp((-2 * Math.PI * 355) / rate)) * (high - low)
+    body += (1 - Math.exp((-2 * Math.PI * 102) / rate)) * (low - body)
+    const pressure = Math.sin(2 * Math.PI * (148 * t - 96 * t * t)) * Math.exp(-12 * t)
+    const air = (high - low) * 0.48 + (low - body) * 2.4 + body * 1.7
+    data[i] = Math.tanh(air + pressure) * Math.sin(Math.PI * u) ** 2 * (1.2 - u)
+  }
+}
+
 export function musicLevel(volume, reviewing, deciding = false) {
   // Courtside Cards measures −15.2 LUFS. At 45%, aim for −36.8 behind play.
   return reviewing ? 0 : Math.min(100, Math.max(0, volume)) * 0.00185 * (deciding ? 0.68 : 1)

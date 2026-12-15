@@ -4,6 +4,20 @@ import { cards, newGame, play, step, computer } from '../src/game/engine'
 import { dealLesson } from './lessons.js'
 import { matchClock, matchPoint, matchPointLabel, matchStats, scoreState } from './result.js'
 import { musicLevel } from './mix.js'
+import { setResult, titleOpacity } from './interval.js'
+
+test('Le bandeau présente le vainqueur en premier sans inverser le tableau des sets', () => {
+  const points = Object.freeze([14, 16])
+  const title = setResult(1, 'Ordinateur', points, 1)
+  assert.equal(title.title, 'Premier set remporté par l’ordinateur')
+  assert.deepEqual(title.points, [16, 14])
+  assert.equal(setResult(1, 'Vous', [7, 4], 0).title, 'Premier set remporté par vous')
+  assert.equal(setResult(2, 'Joueur 1', [30, 29], 0).title, 'Deuxième set remporté par le joueur 1')
+  assert.equal(setResult(2, 'Joueur 2', points, 1).title, 'Deuxième set remporté par le joueur 2')
+  assert.equal(titleOpacity(-0.4), 0)
+  assert.equal(titleOpacity(0.5), 1)
+  assert.equal(titleOpacity(0.93), 0)
+})
 
 test('Chaque format annonce les volants de match des deux côtés avant le point décisif', () => {
   for (const goal of [7, 15, 21]) {

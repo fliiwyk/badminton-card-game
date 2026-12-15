@@ -1,9 +1,10 @@
 import { cardName, nameOf } from '../gymnase/artwork'
 import { startDeal } from './deal'
+import { setBanner, setResult } from './interval'
 import { prepareReview, startReview } from './review'
 import { mount } from './skin'
 import { describePoint, revealPoint } from './point'
-import { matchClock, matchPointLabel, matchStats, pointCaption, scoreState } from './result'
+import { matchClock, matchPointLabel, matchStats, scoreState } from './result'
 import { setTable } from '../gymnase/sets'
 import { difficultyPicker } from '../gymnase/difficulty'
 import { levels } from '../src/game/opponent'
@@ -150,10 +151,13 @@ function layout() {
   pose('mat', `translate(0 ${floorEnd - 652})`)
   const headerCenter = tall ? 96 : 60
   const cluster = tall ? 305 : narrow ? 173 : Math.min(boardWidth * 0.147, 287)
-  const scoreScale = tall ? 1.34 : narrow ? 0.76 : 0.83
+  const scoreScale = tall ? 1.4 : narrow ? 0.84 : 0.86
   const toolScale = tall ? 1.42 : narrow ? 0.91 : 1
   const uiX = 1600 - start - cluster
-  pose('score', `translate(${start + cluster} ${headerCenter - 66 * scoreScale}) scale(${scoreScale})`)
+  pose(
+    'score',
+    `translate(${start + 176 * scoreScale + (tall ? 24 : 34)} ${headerCenter - 65 * scoreScale}) scale(${scoreScale})`,
+  )
   pose(
     'mark',
     `translate(${uiX - 98 * toolScale} ${headerCenter - 26 * toolScale}) scale(${toolScale * 0.81})`,
@@ -195,7 +199,7 @@ function layout() {
   })
   // Keep the current frame anchored to the table even when paused.
   if ($('prevName').textContent) sizeLast()
-  opening?.resize()
+  opening?.resize?.()
   if (waiting?.render) waiting.render(Math.min(1, waiting.elapsed / waiting.ms))
   court.repaint()
 }
@@ -268,15 +272,7 @@ function updateBoard({
   const index = setNumber(game) - 1
   const wins = setWins(phase === 'point' ? game.sets : game.sets.slice(0, index))
   stage.dataset.match = side
-  $('matchCaption').textContent = pointCaption(side, wins).toUpperCase()
-  $('setColumns').setAttribute('display', training() ? 'none' : 'inline')
-  pose('liveSet', 'translate(' + (training() ? 77 : -18 + index * 61) + ' 0)')
-  $('liveLabel').textContent = training() ? 'PTS' : 'S' + (index + 1)
-  for (let i = 0; i < 3; i++) {
-    $('setColumn' + i).setAttribute('display', i === index ? 'none' : 'inline')
-    $('past' + i + 'a').textContent = game.sets[i]?.[0] ?? '–'
-    $('past' + i + 'b').textContent = game.sets[i]?.[1] ?? '–'
-  }
+  $('score').classList.toggle('practice', training())
   const progress = training() ? '' : 'Set ' + (index + 1) + '. Sets gagnés ' + wins.join(' à ') + '.'
   $('board').setAttribute(
     'aria-label',
@@ -284,12 +280,11 @@ function updateBoard({
   )
   scores.forEach((value, i) => {
     $('name' + i).textContent = player[i]
-    $('name' + i).setAttribute('font-size', player[i].length > 8 ? '24' : '26')
     $('sets' + i).textContent = wins[i]
     $('score' + i).textContent = value
   })
   $('goal').textContent = training() ? lesson + 1 : game.goal
-  $('goal').nextElementSibling.textContent = training() ? ' / 3  ·  DÉFI' : ' PTS'
+  $('goal').nextElementSibling.textContent = training() ? ' / 3' : ' PTS'
   const name = nameOf(top)
   $('prevName').textContent = name
   table.show(top)
@@ -641,7 +636,8 @@ function openSet() {
     table.arrange()
   }
   message('')
-  opening = startDeal(stage, game.top.id, cue, serve, game.sets.length > 0)
+  const next = game.sets.length ? (game.sets.length === 1 ? 'Deuxième set' : 'Set décisif') : ''
+  opening = startDeal(stage, game.top.id, cue, serve, next)
   schedule(opening.ms, opening.finish, opening.render)
 }
 function selectCard(id, drop) {
@@ -754,12 +750,13 @@ function showPoint(animate = false) {
     endSet = game.phase === 'set',
     wins = setWins(game.sets)
   let title = won ? 'Point pour vous !' : 'Point pour l’ordinateur'
-  if (endSet) title = won ? 'Set gagné !' : 'Set perdu'
   if (over) title = won ? 'Victoire !' : 'Défaite'
   if (local()) {
     const name = player[game.server]
-    title = over ? name + ' gagne !' : (endSet ? 'Set' : 'Point') + ' pour le ' + name.toLowerCase()
+    title = over ? name + ' gagne !' : 'Point pour le ' + name.toLowerCase()
   }
+  const result = endSet && setResult(game.sets.length, player[game.server], game.scores, game.server)
+  if (endSet) title = won && !local() ? 'Point gagné !' : 'Point gagné par ' + result.who
   panel('point', title)
   modal.toggleAttribute('data-set', endSet)
 
@@ -768,13 +765,19 @@ function showPoint(animate = false) {
     const line = add('div', '')
     line.className = 'nextServe'
     if (side) add('strong', matchPointLabel(side, player, wins), line)
-    if (endSet) add('strong', game.sets.length === 2 ? 'Set décisif' : 'Deuxième set', line)
+    if (endSet && reduced) add('strong', result.title, line)
     const server = local() ? player[game.server] + ' sert' : won ? 'Vous servez' : 'L’ordinateur sert'
-    line.append(server + (endSet ? ' en premier.' : ' au prochain échange.'))
+    line.append(server + (endSet ? ' au début du prochain set.' : ' au prochain échange.'))
   }
-  const next = button(over ? 'Revanche' : endSet ? 'Set suivant' : 'Échange suivant', () =>
-    over ? fresh(game.goal) : submit({ type: 'next' }),
-  )
+  const next = button(over ? 'Revanche' : endSet ? 'Set suivant' : 'Échange suivant', () => {
+    if (over) return fresh(game.goal)
+    const proceed = () => submit({ type: 'next' })
+    if (!endSet || reduced) return proceed()
+    closePanel(false)
+    message('')
+    opening = setBanner(stage, result, cue, proceed)
+    schedule(opening.ms, opening.finish, opening.render)
+  })
   if (over) {
     const actions = add('div', '')
     actions.className = 'finalActions'
@@ -785,7 +788,7 @@ function showPoint(animate = false) {
     modal,
     describePoint(game, player),
     player,
-    over || endSet ? wins : game.scores,
+    over ? wins : game.scores,
     game.server,
     animate === true && !reduced,
     over
@@ -797,7 +800,6 @@ function showPoint(animate = false) {
           sets: game.sets,
         }
       : null,
-    endSet ? game.sets : null,
   )
   next.focus({ preventScroll: true })
 }

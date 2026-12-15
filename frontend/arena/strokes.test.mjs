@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { cards } from '../src/game/engine'
 import { position } from '../src/game/layout'
 import { pose, route, shot } from './strokes.js'
+import { flamePose } from './flame.js'
+import { fillSmashAir } from './mix.js'
 
 function checkZone(frame, zone, side) {
   const pos = position(zone, side)
@@ -73,4 +75,41 @@ test('Challenge OUT fige le dernier tracé et le Smash gagnant ne modifie aucune
   assert.deepEqual(shot(cards[49][0], 0, playedSmash).challenged, visual)
   assert.equal(shot(cards[51][0], 0).ms, 0)
   assert.equal(shot(cards[52][0], 1).ms, 0)
+})
+
+test('Flammes uniquement en vol, dans les deux sens, plus grandes pour les deux smashs gagnants', () => {
+  const smash = cards[12][0]
+  for (const side of [0, 1]) {
+    const simple = shot(smash, side)
+    const combo = shot({ ...smash, winPoint: 46 }, side)
+    const special = shot(cards[53][0], side, cards[10][0])
+    assert.deepEqual(pose(simple, 0.42), pose(combo, 0.42))
+    for (const stroke of [simple, combo, special]) {
+      assert.equal(flamePose(stroke, pose(stroke, 0)), null)
+      assert.equal(flamePose(stroke, pose(stroke, stroke.time / stroke.ms)), null)
+      assert.equal(flamePose(stroke, pose(stroke, 1)), null)
+      const frame = pose(stroke, 0.32)
+      const trail = flamePose(stroke, frame)
+      assert.ok(trail.length <= Math.hypot(frame.x - stroke.start[0], frame.y - stroke.start[1]) - 18)
+      if (stroke === simple) assert.ok(trail.length < 100 && trail.width < 1)
+      else assert.ok(trail.length > 170 && trail.width > 1)
+    }
+    for (const face of Object.values(cards)
+      .flat()
+      .filter((f) => f.from && f.move !== 'smash')) {
+      const other = shot({ ...face, winPoint: 46 }, side)
+      assert.equal(flamePose(other, pose(other, 0.4)), null)
+    }
+  }
+})
+
+test('Le souffle du smash laisse passer la frappe et se tait à la réception', () => {
+  for (const rate of [44100, 48000]) {
+    const data = new Float32Array(Math.round(rate * 0.385))
+    fillSmashAir(data, rate)
+    const peak = (part) => part.reduce((m, v) => Math.max(m, Math.abs(v)), 0)
+    assert.ok(peak(data) > 0.3 && peak(data) < 1)
+    assert.ok(peak(data.slice(0, rate * 0.014)) < 0.02)
+    assert.ok(peak(data.slice(-rate * 0.014)) < 0.02)
+  }
 })
