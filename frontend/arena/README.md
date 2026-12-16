@@ -21,21 +21,27 @@ La version web charge les ressources séparément avec des noms de fichiers vers
 
 ## Jouer à distance
 
-Ouvrir [Jouer en ligne](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#en-ligne), saisir un pseudo puis choisir la visibilité, les points par set et la face du jeton. Le match commence dès que le deuxième joueur entre.
+Ouvrir [Jouer en ligne](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#en-ligne), saisir un pseudo puis choisir la visibilité et les points par set. À l’arrivée du deuxième joueur, le serveur désigne au hasard celui qui choisit la couleur du jeton. Son adversaire reçoit la face opposée. Le serveur lance le jeton une seule fois après le choix.
 
 - **Privé** est le choix initial. Envoyer le lien ou le code de 12 caractères uniquement à l'invité. Toute personne disposant de cette invitation peut prendre la place libre.
 - **Public** fait apparaître le match dans la liste. Une partie en cours y reste visible avec la mention « Complet ». Les deux joueurs voient chacun leur main et le même tirage.
-- Après un point, les deux joueurs valident la suite. Actualiser le même onglet permet de retrouver sa place via `sessionStorage`. Une partie en cours expire après 30 minutes sans action. Quitter via le menu ferme la partie pour les deux joueurs.
+- Après un point, les deux joueurs valident la suite. Actualiser le même onglet permet de retrouver sa place via `sessionStorage`. Quitter via le menu ferme la partie pour les deux joueurs. Si un appareil se déconnecte ou passe en arrière-plan, la place est conservée pendant 25 secondes après le dernier signe de présence. Le contrôle continue pendant la pause, les animations et les résultats des échanges. Une partie sans action de jeu expire aussi au bout de 30 minutes.
+- **Chat** ouvre la discussion du match en haut à droite. Les deux joueurs peuvent écrire, utiliser trois réactions rapides ou masquer les messages. La limite est de 160 caractères par message. Le serveur conserve les 24 derniers messages de la partie, effacés au dernier point, au départ d’un joueur ou à la purge du match expiré. L’aide se trouve dans le menu de pause.
 
 ## Modes locaux
 
 - **Jouer en solo** lance un match en deux sets gagnants de 7, 15 ou 21 points contre l’ordinateur. La distribution est aléatoire.
+- **Jouer en solo → Carrière** donne accès aux cinq étapes définies dans `career.js`. Valmont, la coupe régionale, le championnat national, l’Open international et le championnat du monde se jouent en deux sets gagnants. Les adversaires passent du niveau débutant au niveau expert et les sets de 7 à 21 points. Seule la première victoire sur chaque étape est enregistrée, dans `badminton-career-v1` sur cet appareil. Un match en cours ne reprend pas après fermeture.
 - **Duel local** fait jouer deux personnes à tour de rôle sur un seul appareil. Le joueur 1 a le camp gauche et le joueur 2 le camp droit. Après un changement de joueur, les deux mains sont masquées. Le nouveau joueur choisit « Voir ma main » pour retrouver ses cartes en bas de l’écran. Le haut montre uniquement les dos de la main adverse.
 - **Entraînement** propose trois exercices avec des distributions préparées à partir des 53 cartes. Chaque défi se termine après une tentative. Le moteur valide l’action suivant les [mêmes règles](../../REGLES.md) qu’en match. Les défis abordent l’amorti, le slice accompagné de Point gagnant et la réponse avec Challenge OUT.
 
+## Couleurs du club
+
+Les réglages et la pause proposent quatre thèmes, violet, rouge, bleu et jade. Le thème est mémorisé par appareil. Il modifie le menu, les dos, le logo et l’habillage du score. Les couleurs du jeton et des rectos conservent leur signification.
+
 ## Tirage au sort
 
-Avant la distribution, choisissez **Violet** (volant) ou **Orange** (raquette). En duel, le joueur 1 choisit. Si le jeton retombe sur la couleur choisie, ce joueur sert. Sinon, son adversaire sert. Le service part automatiquement. En duel, le jeu passe donc la main au réceptionneur. Un nouveau tirage est proposé à chaque revanche. Le tirage ne s’applique ni aux entraînements, ni aux reprises, ni aux changements de set.
+Avant la distribution, choisissez **Violet** (volant) ou **Orange** (raquette). En duel local, le joueur 1 choisit. Si le jeton retombe sur la couleur choisie, ce joueur sert. Sinon, son adversaire sert. Le service part automatiquement. En duel local, le jeu passe donc la main au réceptionneur. Un nouveau tirage est proposé à chaque revanche. Le tirage ne s’applique ni aux entraînements, ni aux reprises, ni aux changements de set.
 
 La touche Échap permet de revenir au choix du format avant de lancer le jeton. Après le lancer, la face et le serveur restent affichés pendant 1,8 seconde. « Réduire les animations » affiche directement ce résultat.
 
@@ -63,7 +69,7 @@ L’écran de fin d’échange annonce **Volant de set** ou **Volant de match** 
 
 À la première égalité décisive de chaque set (6–6, 14–14 ou 20–20), **Moneytime** affiche le score et rappelle les deux points d’écart avant le récapitulatif du point. L’annonce dure 2,54 secondes, ou 1,8 seconde sans mouvement si les animations sont réduites. Espace ou Échap permet de la passer. Le temps de jeu reprend au service. Les rangées de lumières violettes et orange restent aux deux extrémités du terrain pendant la prolongation. À 29–29, seul le rappel du point décisif s’applique.
 
-Le bilan conserve les cartes décisives et compare les deux joueurs. Chaque segment sous le score représente un point dans l’ordre du match, en violet pour le camp gauche ou en orange pour le camp droit. Survolez un segment pour retrouver le score à cet instant.
+Le bilan conserve les cartes décisives et compare les deux joueurs. Chaque segment sous le score représente un point dans l’ordre du match, dans la couleur du thème pour le camp gauche ou en orange pour le camp droit. Survolez un segment pour retrouver le score à cet instant. Sélectionnez Match ou un set pour comparer les statistiques et isoler les points de la période. Les smashs décisifs comprennent les smashs non retournés, même sans carte bonus. Les fautes de service sont comptées du côté du serveur.
 
 - Les coups comprennent les services, les frappes techniques et le Smash gagnant. Le plus long échange se mesure en coups. Les pioches, le Joker et les décisions d’arbitrage ne sont pas des frappes.
 - Une combinaison avec Point gagnant compte pour un seul coup. Le bilan crédite un point gagnant si la combinaison ou le Smash gagnant aboutissent. Un Challenge OUT réussi crédite uniquement le joueur qui a contesté le coup.
@@ -149,6 +155,7 @@ Pour simuler le serveur avec Wrangler 4 installé, exécuter depuis `frontend` a
 
 ```sh
 wrangler d1 execute DB --local --config arena/hosted/dist/server/wrangler.json --file arena/online/drizzle/0000_superb_warbound.sql
+wrangler d1 execute DB --local --config arena/hosted/dist/server/wrangler.json --file arena/online/drizzle/0001_presence_chat.sql
 wrangler dev --local --config arena/hosted/dist/server/wrangler.json
 ```
 

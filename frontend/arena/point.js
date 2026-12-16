@@ -46,7 +46,7 @@ export function describePoint(game, names) {
 }
 
 function finalScore(stats, names, score, cards, info) {
-  const { mode, goal, time, hits, winners, outs, points, longest } = stats
+  const { mode, goal, time, points, breakdown } = stats
   cards.setAttribute('role', 'group')
   cards.setAttribute('aria-label', 'Dernier point')
   cards.append(info)
@@ -66,6 +66,7 @@ function finalScore(stats, names, score, cards, info) {
     tally[p]++
     const mark = document.createElement('span')
     mark.dataset.side = p
+    mark.dataset.set = set + 1
     mark.title = 'Set ' + (set + 1) + ' · ' + names[p] + ' · ' + tally.join(' – ')
     if (tally.every((v, i) => stats.sets[set][i] === v)) {
       tally = [0, 0]
@@ -84,17 +85,38 @@ function finalScore(stats, names, score, cards, info) {
     line.innerHTML = `<b>${values[0]}</b><span>${label}</span><b>${values[1]}</b>`
     rows.append(line)
   }
-  row(
-    hits[0] + hits[1] + ' coups joués',
-    hits,
-    'Services compris. Un coup avec Point gagnant compte une seule fois.',
-  )
-  row('Points gagnants', winners, 'Combinaisons gagnantes non contrées et Smash gagnant')
-  row('Challenges OUT', outs, 'Challenges OUT réussis')
   const record = document.createElement('div')
   record.className = 'rallyRecord'
-  record.innerHTML = `Plus long échange · <b>${longest} coup${longest > 1 ? 's' : ''}</b>`
-  score.after(setTable(names, stats.sets), strip, rows, record)
+  const tabs = document.createElement('div')
+  tabs.className = 'statPeriod'
+  tabs.setAttribute('role', 'group')
+  tabs.setAttribute('aria-label', 'Statistiques du match ou par set')
+  rows.setAttribute('aria-live', 'polite')
+  function show(index) {
+    const { hits, winners, outs, longest, smashes, faults } = index === 0 ? stats : breakdown[index - 1]
+    Array.from(tabs.children).forEach((tab, i) => tab.setAttribute('aria-pressed', String(index === i)))
+    for (const mark of strip.children)
+      mark.style.opacity = index && Number(mark.dataset.set) !== index ? '0.18' : '1'
+    rows.replaceChildren()
+    row(
+      hits[0] + hits[1] + ' coups joués',
+      hits,
+      'Services compris. Un coup avec Point gagnant compte une seule fois.',
+    )
+    row('Points gagnants', winners, 'Combinaisons gagnantes non contrées et Smash gagnant')
+    row('Smashs décisifs', smashes, 'Smashs ayant remporté l’échange, avec ou sans bonus')
+    row('Challenges OUT', outs, 'Challenges OUT réussis')
+    row('Fautes de service', faults, 'Fautes commises au service')
+    record.innerHTML = `Plus long échange · <b>${longest} coup${longest > 1 ? 's' : ''}</b>`
+  }
+  for (let i = 0; i <= breakdown.length; i++) {
+    const tab = document.createElement('button')
+    tab.textContent = i ? 'Set ' + i : 'Match'
+    tab.onclick = () => show(i)
+    tabs.append(tab)
+  }
+  show(0)
+  score.after(setTable(names, stats.sets), strip, tabs, rows, record)
 }
 
 export function revealPoint(modal, summary, names, scores, winner, animate, stats) {

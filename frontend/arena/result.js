@@ -50,7 +50,9 @@ export function matchPointLabel(side, names, wins) {
 export function matchStats(history) {
   const hits = [0, 0],
     winners = [0, 0],
-    outs = [0, 0]
+    outs = [0, 0],
+    smashes = [0, 0],
+    faults = [0, 0]
   const points = []
   let length = 0,
     longest = 0,
@@ -61,6 +63,9 @@ export function matchStats(history) {
     if (move === 'point') {
       if (last?.player === player) {
         if (last.move === 'calledOut') outs[player]++
+        if (last.move === 'winningSmash' || last.move === 'smash') smashes[player]++
+        // The receiving player plays Faute de service against the server.
+        if (last.move === 'serveOut') faults[1 - player]++
         if (last.winPoint !== undefined || last.move === 'winningSmash') winners[player]++
       }
       points.push(player)
@@ -75,7 +80,22 @@ export function matchStats(history) {
     }
     last = entry
   }
-  return { hits, winners, outs, points, longest }
+  return { hits, winners, outs, smashes, faults, points, longest }
+}
+
+// Only point entries carry the set number. The service and any intervening
+// strokes belong to the same set as the point that closes that rally.
+export function setStats(history) {
+  const logs = []
+  let start = 0
+  history.forEach((entry, index) => {
+    if (entry.move !== 'point') return
+    const set = entry.set - 1
+    logs[set] ??= []
+    logs[set].push(...history.slice(start, index + 1))
+    start = index + 1
+  })
+  return logs.map(matchStats)
 }
 
 // One monotonic timer per match. Opening a second panel, resizing the

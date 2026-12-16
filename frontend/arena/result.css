@@ -467,3 +467,18 @@
   }
   .tieRule { font-size: max(16px, 5vw); }
 }
+#modal[data-final] .statPeriod {
+ display:flex; gap:4px; background:#09051366; padding:3px; border-radius:12px;
+}
+#modal[data-final] #content .statPeriod button {
+ flex:1; margin:0; border:0; padding:6px 0; min-height:32px; border-radius:10px;
+ background:transparent; color:var(--dim); font-size:clamp(14px,1.9dvh,17px);
+}
+#modal[data-final] #content .statPeriod button[aria-pressed='true']{
+ color:white; background:var(--accent,#7345c4);
+}
+#modal[data-final] .pointStrip span {transition: opacity .16s}
+#modal[data-final] .figures {gap:3px}
+#modal[data-final] .figures span {font-size:clamp(14px,1.9dvh,17px)}
+#modal[data-final] #content {gap:clamp(5px,.9dvh,12px)}
+#modal[data-final] .finalActions:has(> :only-child){grid-template-columns:1fr}

@@ -3,6 +3,8 @@ import { formats, newGame, step } from '../../src/game/engine'
 // One D1 row owns a table. Only this module has both hands and the draw order.
 const minute = 60_000
 const lifetime = 30 * minute
+// A refresh or a short Wi-Fi handover should not cost a player their seat.
+const grace = 25_000
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const codePattern = /^[A-HJ-NP-Z2-9]{12}$/
 const pickCode = () =>
@@ -74,8 +76,11 @@ function view(row, seat, since) {
     revision,
     accepted: ready === seat + 1,
   }
-  if (status === 'open' || revision === since) return room
-  const { game, frames, choice, face } = JSON.parse(row.data)
+  if (status === 'open') return room
+  room.chat = JSON.parse(row.messages)
+  if (revision === 0) return { ...room, picker: JSON.parse(row.data).picker }
+  if (revision === since) return room
+  const { game, frames, choice, face, picker } = JSON.parse(row.data)
   const frame = frames.find((f) => f.revision === since + 1) ?? frames.at(-1)
   // Rotate the table for the guest. The card zones are relative to the hitter.
   const sides = (pair) => (seat ? [pair[1], pair[0]] : pair)
@@ -88,6 +93,7 @@ function view(row, seat, since) {
   return {
     ...room,
     choice,
+    picker,
     face,
     revision: frame.revision,
     action: frame.action,
@@ -110,23 +116,26 @@ function view(row, seat, since) {
 
 async function handle(db, input, now) {
   const { op, code, since } = input
+  if (['create', 'join'].includes(op) && input.protocol !== 2)
+    fail(409, 'Actualisez la page pour accéder au nouveau tirage au sort.')
   const query = (sql, ...args) => db.prepare(sql).bind(...args)
   if (op === 'list') {
     const { results } = await query(
       `SELECT host, guest, goal, status, CASE WHEN status = 'open' THEN code END AS code
        FROM matches WHERE hidden = 0 AND
-       ((status = 'open' AND updated > ?) OR (status = 'live' AND updated > ?))
+       ((status = 'open' AND updated > ?) OR (status = 'live' AND updated > ? AND min(host_seen, guest_seen) > ?))
        ORDER BY status DESC, updated DESC LIMIT 50`,
       now - minute,
       now - lifetime,
+      now - grace,
     ).all()
     return { matches: results }
   }
   const key = await hash(input.token)
   if (op === 'create') {
     const host = nameOf(input.name)
-    if (!formats.includes(input.goal) || typeof input.private !== 'boolean' || ![0, 1].includes(input.choice))
-      fail(400, 'Choisissez un format, une visibilité et une couleur.')
+    if (!formats.includes(input.goal) || typeof input.private !== 'boolean')
+      fail(400, 'Choisissez un format et une visibilité.')
     await db.batch([
       query('DELETE FROM matches WHERE updated <= ?', now - lifetime),
       query(
@@ -138,44 +147,44 @@ async function handle(db, input, now) {
         Number(input.private),
         input.goal,
         now,
-        JSON.stringify({ choice: input.choice }),
+        '{}',
       ),
     ])
     return view(await query('SELECT * FROM matches WHERE host_key=?', key).first(), 0)
   }
   if (typeof code !== 'string' || !codePattern.test(code)) fail(400, 'Vérifiez les 12 caractères du code.')
-  if (!['join', 'watch', 'move', 'leave'].includes(op)) fail(400, 'Demande inconnue.')
+  if (!['join', 'watch', 'move', 'leave', 'choose', 'chat'].includes(op)) fail(400, 'Demande inconnue.')
   for (let attempt = 0; attempt < 3; attempt++) {
     // Unchanged polls only need metadata. Never return the raw row.
     const row = await query(
-      `SELECT code,host,guest,host_key,guest_key,hidden,goal,updated,status,revision,ready,
-      CASE WHEN revision = ? THEN NULL ELSE data END AS data FROM matches WHERE code=? AND updated>?`,
+      `SELECT code,host,guest,host_key,guest_key,hidden,goal,updated,status,revision,ready,host_seen,guest_seen,messages,
+      CASE WHEN revision > 0 AND revision = ? THEN NULL ELSE data END AS data FROM matches WHERE code=? AND updated>?`,
       op === 'watch' && Number.isInteger(since) ? since : -1,
       code,
       now - lifetime,
     ).first()
-    if (!row) fail(410, 'Ce match a été fermé ou a expiré.')
+    if (!row) fail(410, 'Match fermé par votre adversaire ou expiré.')
     const seat = row.host_key === key ? 0 : row.guest_key === key ? 1 : -1
     if (op === 'join') {
       if (seat >= 0) return view(row, seat)
       if (row.status !== 'open') fail(409, 'Ce match est déjà complet.')
       if (now - row.updated > minute) fail(410, 'La personne qui a créé le match est déconnectée.')
       const guest = nameOf(input.name)
-      const { choice } = JSON.parse(row.data)
-      const face = crypto.getRandomValues(new Uint8Array(1))[0] & 1
-      const game = newGame(row.goal, false, choice === face ? 0 : 1)
-      const data = JSON.stringify({ choice, face, game, frames: [snapshot(game, 1, null)] })
+      const picker = crypto.getRandomValues(new Uint8Array(1))[0] & 1
+      const data = JSON.stringify({ picker })
       const result = await query(
-        `UPDATE matches SET guest=?,guest_key=?,status='live',updated=?,revision=1,data=?
+        `UPDATE matches SET guest=?,guest_key=?,status='live',updated=?,host_seen=?,guest_seen=?,data=?
         WHERE code=? AND status='open'`,
         guest,
         key,
+        now,
+        now,
         now,
         data,
         code,
       ).run()
       if (!result.meta.changes) continue
-      return view({ ...row, guest, status: 'live', revision: 1, data }, 1)
+      return view({ ...row, guest, status: 'live', data }, 1)
     }
     if (seat < 0) fail(403, 'Cette place n’est plus disponible.')
     if (op === 'leave') {
@@ -183,15 +192,76 @@ async function handle(db, input, now) {
       await query("DELETE FROM matches WHERE code=? AND status!='done'", code).run()
       return { closed: true }
     }
+    const playing = row.status === 'live'
+    const mine = seat === 0 ? 'host_seen' : 'guest_seen'
+    const other = seat === 0 ? 'guest_seen' : 'host_seen'
+    if (playing) {
+      // Neither a late move nor a background tab can revive an expired table.
+      if (Math.min(row.host_seen, row.guest_seen) <= now - grace) {
+        const closed = await query(
+          "DELETE FROM matches WHERE code=? AND status='live' AND min(host_seen,guest_seen)<=?",
+          code,
+          now - grace,
+        ).run()
+        if (!closed.meta.changes) continue
+        fail(410, 'Match terminé après 25 secondes de déconnexion.')
+      }
+      if (now - row[mine] >= 3500) {
+        await query(`UPDATE matches SET ${mine}=? WHERE code=? AND ${mine}<?`, now, code, now).run()
+      }
+    }
     if (op === 'watch') {
       if (row.status === 'open' && now - row.updated > 20_000)
         await query('UPDATE matches SET updated=? WHERE code=? AND updated=?', now, code, row.updated).run()
+      const answer = view(row, seat, input.presenceOnly ? row.revision : since)
+      if (playing && now - row[other] > 10_000) answer.away = Math.ceil((grace - now + row[other]) / 1000)
+      return answer
+    }
+    if (row.status === 'done' && op === 'move' && Number.isInteger(since) && since < row.revision)
       return view(row, seat, since)
+    if (!playing) fail(409, 'La partie n’est pas en cours.')
+    if (op === 'choose') {
+      const { picker } = JSON.parse(row.data)
+      if (seat !== picker) fail(403, 'Votre adversaire choisit sa couleur.')
+      const choice = input.choice
+      if (![0, 1].includes(choice)) fail(400, 'Choisissez une couleur.')
+      if (row.revision > 0) return view(row, seat)
+      const face = crypto.getRandomValues(new Uint8Array(1))[0] & 1
+      const game = newGame(row.goal, false, choice === face ? picker : 1 - picker)
+      const data = JSON.stringify({ picker, choice, face, game, frames: [snapshot(game, 1, null)] })
+      const result = await query(
+        "UPDATE matches SET updated=?, revision=1, data=? WHERE code=? AND status='live' AND revision=0",
+        now,
+        data,
+        code,
+      ).run()
+      if (!result.meta.changes) continue
+      return view({ ...row, revision: 1, data }, seat)
+    }
+    if (!row.revision) fail(409, 'Attendez le tirage au sort.')
+    if (op === 'chat') {
+      const text =
+        typeof input.text === 'string'
+          ? input.text.replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, ' ').trim()
+          : ''
+      if (!text || text.length > 160) fail(400, 'Saisissez un message de 1 à 160 caractères.')
+      const messages = JSON.parse(row.messages)
+      const last = messages.findLast((m) => m.seat === seat)
+      if (last && now - last.at < 900) fail(429, 'Attendez une seconde avant de renvoyer un message.')
+      const id = (messages.at(-1)?.id ?? 0) + 1
+      const chat = [...messages.slice(-23), { id, seat, text, at: now }]
+      const result = await query(
+        "UPDATE matches SET messages=? WHERE code=? AND status='live' AND messages=?",
+        JSON.stringify(chat),
+        code,
+        row.messages,
+      ).run()
+      if (!result.meta.changes) continue
+      return { chat }
     }
     // A retry after a lost response retrieves the committed transition.
     if (!Number.isInteger(since) || since < 1 || since > row.revision) fail(409, 'Actualisez la partie.')
     if (row.revision !== since) return view(row, seat, since)
-    if (row.status !== 'live') fail(409, 'La partie n’est pas en cours.')
     const data = JSON.parse(row.data)
     const { game } = data
     const action = command(input.action)
@@ -218,17 +288,31 @@ async function handle(db, input, now) {
     const status = next.phase === 'over' ? 'done' : 'live'
     const payload = JSON.stringify(data)
     const result = await query(
-      `UPDATE matches SET revision=?,updated=?,ready=0,status=?,data=?
+      `UPDATE matches SET revision=?,updated=?,ready=0,status=?,data=?,
+       messages=CASE WHEN ?='done' THEN '[]' ELSE messages END
       WHERE code=? AND revision=? AND ready=?`,
       revision,
       now,
       status,
       payload,
+      status,
       code,
       since,
       row.ready,
     ).run()
-    if (result.meta.changes) return view({ ...row, revision, ready: 0, status, data: payload }, seat, since)
+    if (result.meta.changes)
+      return view(
+        {
+          ...row,
+          revision,
+          ready: 0,
+          status,
+          data: payload,
+          messages: status === 'done' ? '[]' : row.messages,
+        },
+        seat,
+        since,
+      )
   }
   fail(409, 'Le match vient de changer. Réessayez.')
 }

@@ -171,3 +171,14 @@
   .tokenPick span { width: 100%; }
   .tossReadout[data-side] { font-size: 19px; }
 }
+#toss.awaitColor .tokenPick span {
+  background: #261e39;
+  box-shadow: none;
+  border-color: #bfb3d552;
+}
+#toss .tossReadout {
+  max-width: 95vw;
+  font-size: clamp(14px, 2.4dvh, 23px);
+  line-height: 1.25;
+  padding-bottom: 0.6em;
+}

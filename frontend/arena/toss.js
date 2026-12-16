@@ -6,7 +6,7 @@ const colors = ['Violet', 'Orange']
 
 // Keep the format picker underneath. Cancelling before the flip also keeps
 // any suspended game and its difficulty completely intact.
-export function firstService({ duo, reduced, cue, online }, begin) {
+export function firstService({ duo, reduced, cue, online, choose, leave }, begin) {
   const panel = document.createElement('dialog')
   panel.id = 'toss'
   panel.setAttribute('aria-labelledby', 'tossTitle')
@@ -39,7 +39,12 @@ export function firstService({ duo, reduced, cue, online }, begin) {
     button.querySelector('span').textContent = name
     button.setAttribute('aria-label', name + (side ? ' · Raquette' : ' · Volant'))
     paintToken(button.querySelector('canvas'), faces, tossPose(0, side, side))
-    button.onclick = () => toss(side)
+    button.onclick = async () => {
+      if (!online) return toss(side)
+      for (const b of buttons) b.disabled = true
+      await choose(side)
+      if (!panel.dataset.state && panel.open) for (const b of buttons) b.disabled = false
+    }
     tray.append(button)
     return button
   })
@@ -53,12 +58,31 @@ export function firstService({ duo, reduced, cue, online }, begin) {
   back.onclick = close
   panel.oncancel = (e) => {
     e.preventDefault()
-    if (!panel.dataset.state) close()
+    if (!online && !panel.dataset.state) close()
   }
 
   if (online) {
-    hint.textContent = online.host + ' a choisi la face ' + colors[online.choice].toLowerCase() + '.'
-    toss(online.choice)
+    const rival = online.seat ? online.host : online.guest
+    const picking = online.picker === online.seat
+    title.textContent = picking ? 'Choisissez votre couleur' : rival + ' choisit sa couleur'
+    hint.textContent = picking
+      ? rival + ' recevra l’autre couleur. La face tirée donne le service.'
+      : 'Vous recevrez l’autre couleur. La face tirée donne le service.'
+    if (!picking) for (const button of buttons) button.disabled = true
+    panel.classList.toggle('awaitColor', !picking)
+    back.setAttribute('aria-label', 'Quitter le match')
+    back.onclick = () => {
+      back.textContent = 'Confirmer le départ'
+      back.onclick = leave
+    }
+    return {
+      close,
+      reveal(result) {
+        online = result
+        panel.classList.remove('awaitColor')
+        toss(result.choice)
+      },
+    }
   }
 
   function toss(choice) {
@@ -72,7 +96,14 @@ export function firstService({ duo, reduced, cue, online }, begin) {
     picked.classList.add('picked')
     const coin = picked.querySelector('canvas')
     const shadow = picked.querySelector('i')
-    label.textContent = (online ? online.host : duo ? 'Joueur 1' : 'Votre choix') + ' · ' + colors[choice]
+    label.textContent = online
+      ? 'Vous · ' +
+        colors[online.picker === online.seat ? choice : 1 - choice] +
+        '   /   ' +
+        (online.seat ? online.host : online.guest) +
+        ' · ' +
+        colors[online.picker === online.seat ? 1 - choice : choice]
+      : (duo ? 'Joueur 1' : 'Votre choix') + ' · ' + colors[choice]
     let elapsed = reduced ? settled : 0
     let previous = performance.now()
     const sounds = [
@@ -81,6 +112,7 @@ export function firstService({ duo, reduced, cue, online }, begin) {
       [contact + 0.13, 'rock'],
     ]
     function frame(now) {
+      if (!panel.open) return
       // Preserve the reveal if the player switches tabs mid-toss.
       const dt = document.hidden ? 0 : Math.min(0.08, (now - previous) / 1000)
       previous = now
@@ -119,7 +151,7 @@ export function firstService({ duo, reduced, cue, online }, begin) {
       if (elapsed < settled + 1.8) requestAnimationFrame(frame)
       else {
         close()
-        begin(server)
+        begin(server, online)
       }
     }
     frame(previous)

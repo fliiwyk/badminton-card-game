@@ -1,0 +1,109 @@
+#duelChat:not([hidden]) {
+  position: fixed;
+  z-index: 90;
+  right: max(14px, env(safe-area-inset-right));
+  top: max(12dvh, env(safe-area-inset-top));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+  width: min(340px, calc(100vw - 28px));
+  max-height: 80dvh;
+  color: var(--fg);
+  background: var(--panel);
+  border: var(--metal);
+  border-radius: 18px;
+  padding: 14px;
+  font:
+    500 15px/1.35 Outfit,
+    sans-serif;
+  box-shadow: 0 12px 40px #07041666;
+}
+#duelChat header,
+#duelChat form,
+#duelChat .chatQuick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#duelChat strong {
+  margin-right: auto;
+  font-size: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#duelChat button {
+  background: #fff1;
+  color: inherit;
+  border: var(--metal);
+  border-radius: 10px;
+  font-size: 13px;
+  padding: 7px;
+  cursor: pointer;
+}
+#duelChat .chatClose {
+  font-size: 21px;
+  line-height: 1;
+  width: 36px;
+}
+#duelChat .chatLog {
+  height: min(220px, 32dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-block: 12px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#duelChat .chatLog p {
+  color: var(--dim);
+  margin: 18px;
+  text-align: center;
+}
+#duelChat .chatLog div {
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  width: fit-content;
+  max-width: 85%;
+  padding: 7px 12px;
+  margin-block: 4px;
+}
+#duelChat .mine {
+  background: var(--accent, #7345c4);
+  margin-left: auto;
+}
+#duelChat .theirs {
+  background: #ffffff1a;
+}
+#duelChat .chatQuick {
+  margin-bottom: 10px;
+  justify-content: space-between;
+}
+#duelChat form input {
+  flex: 1;
+  min-width: 0;
+  background: #0403116b;
+  font:
+    400 16px Outfit,
+    sans-serif;
+  color: white;
+  padding: 10px 12px;
+  border: var(--metal);
+  border-radius: 10px;
+  user-select: text;
+}
+#duelChat form button {
+  background: var(--shine);
+  padding: 11px;
+  display: grid;
+}
+#duelChat small:not(:empty) {
+  margin-top: 8px;
+  color: #ffcb98;
+}
+#duelChat.muted :is(.chatQuick, form, small) {
+  display: none;
+}
+@media (max-height: 490px) {
+  #duelChat:not([hidden]) {
+    top: 9px;
+    max-height: 94dvh;
+  }
+}

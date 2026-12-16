@@ -171,13 +171,13 @@ export function startDeal(stage, serviceId, cue, onFinish, nextSet = '') {
       cue('paper', { pan, rate })
     }
   }
-  function finish() {
+  function finish(cancel = false) {
     title?.remove()
     layer.remove()
     deck.style.removeProperty('opacity')
     previous.style.removeProperty('opacity')
     stage.inert = false
-    onFinish()
+    if (!cancel) onFinish()
   }
   stage.inert = true
   resize(marks)

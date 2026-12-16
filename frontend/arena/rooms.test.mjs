@@ -9,6 +9,7 @@ function fixture(t) {
   const db = new DatabaseSync(':memory:')
   t.after(() => db.close())
   db.exec(readFileSync(new URL('./online/drizzle/0000_superb_warbound.sql', import.meta.url), 'utf8'))
+  db.exec(readFileSync(new URL('./online/drizzle/0001_presence_chat.sql', import.meta.url), 'utf8'))
   // Same prepared statements as the hosted Worker, on an isolated local database.
   const binding = {
     prepare(sql) {
@@ -27,7 +28,7 @@ function fixture(t) {
     const req = new Request('https://example.test/api/duel', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ op, ...input }),
+      body: JSON.stringify({ op, protocol: 2, ...input }),
     })
     const response = await roomApi(req, binding)
     const result = await response.json()
@@ -42,7 +43,7 @@ function fixture(t) {
     }
     return result
   }
-  const host = { token: 'a'.repeat(64), name: 'Lou', goal: 7, choice: 1, private: false }
+  const host = { token: 'a'.repeat(64), name: 'Lou', goal: 7, private: false }
   const guest = { token: 'b'.repeat(64), name: 'Noé' }
   return { db, post, host, guest }
 }
@@ -57,13 +58,14 @@ test('Un salon privé reste invisible et les invitations ne donnent aucun accès
   const joined = await post('join', { code, ...guest })
   assert.equal(joined.seat, 1)
   assert.deepEqual((await post('list')).matches, [])
-  assert.equal((await post('join', { code, ...guest })).revision, 1)
+  assert.equal((await post('join', { code, ...guest })).revision, 0)
   db.exec('UPDATE matches SET updated = 0')
   await post('watch', { ...host, code }, 410)
 })
 
 test('Un seul invité obtient la dernière place, puis le match public apparaît complet', async (t) => {
   const { post, host, guest } = fixture(t)
+  await post('create', { ...host, protocol: 1 }, 409)
   await post('create', { ...host, goal: 8 }, 400)
   await post('create', { ...host, name: '<test>' }, 400)
   const { code } = await post('create', host)
@@ -91,10 +93,12 @@ test('Les deux écrans voient chaque action une seule fois du toss au dernier se
       { code, token: String(goal).padStart(64, '0') },
       { code, ...guest },
     ]
-    const away = await post('join', seats[1])
+    const { picker } = await post('join', seats[1])
+    await post('choose', { ...seats[picker], choice: 1 })
+    const away = await post('watch', seats[1])
     const home = await post('watch', { ...seats[0], since: 0 })
     assert.equal(away.face, home.face)
-    assert.equal(home.game.server, home.choice === home.face ? 0 : 1)
+    assert.equal(home.game.server, home.choice === home.face ? picker : 1 - picker)
     let views = [home, away],
       revision = 1
     const invalid = { ...seats[home.game.turn], since: revision }
@@ -131,4 +135,74 @@ test('Les deux écrans voient chaque action une seule fois du toss au dernier se
     assert.ok(views[1].game.sets.length >= 2)
     assert.deepEqual((await post('list')).matches, [])
   }
+})
+
+test('Le tirage attend deux joueurs, une seule personne choisit et le lancer est unique', async (t) => {
+  const { post, host, guest } = fixture(t)
+  const { code } = await post('create', host)
+  const seats = [
+    { code, ...host },
+    { code, ...guest },
+  ]
+  await post('choose', { ...seats[0], choice: 1 }, 409)
+  const pending = await post('join', seats[1])
+  const { picker } = pending
+  assert.ok([0, 1].includes(picker))
+  assert.equal(pending.face, undefined)
+  assert.equal(pending.game, undefined)
+  assert.equal((await post('watch', { ...seats[0], since: 0 })).picker, picker)
+  await post('move', { ...seats[0], since: 0, action: { type: 'draw' } }, 409)
+  await post('choose', { ...seats[1 - picker], choice: 1 }, 403)
+  await post('choose', { ...seats[picker], choice: 2 }, 400)
+  const [first, retry] = await Promise.all(
+    [0, 1].map((choice) => post('choose', { ...seats[picker], choice })),
+  )
+  assert.deepEqual(first, retry)
+  const other = await post('watch', { ...seats[1 - picker], since: 0 })
+  assert.equal(first.game.server, first.face === first.choice ? 0 : 1)
+  assert.equal(other.game.server, 1 - first.game.server)
+})
+
+test('Un écran en pause surveille les départs, une brève coupure permet la reprise, une absence ferme le match', async (t) => {
+  const { post, host, guest, db } = fixture(t)
+  const { code } = await post('create', host)
+  const { picker } = await post('join', { ...guest, code })
+  await post('choose', { code, ...[host, guest][picker], choice: 0 })
+  db.exec('UPDATE matches SET guest_seen=guest_seen-12000')
+  const watch = { ...host, code, since: 0, presenceOnly: true }
+  const signal = await post('watch', watch)
+  assert.ok(signal.away > 0)
+  assert.equal(signal.game, undefined)
+  await post('watch', { ...guest, code })
+  assert.equal((await post('watch', watch)).away, undefined)
+  assert.ok((await post('watch', { ...host, code })).game)
+  db.exec('UPDATE matches SET guest_seen=guest_seen-26000')
+  assert.deepEqual((await post('list')).matches, [])
+  await post('watch', watch, 410)
+  await post('watch', { ...guest, code }, 410)
+})
+
+test('Le chat reste dans le match, borne les messages et ne change ni la révision ni les cartes', async (t) => {
+  const { post, host, guest, db } = fixture(t)
+  const { code } = await post('create', host)
+  const { picker } = await post('join', { ...guest, code })
+  await post('choose', { code, ...[host, guest][picker], choice: 0 })
+  const a = { code, ...host },
+    b = { code, ...guest }
+  const original = await post('watch', a)
+  await post('chat', { code, token: 'd'.repeat(64), text: 'coucou' }, 403)
+  for (const text of ['   ', 'x'.repeat(161), 42]) await post('chat', { ...a, text }, 400)
+  await Promise.all([post('chat', { ...a, text: 'Bien joué !' }), post('chat', { ...b, text: 'Merci !' })])
+  await post('chat', { ...a, text: 'spam' }, 429)
+  const state = await post('watch', { ...b, since: 1 })
+  assert.equal(state.chat.length, 2)
+  assert.equal(state.chat.find((m) => m.seat === 0).text, 'Bien joué !')
+  assert.ok(!JSON.stringify(await post('list')).includes('Bien joué'))
+  assert.deepEqual((await post('watch', a)).game, original.game)
+  for (let i = 0; i < 25; i++) {
+    const history = JSON.parse(db.prepare('SELECT messages FROM matches').get().messages)
+    db.prepare('UPDATE matches SET messages=?').run(JSON.stringify(history.map((m) => ({ ...m, at: 0 }))))
+    await post('chat', { ...a, text: String(i) })
+  }
+  assert.equal((await post('watch', b)).chat.length, 24)
 })

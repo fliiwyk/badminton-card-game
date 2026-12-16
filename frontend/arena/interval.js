@@ -59,10 +59,10 @@ export function setBanner(stage, result, cue, onFinish, reduced = false) {
       cue('paper', { rate: 0.76, pan: -0.15 })
     }
   }
-  function finish() {
+  function finish(cancel = false) {
     layer.remove()
     stage.inert = false
-    onFinish()
+    if (!cancel) onFinish()
   }
   if (reduced) {
     render(0.5)
@@ -107,10 +107,10 @@ export function moneytimeBanner(stage, scores, reduced, onFinish) {
     rule.style.transform = `translateY(${45 * (1 - explain)}%)`
     rule.style.opacity = explain
   }
-  function finish() {
+  function finish(cancel = false) {
     layer.remove()
     stage.inert = false
-    onFinish()
+    if (!cancel) onFinish()
   }
   render(reduced ? 0.5 : 0)
   return { ms: reduced ? 1800 : 2540, render: reduced ? undefined : render, finish }

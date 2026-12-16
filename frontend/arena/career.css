@@ -1,0 +1,165 @@
+#modal #content .soloModes {
+  display: flex;
+  grid-column: 1/-1;
+  background: #0805136e;
+  padding: 4px;
+  border-radius: 14px;
+  gap: 4px;
+}
+#modal #content .soloModes button {
+  flex: 1;
+  padding: 8px;
+  font:
+    570 16px Outfit,
+    sans-serif;
+  min-height: 38px;
+  color: var(--dim);
+  background: none;
+  border: none;
+}
+#modal #content .soloModes button[aria-pressed='true'] {
+  background: var(--accent);
+  color: white;
+  box-shadow: inset 0 1px 0 #fff4;
+  border-radius: 10px;
+}
+#modal[data-view='career'] section {
+  width: min(450px, 78vw);
+}
+#modal[data-view='career'] #content {
+  gap: 12px;
+}
+#modal .careerHeader {
+  display: grid;
+  grid-template-columns: 1fr 30%;
+  align-items: center;
+  text-align: left;
+  isolation: isolate;
+  position: relative;
+  border: var(--metal);
+  padding: 12px 12px 12px 18px;
+  border-radius: 14px;
+  background:
+    linear-gradient(100deg, #050615ef 0%, #090816bd 54%, #12102050),
+    var(--arena-gym) center/cover;
+}
+#modal .careerHeader img {
+  width: 100%;
+  height: auto;
+  grid-area: 1/2/3;
+}
+#modal .careerHeader strong {
+  font: italic 850 clamp(23px, 3.8dvh, 35px)/1 Barlow;
+  text-transform: uppercase;
+  align-self: end;
+  color: white;
+}
+#modal .careerHeader small {
+  color: var(--lilac);
+  font:
+    580 15px/1.2 Outfit,
+    sans-serif;
+  align-self: start;
+  margin-top: 8px;
+}
+.careerRoute {
+  display: grid;
+  position: relative;
+  gap: 4px;
+}
+.careerRoute:before {
+  content: '';
+  position: absolute;
+  left: 25px;
+  top: 10%;
+  height: 80%;
+  background: #fff3;
+  width: 2px;
+}
+#modal #content .careerRoute button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+  min-height: 50px;
+  padding: 7px 10px;
+  color: var(--fg);
+  font-size: clamp(14px, 3.6vw, 17px);
+  border: 0;
+  background: transparent;
+}
+#modal #content .careerRoute button:disabled {
+  opacity: 1;
+  color: #b9b4c6;
+}
+#modal #content .careerRoute button[aria-current] {
+  background: var(--shine);
+  box-shadow: var(--shadow);
+}
+.careerRoute b {
+  font-weight: 620;
+  line-height: 1.2;
+}
+.careerRoute small {
+  display: block;
+  font:
+    430 13px Outfit,
+    sans-serif;
+  color: inherit;
+  margin-top: 2px;
+}
+.careerRoute svg {
+  width: 18px;
+  height: 18px;
+}
+.careerRoute i {
+  display: grid;
+  place-items: center;
+  background: var(--surface, #291d41);
+  height: 32px;
+  width: 32px;
+  border: var(--metal);
+  border-radius: 11px;
+  font-style: normal;
+  font-weight: 660;
+}
+.careerRoute button[aria-current] i {
+  background: #fff;
+  color: var(--accent);
+}
+.careerRoute button.complete i {
+  background: #17665b;
+  color: white;
+}
+.careerRoute button.complete span {
+  font-weight: 650;
+  color: #98e6cd;
+}
+#modal[data-view='career'] #content .hint {
+  margin: 0;
+  text-wrap: balance;
+  font-size: 14px;
+}
+#modal[data-view='point'] h2.worldTitle {
+  font-size: clamp(26px, 4.7dvh, 46px);
+  text-wrap: balance;
+}
+@media (min-width: 640px) and (max-height: 560px) {
+  #modal[data-view='start'] .soloModes + .difficulty {
+    grid-row: 2/5;
+  }
+  #modal[data-view='start'] #content:has(.difficulty) > .hint {
+    grid-row: 5;
+  }
+}
+@media (max-height: 790px) {
+  #modal:is([data-view='start'], [data-view='career']) .paperBox {
+    padding-block: 21px;
+  }
+  #modal:is([data-view='start'], [data-view='career']) #content {
+    gap: 8px;
+    margin-top: 14px;
+  }
+}

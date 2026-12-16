@@ -2,7 +2,15 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { cards, newGame, play, step, computer } from '../src/game/engine'
 import { dealLesson } from './lessons.js'
-import { matchClock, matchPoint, matchPointLabel, matchStats, scoreState, startsMoneytime } from './result.js'
+import {
+  matchClock,
+  matchPoint,
+  matchPointLabel,
+  matchStats,
+  setStats,
+  scoreState,
+  startsMoneytime,
+} from './result.js'
 import { hallLevel, musicLevel } from './mix.js'
 import { setResult, titleOpacity } from './interval.js'
 
@@ -53,6 +61,8 @@ test('Le service et le slice gagnant font deux frappes, y compris avec la carte 
     hits: [1, 1],
     winners: [1, 0],
     outs: [0, 0],
+    smashes: [0, 0],
+    faults: [0, 0],
     longest: 2,
     points: [0],
   })
@@ -64,6 +74,8 @@ test('Le OUT annule le point gagnant, sans ajouter de frappe au service, à l’
     hits: [1, 2],
     winners: [0, 0],
     outs: [1, 0],
+    smashes: [0, 0],
+    faults: [0, 0],
     longest: 3,
     points: [0],
   })
@@ -79,6 +91,8 @@ test('Un OUT sur Smash gagnant conserve la frappe et attribue le point et le cha
     hits: [1, 1],
     winners: [0, 0],
     outs: [0, 1],
+    smashes: [0, 0],
+    faults: [0, 0],
     longest: 2,
     points: [1],
   })
@@ -99,6 +113,8 @@ test('Le smash spécial compte pour une frappe gagnante, les pioches et décisio
     hits: [1, 2],
     winners: [1, 0],
     outs: [0, 0],
+    smashes: [1, 0],
+    faults: [0, 0],
     longest: 2,
     points: [0, 1],
   })
@@ -162,4 +178,24 @@ test('Moneytime tombe une seule fois à 6–6, 14–14 ou 20–20, jamais à 29�
   assert.equal(hallLevel(0, 'moneytime'), 0)
   assert.ok(hallLevel(20, 'moneytime') > hallLevel(20, 'play'))
   assert.ok(hallLevel(20, 'moneytime') < 2 * hallLevel(20, 'play'))
+})
+
+test('Les statistiques rangent la faute au serveur et le smash non retourné dans son set', () => {
+  const sets = setStats([
+    { player: 0, move: 'long_serv', from: 'midRight' },
+    { player: 1, move: 'serveOut' },
+    { player: 1, move: 'point', set: 1 },
+    { player: 1, move: 'long_serv', from: 'midRight' },
+    { player: 0, move: 'smash', from: 'longRight' },
+    { player: 1, move: 'draw' },
+    { player: 0, move: 'point', set: 2 },
+  ])
+  assert.deepEqual(sets[0].faults, [1, 0])
+  assert.deepEqual(sets[0].smashes, [0, 0])
+  assert.deepEqual(sets[1].faults, [0, 0])
+  assert.deepEqual(sets[1].smashes, [1, 0])
+  assert.deepEqual(
+    sets.map((s) => s.longest),
+    [1, 2],
+  )
 })

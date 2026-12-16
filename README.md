@@ -4,7 +4,7 @@
 
 [Jouer en ligne](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#en-ligne) dans deux navigateurs. Chaque joueur choisit un pseudo. Créer un match privé pour inviter par lien ou par code, ou choisir Public pour ouvrir une place dans la liste des matchs.
 
-[Arena](frontend/arena/README.md) reprend le moteur et les 53 cartes du gymnase. Le menu propose aussi un match contre l’ordinateur, un duel à deux sur le même appareil et trois défis guidés.
+[Arena](frontend/arena/README.md) reprend le moteur et les 53 cartes du gymnase. Le menu propose aussi un match libre contre l’ordinateur, une carrière en cinq étapes du tournoi de Valmont au championnat du monde, un duel à deux sur le même appareil et trois défis guidés.
 
 Depuis le dossier `frontend`, exécuter `npm ci`, puis `npm run arena` pour ouvrir le serveur de développement. La commande `npm run arena:build` produit le fichier autonome `frontend/arena/dist/index.html`. Il suffit de l’ouvrir dans un navigateur. Les modes locaux fonctionnent hors connexion. Le bouton Jouer en ligne ouvre le site dans un autre onglet.
 

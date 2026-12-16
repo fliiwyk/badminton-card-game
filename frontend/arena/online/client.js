@@ -1,3 +1,4 @@
+import { matchChat } from './chat'
 import { icon } from '../home'
 import './lobby.css'
 
@@ -30,7 +31,7 @@ async function request(op, body = {}) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       cache: 'no-store',
-      body: JSON.stringify({ op, ...body }),
+      body: JSON.stringify({ op, protocol: 2, ...body }),
       signal: controller.signal,
     })
     const data = await response.json()
@@ -71,10 +72,6 @@ export function onlineClub(hooks) {
           <p class="visibilityNote"></p>
           <fieldset><legend>Points par set</legend><div class="options">
             ${[7, 15, 21].map((n) => '<label><input type="radio" name="goal" value="' + n + '" ' + (n === 7 ? 'checked' : '') + '><span>' + n + '</span></label>').join('')}
-          </div></fieldset>
-          <fieldset><legend>Votre face au tirage</legend><div class="options">
-            <label><input type="radio" name="coin" value="0" checked><span><i class="coin violet"></i>Violet</span></label>
-            <label><input type="radio" name="coin" value="1"><span><i class="coin orange"></i>Orange</span></label>
           </div></fieldset>
           <button type="submit" class="clubPrimary" id="createRoom">Créer le match ${icon('next')}</button>
         </div>
@@ -120,6 +117,19 @@ export function onlineClub(hooks) {
   toast.id = 'clubNotice'
   toast.setAttribute('role', 'status')
   document.body.append(toast)
+  const chat = matchChat(async (text) => {
+    if (!session || !room?.game) return
+    const current = session
+    try {
+      const result = await request('chat', { ...current, text })
+      if (session === current) chat.update(result.chat)
+    } catch (error) {
+      if (session !== current) return
+      if (error.status === 410 || error.status === 403) problem(error)
+      else throw error
+    }
+  })
+  let toss
   let session,
     room,
     timer,
@@ -133,13 +143,22 @@ export function onlineClub(hooks) {
   }
   const alert = (text) => {
     if (dialog.open) feedback.textContent = text
-    else toast.textContent = text
+    else {
+      const layer = document.querySelector('#toss[open], #modal[open]') || document.body
+      if (toast.parentNode !== layer) layer.append(toast)
+      toast.textContent = text
+    }
   }
   function forget() {
     stop()
+    chat.reset()
+    toss?.close()
+    toss = null
+    sending = false
     save('bc-seat', null)
     session = room = null
     toast.textContent = ''
+    document.body.append(toast)
   }
   function close() {
     stop()
@@ -292,7 +311,6 @@ export function onlineClub(hooks) {
             token,
             goal: Number(form.elements.goal.value),
             private: form.elements.privacy.value === 'private',
-            choice: Number(form.elements.coin.value),
           }
       const claim = () => request(code ? 'join' : 'create', body)
       // Reuse the same seat if the server committed but the reply was lost.
@@ -352,26 +370,59 @@ export function onlineClub(hooks) {
     const started = !room?.game
     const wasReady = room?.accepted
     if (data.game) {
+      // A guest can pick before the host's first poll.
+      if (!toss && !first && started && data.revision === 1) showToss(data)
+      if (started) chat.start(data)
+      chat.update(data.chat)
+      if (toss) {
+        room = data
+        toss.reveal(data)
+        return schedule()
+      }
       room = data
       toast.textContent = ''
       if (first || started || !data.action) {
         close()
-        hooks.begin(data, first && data.revision > 1)
+        hooks.begin(data, true)
       } else hooks.apply(data.action, data.game)
     } else if (data.status === 'open') {
       room = data
       if (first) waiting()
+    } else if (data.status === 'live' && data.revision === 0) {
+      room = data
+      if (!toss) showToss(data)
     } else if (data.accepted && !wasReady) {
       room.accepted = true
       hooks.wait()
     }
     schedule()
   }
+  function showToss(data) {
+    close()
+    toss = hooks.toss(data, choose, leave, (result) => {
+      toss = null
+      hooks.begin(result, false)
+    })
+  }
+  async function choose(choice) {
+    if (!room || sending) return
+    stop()
+    sending = true
+    const id = generation
+    try {
+      const result = await request('choose', { ...session, choice })
+      if (id === generation) receive(result)
+    } catch (error) {
+      if (id === generation) problem(error)
+    } finally {
+      if (id === generation) sending = false
+    }
+  }
   function schedule() {
     clearTimeout(timer)
     if (!room || room.game?.phase === 'over') return
     const turn = room.game?.turn === 0 && room.game.phase === 'rally'
-    timer = setTimeout(watch, document.hidden ? 12000 : turn ? 6200 : 1050)
+    timer = setTimeout(watch, document.hidden ? 10000 : turn ? 2200 : 1050)
   }
   function problem(error) {
     if (error.status === 410 || error.status === 403) {
@@ -387,12 +438,20 @@ export function onlineClub(hooks) {
   }
   async function watch() {
     if (!session) return
-    if (loading || sending || (room?.game && !hooks.canSync())) return schedule()
+    // Presence and chat continue through pauses, point screens and cinematics.
+    // A background mobile tab stops renewing its seat until it returns.
+    if (loading || sending || (document.hidden && room?.status === 'live')) return schedule()
+    const presenceOnly = Boolean(room?.game && !hooks.canSync())
     const id = generation
     try {
-      const update = await request('watch', { ...session, since: room?.revision })
-      if (id !== generation || sending || (room?.game && !hooks.canSync())) return
-      if (toast.textContent) toast.textContent = ''
+      const update = await request('watch', { ...session, since: room?.revision, presenceOnly })
+      if (id !== generation || sending) return
+      if (update.away) alert('Adversaire déconnecté · reprise possible pendant ' + update.away + ' s')
+      else toast.textContent = ''
+      if (room?.game) {
+        chat.update(update.chat)
+        if (presenceOnly || !hooks.canSync()) return
+      }
       receive(update, !room)
     } catch (error) {
       if (id === generation) problem(error)
@@ -432,6 +491,12 @@ export function onlineClub(hooks) {
       /* Abandoned seats expire. */
     }
   }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && session && room && !sending) {
+      stop()
+      watch()
+    }
+  })
   function init() {
     const link = document.getElementById('online')
     link.hidden = false

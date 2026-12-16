@@ -7,7 +7,7 @@ import { moneytimeBanner, setBanner, setResult } from './interval'
 import { prepareReview, startReview } from './review'
 import { mount } from './skin'
 import { describePoint, revealPoint } from './point'
-import { matchClock, matchPointLabel, matchStats, scoreState, startsMoneytime } from './result'
+import { matchClock, matchPointLabel, matchStats, setStats, scoreState, startsMoneytime } from './result'
 import { setTable } from '../gymnase/sets'
 import { difficultyPicker } from '../gymnase/difficulty'
 import { levels } from '../src/game/opponent'
@@ -48,8 +48,12 @@ import atkinson from '../gymnase/fonts/atkinson-hyperlegible-LICENSE.txt?raw'
 import barlow from '../gymnase/fonts/barlow-condensed-LICENSE.txt?raw'
 import '../gymnase/game.css'
 import '../gymnase/bird.css'
+import { careerProgress, circuit } from './career'
+import trophy from './media/trophy.webp'
 import './arena.css'
+import './career.css'
 import './result.css'
+import { setTheme, themePicker } from './themes'
 
 const $ = (id) => document.getElementById(id)
 mount()
@@ -67,19 +71,25 @@ let player = ['Vous', 'Ordinateur'],
   lesson = 0,
   inMenu = true,
   suspended = false
+const tour = careerProgress(() => localStorage)
+const career = () => mode === 'career'
+let round = 0
 const online = () => mode === 'online'
 const rivalName = () => (online() ? player[1] : 'l’ordinateur')
 const local = () => mode === 'duo'
 const training = () => mode === 'training'
 const caption = () =>
-  online()
-    ? 'Duel en ligne'
-    : local()
-      ? 'Duel local'
-      : training()
-        ? 'Entraînement'
-        : 'Solo · ' + levels[difficulty].name
+  career()
+    ? 'Carrière · ' + circuit[round].rank
+    : online()
+      ? 'Duel en ligne'
+      : local()
+        ? 'Duel local'
+        : training()
+          ? 'Entraînement'
+          : 'Solo · ' + levels[difficulty].name
 const prefs = readPrefs()
+let theme = setTheme(prefs.theme)
 function readPrefs() {
   try {
     return JSON.parse(localStorage.getItem('badminton-options')) || {}
@@ -93,7 +103,17 @@ function savePrefs() {
   try {
     localStorage.setItem(
       'badminton-options',
-      JSON.stringify({ sound, music, musicVolume, ambience, ambienceVolume, quick, reduced, difficulty }),
+      JSON.stringify({
+        theme,
+        sound,
+        music,
+        musicVolume,
+        ambience,
+        ambienceVolume,
+        quick,
+        reduced,
+        difficulty,
+      }),
     )
   } catch {
     /* File storage can be disabled. */
@@ -494,7 +514,9 @@ function landed(pointSignalled = false) {
   } else if (!local() && game.turn === 1) {
     setPhase('opponent')
     message(game.draws ? 'L’ordinateur pioche…' : 'Au tour de l’ordinateur')
-    schedule(reduced ? 240 : game.draws ? 520 : 770, () => submit(computer(game, difficulty)))
+    schedule(reduced ? 240 : game.draws ? 520 : 770, () =>
+      submit(computer(game, career() ? circuit[round].level : difficulty)),
+    )
   } else {
     setPhase('ready')
     highlight()
@@ -696,8 +718,11 @@ function applyMove(action, next) {
 function fresh(goal, nextMode = mode, index = 0, level = difficulty) {
   if (nextMode === 'training') return startGame(dealLesson(index), nextMode, index)
   firstService({ duo: nextMode === 'duo', reduced, cue }, (server) => {
-    difficulty = level
-    savePrefs()
+    if (nextMode === 'career') round = index
+    else {
+      difficulty = level
+      savePrefs()
+    }
     startGame(newGame(goal, false, server), nextMode, 0)
   })
 }
@@ -864,6 +889,12 @@ function showPoint(animate = false) {
     wins = setWins(game.sets)
   let title = won ? 'Point pour vous !' : 'Point pour ' + rivalName()
   if (over) title = won ? 'Victoire !' : 'Défaite'
+  const champion = over && won && career() && round === circuit.length - 1
+  $('modalName').classList.toggle('worldTitle', champion)
+  if (over && career()) {
+    tour.finish(round, wins)
+    if (champion) title = 'Champion du monde !'
+  }
   if (local()) {
     const name = player[game.server]
     title = over ? name + ' gagne !' : 'Point pour le ' + name.toLowerCase()
@@ -888,19 +919,31 @@ function showPoint(animate = false) {
     opening = null
     submit({ type: 'next' })
   }
-  const next =
-    !endSet &&
-    (over && online()
-      ? button('Voir les matchs', () => {
-          menu(false)
-          club.open()
-        })
-      : button(over ? 'Revanche' : 'Échange suivant', over ? () => fresh(game.goal) : proceed))
+  let next
+  const road = () => {
+    menu(false)
+    careerMenu()
+  }
+  if (!endSet) {
+    if (!over) next = button('Échange suivant', proceed)
+    else if (online())
+      next = button('Voir les matchs', () => {
+        menu(false)
+        club.open()
+      })
+    else if (career())
+      next = won
+        ? button(champion ? 'Voir mon palmarès' : 'Étape suivante', road)
+        : button('Retenter cette étape', () => playRound(round))
+    else next = button('Revanche', () => fresh(game.goal))
+  }
   if (over) {
     const actions = add('div', '')
     actions.className = 'finalActions'
     if (online()) club.forget()
-    else button('Changer de format', () => formats(true), 'sub', actions)
+    else if (career()) {
+      if (!won) button('Mon parcours', road, 'sub', actions)
+    } else button('Changer de format', () => formats(true), 'sub', actions)
     button('Menu principal', () => menu(false), 'sub', actions)
   }
   revealPoint(
@@ -913,6 +956,7 @@ function showPoint(animate = false) {
     over
       ? {
           ...matchStats(game.history),
+          breakdown: setStats(game.history),
           time: timer.display(),
           mode: caption(),
           goal: game.goal,
@@ -1104,6 +1148,7 @@ function pause() {
   button('Historique', historyPanel, 'sub', row)
   button('Collection', () => gallery(), 'sub', row)
   if (online()) {
+    button('Aide', rules, 'sub', row)
     button(
       'Quitter le match',
       () => {
@@ -1117,7 +1162,7 @@ function pause() {
     return
   }
   if (training()) button('Recommencer le défi', () => fresh(5, mode, lesson), 'sub')
-  else if (isHuman()) button('Nouvelle partie', () => formats(), 'sub')
+  else if (isHuman() && !career()) button('Nouvelle partie', () => formats(), 'sub')
   if (isHuman()) button('Menu principal', () => menu(true), 'sub')
 }
 function dismiss() {
@@ -1148,6 +1193,7 @@ document.addEventListener('pointerdown', () => {
   if (sound) unlock()
 })
 window.addEventListener('keydown', (e) => {
+  if (e.target.closest?.('#duelChat, #chatSwitch')) return
   if (e.altKey || e.metaKey || e.ctrlKey || e.repeat) return
   if (online() && club.busy()) {
     e.preventDefault()
@@ -1228,6 +1274,12 @@ function audioControl(id, label, description, enabled, update) {
   slider.oninput = () => change(slider.valueAsNumber > 0, slider.valueAsNumber)
 }
 function switches() {
+  content.append(
+    themePicker(theme, (value) => {
+      theme = value
+      savePrefs()
+    }),
+  )
   toggle('Son du jeu', sound, toggleSound)
   audioControl('music', 'Musique d’ambiance', 'Volume de la musique', music, (on, level) => {
     music = on
@@ -1326,6 +1378,72 @@ function resume() {
   else resumeClock()
   syncMatch()
 }
+function soloModes(touring) {
+  const tabs = add('div', '')
+  tabs.className = 'soloModes'
+  const free = button(
+    'Match libre',
+    () => {
+      if (touring) startMode('solo')
+    },
+    'sub',
+    tabs,
+  )
+  const journey = button(
+    'Carrière',
+    () => {
+      if (!touring) careerMenu()
+    },
+    'sub',
+    tabs,
+  )
+  free.setAttribute('aria-pressed', String(!touring))
+  journey.setAttribute('aria-pressed', String(touring))
+}
+function playRound(index) {
+  if (index > tour.read().records.length || !circuit[index]) return
+  fresh(circuit[index].goal, 'career', index)
+}
+function careerMenu() {
+  panel('career', 'Jouer en solo')
+  soloModes(true)
+  const { records, persistent } = tour.read()
+  const complete = records.length === circuit.length
+  const header = add('div', '')
+  header.className = 'careerHeader'
+  add('strong', complete ? 'Champion du monde' : 'De Valmont au Mondial', header)
+  add('small', records.length + ' / ' + circuit.length + ' étapes remportées', header)
+  const cup = add('img', '', header)
+  cup.src = trophy
+  cup.alt = ''
+  const route = add('div', '')
+  route.className = 'careerRoute'
+  for (const [i, event] of circuit.entries()) {
+    const done = i < records.length
+    const pick = button('', () => playRound(i), done ? 'complete' : '', route)
+    if (i === records.length) pick.setAttribute('aria-current', 'step')
+    pick.disabled = i > records.length
+    add('i', done ? '✓' : String(i + 1), pick)
+    const title = add('b', event.title, pick)
+    add('small', levels[event.level].name + ' · ' + event.goal + ' points', title)
+    const status = add('span', '', pick)
+    if (done) status.textContent = '2 – ' + records[i]
+    else status.innerHTML = icon(pick.disabled ? 'lock' : 'next')
+  }
+  add(
+    'p',
+    complete
+      ? 'Tous les titres sont à vous. Rejouez le tournoi de votre choix.'
+      : 'Gagnez deux sets pour débloquer l’étape suivante.',
+  ).className = 'hint'
+  add(
+    'p',
+    persistent
+      ? 'Progression enregistrée sur cet appareil.'
+      : 'Progression conservée dans cet onglet uniquement.',
+  ).className = 'hint'
+  if (suspended) add('p', 'Un nouveau match remplacera la partie en pause.').className = 'hint'
+}
 function startMode(kind) {
   panel('start', kind === 'solo' ? 'Jouer en solo' : 'Duel local')
   if (kind === 'duo')
@@ -1333,6 +1451,7 @@ function startMode(kind) {
       'p',
       'Joueur 1 à gauche, joueur 2 à droite. Passez-vous l’écran entre les tours, les mains seront masquées.',
     )
+  if (kind === 'solo') soloModes(false)
   const start = matchSetup(kind)
   add('strong', 'Deux sets gagnants').className = 'modeNote'
   for (const [i, n] of matchFormats.entries()) {
@@ -1403,10 +1522,11 @@ function awaitOpponent() {
 }
 
 const club = onlineClub({
+  toss(room, choose, leave, done) {
+    return firstService({ online: room, reduced, cue, choose, leave }, (_, result) => done(result))
+  },
   begin(room, reconnect) {
-    const start = () => startGame(room.game, 'online', 0, room, reconnect)
-    if (reconnect) start()
-    else firstService({ online: room, reduced, cue }, start)
+    startGame(room.game, 'online', 0, room, reconnect)
   },
   canSync: () =>
     !inMenu && online() && !modal.open && !opening && ['ready', 'opponent', 'between'].includes(phase),
@@ -1420,6 +1540,10 @@ const club = onlineClub({
     }
   },
   exit() {
+    if (inMenu) return
+    opening?.finish(true)
+    opening = null
+    finishReview()
     drag.cancel()
     menu(false)
   },
