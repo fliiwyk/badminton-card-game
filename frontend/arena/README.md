@@ -19,6 +19,12 @@ Le fichier autonome contient les images, le modèle, les polices, les pistes aud
 
 La version web charge les ressources séparément avec des noms de fichiers versionnés. Le navigateur peut réutiliser les fichiers inchangés. Les effets audio sont demandés au premier geste avec le son activé. La musique attend que son volume soit actif. Le gymnase ne se charge qu’au premier échange ou à l’essai du curseur, si son réglage est actif. Pour tester cette version localement, exécuter `python3 -m http.server 8080 --bind 127.0.0.1 --directory arena/web/dist` depuis `frontend`, puis ouvrir [le jeu](http://127.0.0.1:8080).
 
+## Ouvertures
+
+Le [film public](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#intro) se lance une fois par onglet à l’accueil. Les invitations, les liens vers la carte et la reprise d’une partie ouvrent directement leur écran. **Passer** ou Échap mène au menu. **Réglages → Revoir la cinématique** relance le film avec les préférences audio du jeu. Lorsque le navigateur impose une première lecture muette, le bouton en bas à gauche permet de rétablir le son.
+
+L’édition cadeau propose son propre film à la place du générique public. Le bouton de l’enveloppe sur l’accueil le rejoue. Avec les animations réduites, le jeu passe directement au menu ou présente la lettre statique. Le [dossier de réalisation](../cinema/README.md) décrit le rendu et la personnalisation hors ligne.
+
 ## Jouer à distance
 
 Ouvrir [Jouer en ligne](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#en-ligne), saisir un pseudo puis choisir la visibilité et les points par set. À l’arrivée du deuxième joueur, le serveur désigne au hasard celui qui choisit la couleur du jeton. Son adversaire reçoit la face opposée. Le serveur lance le jeton une seule fois après le choix.

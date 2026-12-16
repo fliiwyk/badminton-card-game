@@ -1,0 +1,237 @@
+#premiere {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: auto;
+  border: 0;
+  color: #fffbff;
+  background: #08061a;
+  overflow: hidden;
+  font-family: Outfit, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+#premiere::backdrop {
+  background: #08061a;
+}
+#premiere [hidden] {
+  display: none;
+}
+#premiere .filmFrame {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100vw, 177.77778dvh);
+  height: min(56.25vw, 100dvh);
+  container-type: inline-size;
+}
+#premiere video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+#premiere .wrapGift {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  background-size: cover;
+  background-position: center;
+  gap: clamp(27px, 6dvh, 70px);
+  isolation: isolate;
+}
+#premiere .wrapGift::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(4px);
+  background: radial-gradient(ellipse at 48% 40%, #1d103796, #100a20c7 57%, #0b0517e8);
+  z-index: -1;
+}
+#premiere h2 {
+  font:
+    500 6.05cqw/1.26 'Snell Roundhand',
+    'Apple Chancery',
+    Georgia,
+    serif;
+  font-style: normal;
+  text-transform: none;
+  font-kerning: normal;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.014em;
+  margin: 0;
+  color: #fff4e6;
+}
+#premiere .wrapGift h2 {
+  font-size: min(16vw, 15dvh);
+  text-align: center;
+  max-width: 90vw;
+  text-shadow: 0 6px 23px #1204209c;
+}
+#premiere .filmNote {
+  position: absolute;
+  left: 5.25%;
+  top: 48.2%;
+  width: 39%;
+  transform: translateY(-50%);
+  text-align: center;
+}
+#premiere .filmNote p {
+  font:
+    420 1.84cqw/1.46 Outfit,
+    sans-serif;
+  color: #eee9ff;
+  white-space: pre-line;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  margin: 1.75cqw 0 0;
+}
+#premiere .filmNote strong {
+  display: block;
+  color: #d4beff;
+  font:
+    650 2.08cqw/1.26 Outfit,
+    sans-serif;
+  margin: 1.6cqw 0 0;
+}
+#premiere .filmNote h2 {
+  animation: writeLetter 1.14s ease-out both;
+}
+#premiere .filmNote p {
+  animation: unfold 0.86s 0.55s both;
+}
+#premiere .filmNote strong {
+  animation: unfold 0.89s 1.66s both;
+}
+#premiere .projectionTools {
+  position: absolute;
+  bottom: max(15px, env(safe-area-inset-bottom), 3dvh);
+  right: max(14px, env(safe-area-inset-right), 3vw);
+  left: max(14px, env(safe-area-inset-left), 3vw);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#premiere button {
+  cursor: pointer;
+  background: #100b21a8;
+  color: #faf8ff;
+  border: 1px solid #fff3;
+  backdrop-filter: blur(7px);
+  border-radius: 12px;
+  padding: 12px 16px;
+  display: inline-flex;
+  font:
+    540 clamp(14px, 1vw, 18px)/1 Outfit,
+    sans-serif;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+}
+#premiere .projectionSound {
+  padding: 10px 12px;
+}
+#premiere svg {
+  width: 20px;
+  height: 20px;
+}
+#premiere .skipFilm {
+  margin-left: auto;
+}
+#premiere button:hover {
+  background: #352453;
+}
+#premiere button.openGift {
+  padding: 16px 35px;
+  background: #fff2df;
+  color: #291c39;
+  font-weight: 650;
+  font-size: clamp(17px, 2.1vw, 23px);
+  border: 0;
+  box-shadow: 0 8px 34px #10071f47;
+}
+#premiere .openGift:hover {
+  background: white;
+}
+#premiere button:focus-visible {
+  outline: 2px solid #f4e3ff;
+  outline-offset: 4px;
+}
+#premiere .openGift:focus:not(:focus-visible) {
+  outline: none;
+}
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes writeLetter {
+  from {
+    opacity: 0.04;
+    clip-path: inset(0 100% -20% 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 -5% -20% 0);
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #premiere {
+    background: radial-gradient(ellipse, #281e5a 0%, #0b0921 71%);
+  }
+  #premiere .filmFrame {
+    width: 138vw;
+    left: -19vw;
+    right: auto;
+    height: 77.625vw;
+    top: 44%;
+    bottom: auto;
+    transform: translateY(-50%);
+    transition:
+      top 0.75s ease,
+      width 0.75s ease,
+      left 0.75s ease,
+      height 0.75s ease;
+  }
+  #premiere video {
+    mask-image: linear-gradient(transparent 0%, black 7%, black 93%, transparent);
+  }
+  #premiere.reading .filmFrame {
+    width: min(180vw, 87dvh);
+    height: min(101.25vw, 48.9375dvh);
+    top: 26%;
+    left: calc(50vw - min(128vw, 61.86dvh));
+  }
+  #premiere .filmNote {
+    position: fixed;
+    inset: auto;
+    top: 104%;
+    left: calc(min(128vw, 61.86dvh) - 46vw);
+    width: 92vw;
+    transform: none;
+  }
+  #premiere .filmNote h2 {
+    font-size: min(13vw, 7.5dvh);
+  }
+  #premiere .filmNote p {
+    font-size: min(4.4vw, 2.6dvh);
+    margin-top: 1.5dvh;
+  }
+  #premiere .filmNote strong {
+    font-size: min(5vw, 2.8dvh);
+    margin-top: 1.5dvh;
+  }
+}

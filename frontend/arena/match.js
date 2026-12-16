@@ -12,6 +12,7 @@ import { setTable } from '../gymnase/sets'
 import { difficultyPicker } from '../gymnase/difficulty'
 import { levels } from '../src/game/opponent'
 import { icon } from './home'
+import { premiere, seen } from './premiere'
 import { onlineClub } from './online/client'
 import { lessons, dealLesson, solves } from './lessons'
 import outfit from './media/Outfit-LICENSE.txt?raw'
@@ -1211,11 +1212,11 @@ $('prompt').onclick = mainAction
 $('audio').onclick = () => {
   toggleSound()
 }
-document.addEventListener('pointerdown', () => {
-  if (sound) unlock()
+document.addEventListener('pointerdown', (ev) => {
+  if (sound && !ev.target.closest?.('#premiere')) unlock()
 })
 window.addEventListener('keydown', (e) => {
-  if (e.target.closest?.('#duelChat, #chatSwitch, #tour')) return
+  if (e.target.closest?.('#duelChat, #chatSwitch, #tour, #premiere')) return
   if (e.altKey || e.metaKey || e.ctrlKey || e.repeat) return
   if (online() && club.busy()) {
     e.preventDefault()
@@ -1610,6 +1611,14 @@ $('resumeGame').onclick = resume
 $('prefs').onclick = () => {
   panel('settings', 'Réglages')
   switches()
+  button(
+    'Revoir la cinématique',
+    () => {
+      closePanel()
+      showFilm(null, true)
+    },
+    'sub',
+  )
   button('Terminé', () => closePanel())
 }
 window.addEventListener('resize', layout)
@@ -1630,43 +1639,54 @@ openTourLink()
 window.addEventListener('hashchange', openTourLink)
 document.body.classList.toggle('still', reduced)
 
-// A personal message, if present, only lives in the recipient's offline copy.
-const dedication = $('keepsake')
-if (dedication) {
-  const note = JSON.parse(dedication.textContent)
-  const letter = $('letter')
-  letter.hidden = false
-  letter.querySelector('span').textContent = note.title
-  letter.onclick = () => {
-    panel('gift', note.title)
-    add('p', note.message)
-    button('Découvrir le jeu', () => {
-      closePanel()
-      if (!reduced) home.classList.add('welcome')
-      cue('win')
-      if (!reduced)
-        home.animate(
-          [
-            { opacity: 0.12, transform: 'scale(1.026)' },
-            { opacity: 1, transform: 'scale(1)' },
-          ],
-          { duration: 480, easing: 'ease-out' },
-        )
-      try {
-        sessionStorage.setItem('bc-unwrapped', '1')
-      } catch {
-        /* Offline mode */
-      }
-    }).focus({ preventScroll: true })
-  }
-  let opened = false
-  try {
-    opened = sessionStorage.getItem('bc-unwrapped') === '1'
-  } catch {
-    /* Offline mode */
-  }
-  if (!opened) letter.click()
+function welcome() {
+  if (!reduced) home.classList.add('welcome')
 }
-
-// For the private edition, save the logo entrance until the letter closes.
-if (!modal.open && !reduced) home.classList.add('welcome')
+function showFilm(gift, manual = false) {
+  home.classList.remove('welcome')
+  stopHallPreview()
+  // The film already contains its own stereo mix.
+  setMusic(0)
+  premiere({
+    gift,
+    audible: sound && music,
+    manual,
+    finish() {
+      syncSound()
+      welcome()
+    },
+  })
+}
+function showOpening() {
+  if (!inMenu || document.querySelector('dialog[open]')) return
+  const dedication = $('keepsake')
+  if (dedication) {
+    const note = JSON.parse(dedication.textContent)
+    const letter = $('letter')
+    letter.hidden = false
+    letter.querySelector('span').textContent = note.title
+    function unwrap(manual) {
+      if (note.movie && (!reduced || manual)) return showFilm(note, manual)
+      panel('gift', note.title)
+      add('p', [note.message, note.signoff].filter(Boolean).join('\n\n'))
+      button('Découvrir le jeu', () => {
+        closePanel()
+        welcome()
+        try {
+          sessionStorage.setItem('bc-unwrapped', '1')
+        } catch {
+          /* Local storage disabled. */
+        }
+      }).focus({ preventScroll: true })
+    }
+    letter.onclick = () => unwrap(Boolean(note.movie) && !reduced)
+    if (!seen(true) && !location.hash) return unwrap(false)
+  }
+  if (location.hash === '#intro' || (!dedication && !saved && !location.hash && !reduced && !seen(false)))
+    return showFilm(null)
+  welcome()
+}
+showOpening()
+window.addEventListener('hashchange', () => {
+  if (location.hash === '#intro' && inMenu && !document.querySelector('dialog[open]')) showFilm(null)
+})

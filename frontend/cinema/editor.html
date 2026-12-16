@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BadmintonCard · La dédicace</title>
+    <style>
+      @font-face {
+        font-family: Outfit;
+        src: url(FONT_FILE) format('woff2');
+        font-weight: 100 900;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #fbf9ff;
+        background: #0f0b22;
+        font:
+          400 17px/1.5 Outfit,
+          sans-serif;
+      }
+      main {
+        width: min(94vw, 1480px);
+        margin: 5vh auto;
+        display: grid;
+        grid-template-columns: minmax(305px, 1fr) 2.45fr;
+        gap: 4vw;
+        align-items: center;
+      }
+      header {
+        margin-bottom: 28px;
+      }
+      header img {
+        width: 128px;
+      }
+      h1 {
+        font-size: clamp(28px, 2.4vw, 48px);
+        letter-spacing: -0.04em;
+        margin: 15px 0 0;
+      }
+      label {
+        display: block;
+        color: #dbd1f6;
+        margin: 0 0 16px;
+      }
+      input,
+      textarea,
+      button {
+        display: block;
+        width: 100%;
+        font: inherit;
+        color: #fff;
+        line-height: 1.35;
+        padding: 12px;
+        border-radius: 12px;
+        border: 1px solid #554b76;
+        background: #221c3b;
+        margin-top: 6px;
+        resize: vertical;
+      }
+      button {
+        color: #201331;
+        border: 0;
+        background: #cdb4ff;
+        cursor: pointer;
+        font-weight: 650;
+        margin-top: 27px;
+      }
+      button:hover {
+        background: #e2d4ff;
+      }
+      aside {
+        font-size: 15px;
+        color: #b9b1d6;
+        margin-top: 14px;
+      }
+      article {
+        width: 100%;
+        aspect-ratio: 16/9;
+        container-type: inline-size;
+        border-radius: 16px;
+        box-shadow: 0 20px 70px #080718;
+        background-size: cover;
+        background-position: center;
+        position: relative;
+        overflow: hidden;
+      }
+      section {
+        position: absolute;
+        top: 48.2%;
+        left: 5.25%;
+        width: 39%;
+        transform: translateY(-50%);
+        text-align: center;
+        overflow-wrap: anywhere;
+      }
+      h2 {
+        font:
+          500 6.05cqw/1.26 'Snell Roundhand',
+          'Apple Chancery',
+          Georgia,
+          serif;
+        letter-spacing: -0.014em;
+        margin: 0;
+        color: #fff4e6;
+      }
+      p {
+        font:
+          420 1.84cqw/1.46 Outfit,
+          sans-serif;
+        white-space: pre-line;
+        text-wrap: balance;
+        color: #eee9ff;
+        margin: 1.75cqw 0 0;
+      }
+      strong {
+        font:
+          650 2.08cqw/1.26 Outfit,
+          sans-serif;
+        color: #d4beff;
+        margin: 1.6cqw 0 0;
+        display: block;
+      }
+      @media (max-width: 850px) {
+        main {
+          grid-template-columns: 1fr;
+          margin: 18px auto;
+        }
+        form {
+          display: contents;
+        }
+        header {
+          margin: 0;
+        }
+        article {
+          grid-row: 2;
+        }
+        label,
+        button {
+          margin: 0;
+        }
+        header img {
+          display: none;
+        }
+        h1 {
+          margin-top: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <form>
+        <header>
+          <img src="MARK_FILE" alt="BadmintonCard" />
+          <h1>La dédicace</h1>
+        </header>
+        <label>Pour qui ?<input name="title" maxlength="17" required /></label>
+        <label>Ton message<textarea name="message" rows="5" maxlength="140" required></textarea></label>
+        <label>Le dernier mot<input name="signoff" maxlength="36" /></label>
+        <button>Enregistrer le jeu personnalisé</button>
+        <aside>
+          Tout reste sur cet appareil. Envoie le nouveau fichier HTML à la personne de ton choix. Elle pourra
+          jouer hors connexion.
+        </aside>
+      </form>
+      <article>
+        <section>
+          <h2></h2>
+          <p></p>
+          <strong></strong>
+        </section>
+      </article>
+    </main>
+    <script type="application/json" id="data">
+      GIFT_DATA
+    </script>
+    <script>
+      const data = JSON.parse(document.getElementById('data').textContent)
+      const form = document.querySelector('form')
+      const fields = ['title', 'message', 'signoff']
+      const outputs = ['h2', 'p', 'strong']
+      const preview = document.querySelector('article')
+      preview.style.backgroundImage = 'url("' + data.note.end + '")'
+      function refresh() {
+        fields.forEach((key, i) => {
+          data.note[key] = form.elements[key].value
+          document.querySelector(outputs[i]).textContent = data.note[key]
+        })
+      }
+      fields.forEach((key) => (form.elements[key].value = data.note[key]))
+      form.oninput = refresh
+      refresh()
+      form.onsubmit = (e) => {
+        e.preventDefault()
+        const message = JSON.stringify(data.note).replaceAll('<', '\\u003c')
+        const template = new TextDecoder().decode(
+          Uint8Array.from(atob(data.template), (c) => c.charCodeAt(0)),
+        )
+        const out = template.replace(
+          '</body>',
+          () => '<script type="application/json" id="keepsake">' + message + '<\/script></body>',
+        )
+        const link = document.createElement('a')
+        link.download = 'BadmintonCard-Cadeau.html'
+        link.href = URL.createObjectURL(new Blob([out], { type: 'text/html;charset=utf-8' }))
+        link.click()
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+      }
+    </script>
+  </body>
+</html>
