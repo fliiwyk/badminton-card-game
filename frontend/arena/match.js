@@ -1627,8 +1627,8 @@ function showFilm(gift, manual = false) {
     gift,
     audible: sound && music,
     manual,
-    onGesture: !gift && sound ? unlock : null,
-    onPlaying: !gift && sound && music ? prepareMusic : null,
+    onGesture: sound ? unlock : null,
+    onPlaying: sound && music ? prepareMusic : null,
     finish() {
       syncSound()
       welcome()
