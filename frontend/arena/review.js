@@ -74,6 +74,7 @@ export function startReview(stage, name, kind, cue, skip, move) {
     height,
     nextBeat = 0,
     stopSound,
+    audioStart,
     hit = false,
     announced = false
 
@@ -81,6 +82,18 @@ export function startReview(stage, name, kind, cue, skip, move) {
     stopSound?.()
     stopSound = undefined
   }
+
+  // One continuous track follows the replay. Resume at the current frame
+  // after a timeout, delayed decode or a stall in the capped match clock.
+  function syncService(t) {
+    if (document.hidden || t >= duration) return silence()
+    const start = performance.now() / 1000 - t
+    if (stopSound && Math.abs(start - audioStart) < 0.09) return
+    silence()
+    stopSound = cue('serviceFault', t)
+    audioStart = start
+  }
+  if (service) document.addEventListener('visibilitychange', silence)
 
   function render(progress) {
     if (!studio) return
@@ -101,25 +114,26 @@ export function startReview(stage, name, kind, cue, skip, move) {
     const reveal = ease(t, verdict, verdict + line.revealTime)
     decision.style.opacity = reveal
     decision.style.transform = `translateY(${(1 - reveal) * 25}%) skewX(-11deg)`
+    if (service) syncService(t)
     // The match clock stops during a timeout. Never queue wall-clock beats
     // or replay missed pulses after a resize, a skip or reduced motion.
     while (!service && nextBeat < line.beats.length && t >= line.beats[nextBeat]) {
       if (!document.hidden && t - line.beats[nextBeat] < 0.11) stopSound = cue('heartbeat', nextBeat)
       nextBeat++
     }
-    if (!hit && t >= impact) {
+    if (!service && !hit && t >= impact) {
       hit = true
       silence()
-      if (service && !document.hidden && t - impact < 0.11) stopSound = cue('netTouch')
     }
     if (!announced && t >= verdict) {
       announced = true
-      silence()
+      if (!service) silence()
       screen.setAttribute('aria-label', service ? 'Faute de service' : 'Volant dehors')
     }
   }
   function finish() {
     silence()
+    if (service) document.removeEventListener('visibilitychange', silence)
     renderer.domElement.removeEventListener('webglcontextlost', lost)
     screen.remove()
     stage.inert = false

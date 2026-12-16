@@ -80,6 +80,8 @@ Pour essayer le ralenti, ouvrir **Entraînement → Le contre** et jouer **Chall
 
 Sur un service court ou long, la carte **Faute de service** se pose à gauche en 0,60 s et y reste 0,77 s avant le ralenti de 3,78 s. Le filet se creuse au contact à 1,06 s, puis se détend. Le volant retombe côté serveur. Le verdict apparaît à 2,86 s. Le point revient au réceptionneur.
 
+La bande-son du ralenti part de la frappe de service du match de Ljubljana. Le souffle des plumes, la tension du filet, la retombée à 2,64 s et l’accent grave du verdict suivent les temps de la scène 3D. Si le jeu est mis en pause, la lecture reprend à la position du volant. Pour la régénérer après modification de la scène, exécuter `python3 tools/service-audio.py` depuis la racine du dépôt avec NumPy, Node, les dépendances du jeu et FFmpeg.
+
 Un clic ou Espace passe le ralenti, Échap le met en pause. Si WebGL 2 manque ou si les animations sont réduites, la partie se poursuit directement.
 
 La scène reconstitue la décision de la carte. La frappe contestée détermine l’inclinaison et la rotation du volant. La position de l’empreinte est illustrative. Le moteur, les zones du jeu papier et la trajectoire sur le plateau restent inchangés.

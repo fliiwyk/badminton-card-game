@@ -6,6 +6,8 @@ https://www.youtube.com/watch?v=IoDl6OirN1A
 https://commons.wikimedia.org/wiki/File:Zmagovalna_to%C4%8Dka_Kaje_Stankovi%C4%87_za_tretji_naslov_slovenske_prvakinje.webm
 Extraits sonores découpés, filtrés, équilibrés et convertis en PCM mono.
 Les deux sons de slice sont des adaptations de frappes du même échange.
+Faute de service · frappe de service du même échange ralentie et mixée avec
+les sons de vol, de filet et de retombée synthétisés pour BadmintonCard.
 Le club ne participe pas à la réalisation du jeu.
 
 Challenge OUT · battements de cœur synthétisés pour BadmintonCard.

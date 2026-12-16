@@ -3,8 +3,10 @@ import { beatDuration, fillHeartbeat } from './heartbeat'
 import { connectMusic, softenMusic } from './soundtrack'
 import { chime as synth, unlock as unlockAudio } from '../src/game/sound'
 
-// Original recordings are short PCM clips bundled into the offline HTML.
-const files = import.meta.glob('./media/sounds/*.wav', { eager: true, query: '?url', import: 'default' })
+// Short recordings and the net replay are bundled into the offline HTML.
+const files = import.meta.glob('./media/sounds/*.{wav,mp3}', {
+  eager: true, query: '?url', import: 'default',
+})
 const buffers = new Map()
 let ctx, master
 
@@ -20,22 +22,6 @@ export function unlock() {
   const air = ctx.createBuffer(1, Math.round(ctx.sampleRate * 0.385), ctx.sampleRate)
   fillSmashAir(air.getChannelData(0), ctx.sampleRate)
   buffers.set('smashAir', air)
-  // One soft brush of nylon followed by the damped vibration of the cord.
-  const net = ctx.createBuffer(1, Math.round(ctx.sampleRate * 0.27), ctx.sampleRate)
-  const wave = net.getChannelData(0)
-  let seed = 1207,
-    low = 0,
-    high = 0
-  for (let i = 0; i < wave.length; i++) {
-    const t = i / net.sampleRate
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
-    low += 0.32 * (seed / 2147483648 - 1 - low)
-    high += 0.054 * (low - high)
-    const ring = Math.sin(2 * Math.PI * 143 * t) + 0.36 * Math.sin(2 * Math.PI * 294 * t)
-    wave[i] =
-      (1 - Math.exp(-770 * t)) * ((low - high) * 0.63 * Math.exp(-47 * t) + ring * 0.24 * Math.exp(-24 * t))
-  }
-  buffers.set('netTouch', net)
   for (const [path, url] of Object.entries(files)) {
     const name = path.split('/').pop().split('.')[0]
     fetch(url)
@@ -53,7 +39,7 @@ export function mute(value) {
   if (master) master.gain.setTargetAtTime(value ? 0 : 1, ctx.currentTime, 0.006)
 }
 
-function sample(name, volume, rate = 1, pan = 0, endPan = pan) {
+function sample(name, volume, rate = 1, pan = 0, endPan = pan, offset = 0) {
   if (!buffers.has(name)) return
   const source = ctx.createBufferSource(),
     gain = ctx.createGain()
@@ -68,7 +54,11 @@ function sample(name, volume, rate = 1, pan = 0, endPan = pan) {
       stereo.pan.linearRampToValueAtTime(endPan, ctx.currentTime + source.buffer.duration / rate)
     gain.connect(stereo).connect(master)
   } else gain.connect(master)
-  source.start(ctx.currentTime)
+  if (offset > 0) {
+    gain.gain.setValueAtTime(0, ctx.currentTime)
+    gain.gain.linearRampToValueAtTime(volume, ctx.currentTime + 0.006)
+  }
+  source.start(ctx.currentTime, offset)
   return () => {
     gain.gain.setTargetAtTime(0, ctx.currentTime, 0.003)
     source.stop(ctx.currentTime + 0.018)
@@ -110,7 +100,7 @@ const recordings = {
 const strikeNames = new Set(Object.values(recordings).flatMap(([, ...clips]) => clips))
 const takes = new Map()
 export function chime(kind, motion) {
-  if (kind === 'netTouch') return sample('netTouch', 0.64)
+  if (kind === 'serviceFault') return sample('service-fault', 0.98, 1, 0, 0, motion)
   if (kind === 'racket') {
     const power = motion.fire === 2
     const stroke = power ? 'winningSmash' : motion.kind
