@@ -2,7 +2,14 @@
 // separate, and present the set score in winner-first order on the banner.
 export function setResult(number, name, scores, winner) {
   const set = number === 1 ? 'Premier set' : 'Deuxième set'
-  const who = name === 'Vous' ? 'vous' : name === 'Ordinateur' ? 'l’ordinateur' : 'le ' + name.toLowerCase()
+  const who =
+    name === 'Vous'
+      ? 'vous'
+      : name === 'Ordinateur'
+        ? 'l’ordinateur'
+        : /^Joueur [12]$/.test(name)
+          ? 'le ' + name.toLowerCase()
+          : name
   return {
     set,
     who,
@@ -81,7 +88,10 @@ export function moneytimeBanner(stage, scores, reduced, onFinish) {
     <strong>Money<em>time</em></strong>
     <div class="tieRule">Deux points d’écart pour gagner</div>
   </div>`
-  layer.setAttribute('aria-label', 'Égalité ' + scores.join(' à ') + '. Moneytime. Deux points d’écart pour gagner.')
+  layer.setAttribute(
+    'aria-label',
+    'Égalité ' + scores.join(' à ') + '. Moneytime. Deux points d’écart pour gagner.',
+  )
   const [score, title, rule] = layer.firstElementChild.children
   stage.inert = true
   stage.after(layer)

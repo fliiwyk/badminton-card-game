@@ -12,6 +12,7 @@ import { setTable } from '../gymnase/sets'
 import { difficultyPicker } from '../gymnase/difficulty'
 import { levels } from '../src/game/opponent'
 import { icon } from './home'
+import { onlineClub } from './online/client'
 import { lessons, dealLesson, solves } from './lessons'
 import outfit from './media/Outfit-LICENSE.txt?raw'
 import { createCourt } from './court'
@@ -66,10 +67,18 @@ let player = ['Vous', 'Ordinateur'],
   lesson = 0,
   inMenu = true,
   suspended = false
+const online = () => mode === 'online'
+const rivalName = () => (online() ? player[1] : 'l’ordinateur')
 const local = () => mode === 'duo'
 const training = () => mode === 'training'
 const caption = () =>
-  local() ? 'Duel local' : training() ? 'Entraînement' : 'Solo · ' + levels[difficulty].name
+  online()
+    ? 'Duel en ligne'
+    : local()
+      ? 'Duel local'
+      : training()
+        ? 'Entraînement'
+        : 'Solo · ' + levels[difficulty].name
 const prefs = readPrefs()
 function readPrefs() {
   try {
@@ -112,7 +121,8 @@ let opening = null,
 let waiting = null,
   raf = 0,
   previous = 0
-const isHuman = () => !inMenu && phase === 'ready' && game.phase === 'rally' && game.turn === seat
+const isHuman = () =>
+  !inMenu && phase === 'ready' && (!online() || !club.busy()) && game.phase === 'rally' && game.turn === seat
 const canDraw = () => isHuman() && !plays(game).length
 const cue = (kind, motion) => {
   if (sound) return chime(kind, motion)
@@ -305,7 +315,9 @@ function updateBoard({
     `${player[0]} ${scores[0]}, ${player[1]} ${scores[1]}. ${caption()}. ${progress} ${matchPointLabel(side, player, wins)}`.trim(),
   )
   scores.forEach((value, i) => {
-    $('name' + i).textContent = player[i]
+    const name = $('name' + i)
+    name.textContent = player[i]
+    name.setAttribute('font-size', online() && i === 1 ? Math.min(27, 245 / player[i].length) : 27)
     $('sets' + i).textContent = wins[i]
     $('score' + i).textContent = value
   })
@@ -460,7 +472,7 @@ function landed(pointSignalled = false) {
         ? 'Point pour ' + player[game.server]
         : game.server === 0
           ? 'Point pour vous'
-          : 'Point pour l’ordinateur',
+          : 'Point pour ' + rivalName(),
     )
     if (!pointSignalled) cue(local() || game.server === 0 ? 'win' : 'lose')
     schedule(reduced ? 50 : 680, () => {
@@ -476,6 +488,9 @@ function landed(pointSignalled = false) {
     })
   } else if (local() && game.turn !== seat) {
     handoff()
+  } else if (online() && game.turn === 1) {
+    setPhase('opponent')
+    message(game.draws ? player[1] + ' pioche…' : 'Au tour de ' + player[1])
   } else if (!local() && game.turn === 1) {
     setPhase('opponent')
     message(game.draws ? 'L’ordinateur pioche…' : 'Au tour de l’ordinateur')
@@ -558,7 +573,7 @@ function silenceDraw() {
 function lastDraw(remaining, final, away) {
   stage.classList.add('lastDraw')
   syncHall()
-  message(away ? 'Dernière pioche de l’ordinateur' : 'Dernière pioche')
+  message(away ? 'Dernière pioche de ' + rivalName() : 'Dernière pioche')
   const deal = table.deal(remaining, final, away, (start, end, t) =>
     lastDrawFrame(start, end, courtCenter, t, Boolean(away)),
   )
@@ -580,8 +595,12 @@ function lastDraw(remaining, final, away) {
   )
 }
 function submit(action) {
+  if (online()) return club.send(action)
+  applyMove(action, step(game, action))
+}
+
+function applyMove(action, next) {
   const before = game
-  const next = step(before, action)
   if (next === before) return
   const drop = drag.take(before.turn === seat ? action.card : undefined)
   closePanel(false)
@@ -622,7 +641,7 @@ function submit(action) {
       lastDraw(remaining, final, away)
       return
     }
-    message(away ? 'L’ordinateur pioche…' : '')
+    message(away ? (online() ? player[1] : 'L’ordinateur') + ' pioche…' : '')
     const duration = (away ? 310 : action.type === 'draw' ? 550 : 425) + (incoming + away - 1) * 130
     moveCards(duration, table.deal(remaining, final, away), () => landed(pointSignalled))
   }
@@ -682,7 +701,7 @@ function fresh(goal, nextMode = mode, index = 0, level = difficulty) {
     startGame(newGame(goal, false, server), nextMode, 0)
   })
 }
-function startGame(next, nextMode, index) {
+function startGame(next, nextMode, index, room, reconnect = false) {
   finishReview()
   waiting = null
   cancelAnimationFrame(raf)
@@ -692,9 +711,19 @@ function startGame(next, nextMode, index) {
   lesson = index
   seat = 0
   player = local() ? ['Joueur 1', 'Joueur 2'] : ['Vous', 'Ordinateur']
+  if (room) player[1] = room.seat ? room.host : room.guest
   game = next
   timer = matchClock()
   showStage()
+  if (reconnect) {
+    setPhase('waiting')
+    if (game.top.move !== 'calledOut') court.show(game.top, game.turn)
+    else court.paint({ kind: 'waiting' }, 1)
+    if (room.accepted) return awaitOpponent()
+    if (game.phase === 'rally') return landed()
+    setPhase('point')
+    return showPoint()
+  }
   if (training()) return lessonBrief()
   openSet()
 }
@@ -833,7 +862,7 @@ function showPoint(animate = false) {
     over = game.phase === 'over',
     endSet = game.phase === 'set',
     wins = setWins(game.sets)
-  let title = won ? 'Point pour vous !' : 'Point pour l’ordinateur'
+  let title = won ? 'Point pour vous !' : 'Point pour ' + rivalName()
   if (over) title = won ? 'Victoire !' : 'Défaite'
   if (local()) {
     const name = player[game.server]
@@ -848,16 +877,30 @@ function showPoint(animate = false) {
     const line = add('div', '')
     line.className = 'nextServe'
     if (side) add('strong', matchPointLabel(side, player, wins), line)
-    const server = local() ? player[game.server] + ' sert' : won ? 'Vous servez' : 'L’ordinateur sert'
+    const server = local()
+      ? player[game.server] + ' sert'
+      : won
+        ? 'Vous servez'
+        : (online() ? player[1] : 'L’ordinateur') + ' sert'
     line.append(server + (endSet ? ' au début du prochain set.' : ' au prochain échange.'))
   }
-  const proceed = () => submit({ type: 'next' })
+  const proceed = () => {
+    opening = null
+    submit({ type: 'next' })
+  }
   const next =
-    !endSet && button(over ? 'Revanche' : 'Échange suivant', over ? () => fresh(game.goal) : proceed)
+    !endSet &&
+    (over && online()
+      ? button('Voir les matchs', () => {
+          menu(false)
+          club.open()
+        })
+      : button(over ? 'Revanche' : 'Échange suivant', over ? () => fresh(game.goal) : proceed))
   if (over) {
     const actions = add('div', '')
     actions.className = 'finalActions'
-    button('Changer de format', () => formats(true), 'sub', actions)
+    if (online()) club.forget()
+    else button('Changer de format', () => formats(true), 'sub', actions)
     button('Menu principal', () => menu(false), 'sub', actions)
   }
   revealPoint(
@@ -966,7 +1009,7 @@ function rules() {
   panel('help', 'Comment jouer')
   add(
     'p',
-    'En solo, vous êtes à gauche et l’ordinateur à droite. En duel, le joueur 1 joue à gauche, le joueur 2 à droite. Sur la carte, suivez les pointillés du pion jusqu’au volant blanc.',
+    'En solo et en ligne, vous êtes à gauche. En duel local, le joueur 1 est à gauche et le joueur 2 à droite. Sur la carte, suivez les pointillés du pion jusqu’au volant blanc.',
   )
   add(
     'p',
@@ -1060,6 +1103,19 @@ function pause() {
   row.className = 'pages'
   button('Historique', historyPanel, 'sub', row)
   button('Collection', () => gallery(), 'sub', row)
+  if (online()) {
+    button(
+      'Quitter le match',
+      () => {
+        panel('quit', 'Quitter le match ?')
+        add('p', 'La partie se terminera aussi pour ' + player[1] + '.')
+        button('Reprendre', () => closePanel())
+        button('Confirmer le départ', () => club.leave(), 'sub')
+      },
+      'sub',
+    )
+    return
+  }
   if (training()) button('Recommencer le défi', () => fresh(5, mode, lesson), 'sub')
   else if (isHuman()) button('Nouvelle partie', () => formats(), 'sub')
   if (isHuman()) button('Menu principal', () => menu(true), 'sub')
@@ -1093,6 +1149,10 @@ document.addEventListener('pointerdown', () => {
 })
 window.addEventListener('keydown', (e) => {
   if (e.altKey || e.metaKey || e.ctrlKey || e.repeat) return
+  if (online() && club.busy()) {
+    e.preventDefault()
+    return
+  }
   if (sound) unlock()
   if (modal.open) {
     if (modal.dataset.view === 'gallery' && !e.target.matches('select')) {
@@ -1336,6 +1396,34 @@ function lessonResult(ok) {
   button('Menu principal', () => menu(false), 'sub')
 }
 
+function awaitOpponent() {
+  closePanel(false)
+  setPhase('between')
+  message('En attente de ' + player[1] + '…')
+}
+
+const club = onlineClub({
+  begin(room, reconnect) {
+    const start = () => startGame(room.game, 'online', 0, room, reconnect)
+    if (reconnect) start()
+    else firstService({ online: room, reduced, cue }, start)
+  },
+  canSync: () =>
+    !inMenu && online() && !modal.open && !opening && ['ready', 'opponent', 'between'].includes(phase),
+  apply: applyMove,
+  wait: awaitOpponent,
+  retry() {
+    if (phase === 'point' && !modal.open) showPoint()
+    else if (!modal.open) {
+      drag.cancel()
+      highlight()
+    }
+  },
+  exit() {
+    drag.cancel()
+    menu(false)
+  },
+})
 $('solo').onclick = () => startMode('solo')
 $('duo').onclick = () => startMode('duo')
 $('training').onclick = challengeMenu
@@ -1352,6 +1440,7 @@ window.addEventListener('resize', layout)
 layout()
 menu(false)
 syncSound()
+club.init()
 document.body.classList.toggle('still', reduced)
 
 // A personal message, if present, only lives in the recipient's offline copy.

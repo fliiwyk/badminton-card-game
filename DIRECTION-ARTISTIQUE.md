@@ -9,6 +9,7 @@
 - **Le volant traverse réellement le terrain.** Depuis le point de frappe, il passe au-dessus du filet et atteint la cible de la carte. La trace sert à lire le coup. Le volant lui-même se déplace, bouchon en avant. Utiliser le modèle court à seize plumes créé dans Blender.
 - **La carte se pose avant le départ du volant.** Elle quitte la main et reste visible à gauche du terrain. Sur écran étroit, sa place est à gauche sous le terrain. Après le vol, les cartes de remplacement partent de la pioche et se retournent en rejoignant la main. Une pioche manuelle suit le même mouvement.
 - Le joueur local est en bas sur la carte et à gauche sur le plateau paysage. La rotation d’un quart de tour dans le sens horaire conserve les six zones. Utiliser les coordonnées de `frontend/src/game/layout.ts` et les coups du catalogue. La numérotation du PDF est donnée par `frontend/src/game/printed.ts`.
+- **En ligne, chacun voit sa propre main en bas.** Le score, les camps et les animations suivent le point de vue du joueur. Les pseudos identifient les deux adversaires. La liste publique distingue les matchs ouverts des matchs complets. Les matchs privés restent accessibles sur invitation uniquement.
 
 ## Style retenu pour le gymnase
 

@@ -2,9 +2,11 @@
 
 ## Essayer la nouvelle interface
 
-La [maquette Arena](frontend/arena/README.md) possède son propre menu et reprend le moteur et les 53 cartes du gymnase. Elle propose un match contre l’ordinateur, un duel à deux sur le même appareil et trois défis guidés.
+[Jouer en ligne](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#en-ligne) dans deux navigateurs. Chaque joueur choisit un pseudo. Créer un match privé pour inviter par lien ou par code, ou choisir Public pour ouvrir une place dans la liste des matchs.
 
-Depuis le dossier `frontend`, exécuter `npm ci`, puis `npm run arena` pour ouvrir le serveur de développement. La commande `npm run arena:build` produit le fichier autonome `frontend/arena/dist/index.html`. Il suffit de l’ouvrir dans un navigateur. Les parties restent locales.
+[Arena](frontend/arena/README.md) reprend le moteur et les 53 cartes du gymnase. Le menu propose aussi un match contre l’ordinateur, un duel à deux sur le même appareil et trois défis guidés.
+
+Depuis le dossier `frontend`, exécuter `npm ci`, puis `npm run arena` pour ouvrir le serveur de développement. La commande `npm run arena:build` produit le fichier autonome `frontend/arena/dist/index.html`. Il suffit de l’ouvrir dans un navigateur. Les modes locaux fonctionnent hors connexion. Le bouton Jouer en ligne ouvre le site dans un autre onglet.
 
 ## Gymnase classique
 
@@ -55,7 +57,7 @@ La base de travail est le commit `bf4e0de` de `main`. Il distribue les mains et 
 | Cartes, commandes, score et pioche | [Rectos](frontend/gymnase/artwork.js), [interface](frontend/gymnase/game.js) et [styles](frontend/gymnase/game.css) |
 | Vérifications des retours, des points et de la conservation des 53 cartes | [Tests](frontend/tests/game.test.ts) |
 
-Le serveur Express historique reste disponible pour référence. Le nouveau mode solo importe le catalogue et les retours directement, sans appeler l’ancienne route HTTP. L’adversaire choisit parmi ses cartes légales et conserve le Joker en dernier recours. Il n’inspecte pas la main humaine. Le double, le jeu en réseau et la sauvegarde restent hors de cette version.
+Le serveur Express historique reste disponible pour référence. Le nouveau mode solo importe le catalogue et les retours directement, sans appeler l’ancienne route HTTP. L’adversaire choisit parmi ses cartes légales et conserve le Joker en dernier recours. Il n’inspecte pas la main humaine. Le gymnase classique reste local. Le duel en ligne se joue dans Arena.
 
 ## Règles du jeu
 

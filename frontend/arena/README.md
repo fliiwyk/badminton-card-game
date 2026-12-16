@@ -1,6 +1,6 @@
 # BadmintonCard · Arena
 
-Cette maquette est un deuxième point d’entrée pour le jeu. Les fichiers du gymnase classique, les trajectoires, les règles et le jeu de 53 cartes sont conservés.
+Arena est un deuxième point d’entrée pour le jeu. Les fichiers du gymnase classique, les trajectoires, les règles et le jeu de 53 cartes sont conservés.
 
 ## Lancer le jeu
 
@@ -10,15 +10,24 @@ Avec Node.js 22 et npm, depuis le dossier `frontend` après `npm ci`.
 | --- | --- |
 | `npm run arena` | Développement de cette interface |
 | `npm run arena:build` | Fichier autonome `arena/dist/index.html`, à ouvrir par double-clic |
-| `npm run arena:web` | Version à héberger, publier le contenu complet de `arena/web/dist/` |
+| `npm run arena:web` | Interface statique dans `arena/web/dist/`, sans service de matchs |
+| `npm run arena:host` | Interface et serveur du duel en ligne dans `arena/hosted/dist/` |
 | `npm test` | Règles, coordonnées, parties complètes simulées et défis |
 | `npm run dev` ou `npm run offline` | Interface classique et export classique, indépendants d’Arena |
 
-Le fichier autonome contient les images, le modèle, les polices, les pistes audio et le code du jeu. Il ne demande ni connexion ni serveur. Le menu permet de reprendre une partie tant que cet onglet reste ouvert. Une actualisation ou un nouveau match remplace la partie. Les préférences sont conservées si le navigateur autorise le stockage local.
+Le fichier autonome contient les images, le modèle, les polices, les pistes audio et le code du jeu. Les modes locaux fonctionnent hors connexion. Le bouton Jouer en ligne de ce fichier ouvre le site public. Le menu permet de reprendre une partie locale tant que cet onglet reste ouvert. Une actualisation ou un nouveau match remplace la partie. Les préférences sont conservées si le navigateur autorise le stockage local.
 
 La version web charge les ressources séparément avec des noms de fichiers versionnés. Le navigateur peut réutiliser les fichiers inchangés. Les effets audio sont demandés au premier geste avec le son activé. La musique attend que son volume soit actif. Le gymnase ne se charge qu’au premier échange ou à l’essai du curseur, si son réglage est actif. Pour tester cette version localement, exécuter `python3 -m http.server 8080 --bind 127.0.0.1 --directory arena/web/dist` depuis `frontend`, puis ouvrir [le jeu](http://127.0.0.1:8080).
 
-## Modes
+## Jouer à distance
+
+Ouvrir [Jouer en ligne](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#en-ligne), saisir un pseudo puis choisir la visibilité, les points par set et la face du jeton. Le match commence dès que le deuxième joueur entre.
+
+- **Privé** est le choix initial. Envoyer le lien ou le code de 12 caractères uniquement à l'invité. Toute personne disposant de cette invitation peut prendre la place libre.
+- **Public** fait apparaître le match dans la liste. Une partie en cours y reste visible avec la mention « Complet ». Les deux joueurs voient chacun leur main et le même tirage.
+- Après un point, les deux joueurs valident la suite. Actualiser le même onglet permet de retrouver sa place via `sessionStorage`. Une partie en cours expire après 30 minutes sans action. Quitter via le menu ferme la partie pour les deux joueurs.
+
+## Modes locaux
 
 - **Jouer en solo** lance un match en deux sets gagnants de 7, 15 ou 21 points contre l’ordinateur. La distribution est aléatoire.
 - **Duel local** fait jouer deux personnes à tour de rôle sur un seul appareil. Le joueur 1 a le camp gauche et le joueur 2 le camp droit. Après un changement de joueur, les deux mains sont masquées. Le nouveau joueur choisit « Voir ma main » pour retrouver ses cartes en bas de l’écran. Le haut montre uniquement les dos de la main adverse.
@@ -132,4 +141,15 @@ Pour refaire les extraits avec FFmpeg et les deux slices avec Python 3 et NumPy,
 - La salle a été rendue avec Blender 5.3. Pour la reconstruire depuis la racine du dépôt, exécuter `blender -b --factory-startup -P tools/arena.py`. Le jeu livré utilise les rendus intégrés et fonctionne sans Blender.
 - Les notices de Three.js et des polices figurent dans les règles du jeu. La police Outfit est distribuée sous [licence SIL OFL](media/Outfit-LICENSE.txt).
 
-La version web fonctionne sur un hébergement statique. Un duel entre deux appareils demanderait un service de parties en réseau supplémentaire.
+## Serveur du duel
+
+`npm run arena:host` reconstruit les fichiers publics dans `arena/hosted/dist/client` et le Worker ES dans `arena/hosted/dist/server/index.js`. Le serveur traite `POST /api/duel`. Il faut associer une base D1 à la liaison `DB` et appliquer les migrations de `arena/online/drizzle/`. La configuration Wrangler générée utilise un identifiant fictif pour les essais locaux.
+
+Pour simuler le serveur avec Wrangler 4 installé, exécuter depuis `frontend` après la compilation sur une base locale vierge.
+
+```sh
+wrangler d1 execute DB --local --config arena/hosted/dist/server/wrangler.json --file arena/online/drizzle/0000_superb_warbound.sql
+wrangler dev --local --config arena/hosted/dist/server/wrangler.json
+```
+
+`online/rooms.js` passe les actions au moteur commun. Une révision identifie chaque coup pour éviter de le jouer deux fois en cas de reconnexion. La base conserve les empreintes des jetons de place. Seuls les comptes de cartes de la pioche et de la main adverse sont envoyés. Les lignes expirées sont purgées à la création d'un match. `rooms.test.mjs` teste le protocole avec SQLite, dont les arrivées simultanées et les trois formats de match.

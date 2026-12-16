@@ -34,7 +34,14 @@ export function matchPointLabel(side, names, wins) {
   if (side === 'deuce') return 'Égalité · Deux points d’écart pour gagner'
   if (side === 'both') return 'Point décisif · Le premier à 30 gagne'
   const name = names[side === 'left' ? 0 : 1]
-  const who = name === 'Vous' ? 'vous' : name === 'Ordinateur' ? 'l’ordinateur' : 'le ' + name.toLowerCase()
+  const who =
+    name === 'Vous'
+      ? 'vous'
+      : name === 'Ordinateur'
+        ? 'l’ordinateur'
+        : /^Joueur [12]$/.test(name)
+          ? 'le ' + name.toLowerCase()
+          : name
   return pointCaption(side, wins) + ' pour ' + who
 }
 

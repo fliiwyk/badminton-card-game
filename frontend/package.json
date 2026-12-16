@@ -8,6 +8,7 @@
     "arena": "vite --config arena/vite.config.mjs",
     "arena:build": "vite build --config arena/vite.config.mjs",
     "arena:web": "vite build --config arena/vite.config.mjs --mode web",
+    "arena:host": "npm run arena:web && node arena/online/build.mjs",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",

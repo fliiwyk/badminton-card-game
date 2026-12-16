@@ -6,7 +6,7 @@ const colors = ['Violet', 'Orange']
 
 // Keep the format picker underneath. Cancelling before the flip also keeps
 // any suspended game and its difficulty completely intact.
-export function firstService({ duo, reduced, cue }, begin) {
+export function firstService({ duo, reduced, cue, online }, begin) {
   const panel = document.createElement('dialog')
   panel.id = 'toss'
   panel.setAttribute('aria-labelledby', 'tossTitle')
@@ -56,9 +56,14 @@ export function firstService({ duo, reduced, cue }, begin) {
     if (!panel.dataset.state) close()
   }
 
+  if (online) {
+    hint.textContent = online.host + ' a choisi la face ' + colors[online.choice].toLowerCase() + '.'
+    toss(online.choice)
+  }
+
   function toss(choice) {
     if (panel.dataset.state) return
-    const { face, server } = drawFace(choice)
+    const { face, server } = online ? { face: online.face, server: online.game.server } : drawFace(choice)
     panel.dataset.state = 'air'
     back.hidden = true
     for (const button of buttons) button.disabled = true
@@ -67,10 +72,14 @@ export function firstService({ duo, reduced, cue }, begin) {
     picked.classList.add('picked')
     const coin = picked.querySelector('canvas')
     const shadow = picked.querySelector('i')
-    label.textContent = (duo ? 'Joueur 1' : 'Votre choix') + ' · ' + colors[choice]
+    label.textContent = (online ? online.host : duo ? 'Joueur 1' : 'Votre choix') + ' · ' + colors[choice]
     let elapsed = reduced ? settled : 0
     let previous = performance.now()
-    const sounds = [[launch, 'flip'], [contact, 'land'], [contact + 0.13, 'rock']]
+    const sounds = [
+      [launch, 'flip'],
+      [contact, 'land'],
+      [contact + 0.13, 'rock'],
+    ]
     function frame(now) {
       // Preserve the reveal if the player switches tabs mid-toss.
       const dt = document.hidden ? 0 : Math.min(0.08, (now - previous) / 1000)
@@ -81,15 +90,26 @@ export function firstService({ duo, reduced, cue }, begin) {
         const pose = tossPose(elapsed, choice, face)
         const x = 100 * (pose.x / diameter + (choice ? -0.64 : 0.64))
         paintToken(coin, faces, pose)
-        coin.style.transform = `translate3d(${x}%, ${100 * pose.y / diameter}%, 0) scale(${pose.zoom})`
+        coin.style.transform = `translate3d(${x}%, ${(100 * pose.y) / diameter}%, 0) scale(${pose.zoom})`
         shadow.style.transform = `translateX(${x}%) scale(${pose.zoom + pose.lift / diameter})`
         shadow.style.opacity = Math.max(0.14, 1 - pose.lift / diameter)
         if (elapsed >= settled) {
-          const serving = duo ? 'Le joueur ' + (server + 1) + ' sert' : server ? 'L’ordinateur sert' : 'Vous servez !'
+          const serving = duo
+            ? 'Le joueur ' + (server + 1) + ' sert'
+            : server
+              ? 'L’ordinateur sert'
+              : 'Vous servez !'
           title.textContent = serving
           hint.textContent = duo
             ? 'Le joueur ' + (2 - server) + ' reçoit le service.'
-            : server ? 'À vous de jouer le retour.' : 'L’ordinateur joue le retour.'
+            : server
+              ? 'À vous de jouer le retour.'
+              : 'L’ordinateur joue le retour.'
+          if (online) {
+            const rival = online.seat ? online.host : online.guest
+            title.textContent = server ? rival + ' sert' : 'Vous servez !'
+            hint.textContent = server ? 'À vous de jouer le retour.' : rival + ' joue le retour.'
+          }
           label.textContent = colors[face]
           label.dataset.side = face
           panel.dataset.state = 'result'
