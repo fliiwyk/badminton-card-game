@@ -14,7 +14,7 @@ import { cities, cityRadius } from './cities'
 
 const clamp = (x, a, b) => Math.max(a, Math.min(x, b))
 const ease = (t) => t * t * (3 - 2 * t)
-export function viewer(box, pins, reduce) {
+export function viewer(box, pins, reduce, arrived) {
   const canvas = box.querySelector('canvas')
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' })
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 80)
@@ -138,11 +138,13 @@ export function viewer(box, pins, reduce) {
     zoom = from.c + (from.zoom - from.c) * f - Math.sin(Math.PI * t) * from.dip
     paint()
     if (t < 1) raf = requestAnimationFrame(animate)
-    else from = null
+    else stop()
   }
   function stop() {
     cancelAnimationFrame(raf)
     raf = 0
+    // Grabbing the model or zooming also finishes the camera approach.
+    if (from && local && !disposed) arrived(selected)
     from = null
   }
   function focus(index, townView = false, instant = false) {

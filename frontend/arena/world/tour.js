@@ -67,7 +67,11 @@ export function openTour({ records, back, play, reduced, city = -1, hasSave = fa
     back()
   }
   const views = Array.from(dialog.querySelectorAll('.tourView button'))
+  function arrived(index) {
+    if (local && selected === index && index <= records.length) cta.disabled = false
+  }
   function select(i, localView = false) {
+    const entering = localView && (!local || selected !== i)
     delete cta.dataset.confirmed
     selected = i
     local = localView
@@ -92,14 +96,25 @@ export function openTour({ records, back, play, reduced, city = -1, hasSave = fa
     })
     if (nav.scrollWidth > nav.clientWidth)
       nav.scrollLeft = buttons[i].offsetLeft - (nav.clientWidth - buttons[i].offsetWidth) / 2
-    get('.tourPlace').textContent = stop.city + ' · ' + stop.area
-    get('h3').textContent = event.title
-    get('.tourLevel').textContent = locked
-      ? 'Gagnez à ' + stops[i - 1].city + ' pour débloquer cette étape.'
-      : levels[event.level].name + ' · ' + event.goal + ' points · Deux sets gagnants'
-    cta.disabled = locked
-    cta.innerHTML = locked ? icon('lock') + 'Verrouillé' : (done ? 'Rejouer' : 'Jouer') + icon('play')
-    cta.title = hasSave ? 'Un nouveau match remplacera la partie locale en pause.' : ''
+    if (!local) {
+      get('.tourPlace').textContent = 'Étape ' + (i + 1) + ' sur ' + stops.length
+      get('h3').textContent = stop.city
+      get('.tourLevel').textContent = stop.area
+      cta.disabled = false
+      cta.textContent = 'Entrer'
+      cta.title = 'Visiter ' + stop.city
+    } else {
+      get('.tourPlace').textContent = stop.city + ' · ' + stop.area
+      get('h3').textContent = event.title
+      get('.tourLevel').textContent = locked
+        ? 'Gagnez à ' + stops[i - 1].city + ' pour débloquer ce tournoi.'
+        : levels[event.level].name + ' · ' + event.goal + ' points · Deux sets gagnants'
+      // The button stays under the pointer. A second tap during the approach
+      // must not accidentally start the toss or replace a suspended match.
+      cta.disabled = locked || ((entering || !scene) && !dialog.classList.contains('noWebGL'))
+      cta.innerHTML = locked ? icon('lock') + 'Verrouillé' : (done ? 'Rejouer' : 'Jouer') + icon('play')
+      cta.title = !locked && hasSave ? 'Un nouveau match remplacera la partie locale en pause.' : ''
+    }
     scene?.focus(selected, local)
   }
   stops.forEach(({ city }, i) => {
@@ -132,6 +147,7 @@ export function openTour({ records, back, play, reduced, city = -1, hasSave = fa
   }
   get('.tourReturn').onclick = exit
   cta.onclick = () => {
+    if (!local) return select(selected, true)
     if (selected > records.length) return
     if (hasSave && !cta.dataset.confirmed) {
       cta.dataset.confirmed = 'true'
@@ -148,16 +164,16 @@ export function openTour({ records, back, play, reduced, city = -1, hasSave = fa
   import('./viewer')
     .then(({ viewer }) => {
       if (!dialog.open) return
-      scene = viewer(get('.tourScene'), places, reduced)
+      scene = viewer(get('.tourScene'), places, reduced, arrived)
       scene.focus(selected, local)
     })
     .catch((error) => {
       console.warn('Vue 3D indisponible', error)
       if (!dialog.open) return
       dialog.classList.add('noWebGL')
+      arrived(selected)
       const info = document.createElement('p')
-      info.textContent =
-        'La 3D est indisponible sur cet appareil. Choisissez une étape dans la liste pour jouer.'
+      info.textContent = 'La 3D est indisponible sur cet appareil. Les tournois restent accessibles depuis la liste.'
       get('.tourScene').append(info)
     })
 }

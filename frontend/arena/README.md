@@ -46,7 +46,7 @@ Ouvrir [Jouer en ligne](https://badmintoncard-arena.companionablesunflower16.cha
 
 Le **Mode carrière** ouvre directement la carte sur la prochaine étape à gagner. Le [globe](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#monde) et la liste utilisent les mêmes victoires. Les cinq villes se visitent dès le départ. Gagner le tournoi d’une ville donne accès au match suivant.
 
-Choisir une étape puis **Ville** ou toucher son repère sur le globe. En vue **Ville**, changer d’étape affiche la nouvelle maquette. La barre d’adresse permet de partager la visite sur le Web. Les liens ne modifient ni les titres ni le match en pause.
+Sélectionner une ville sur le globe puis **Entrer** pour visiter sa maquette. Le bouton **Ville** et les repères du globe ouvrent aussi cette vue. Seul l’écran de la ville propose **Jouer** ou **Rejouer**. Chaque ville reste accessible même si son tournoi est verrouillé. La barre d’adresse permet de partager la visite sur le Web. Les liens ne modifient ni les titres ni le match en pause.
 
 | Ville | Repères de la miniature |
 | --- | --- |
