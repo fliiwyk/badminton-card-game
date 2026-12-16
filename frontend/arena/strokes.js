@@ -1,4 +1,5 @@
 import { position } from '../src/game/layout'
+import { canChallenge } from '../src/game/engine'
 
 // Times are in milliseconds. The heights are visual cues for the overhead
 // camera. The two zones on the printed card always determine the endpoints.
@@ -45,8 +46,9 @@ export function shot(face, receiver, previous) {
   const end = point(to, receiver)
   const curve = kind === 'slice' ? (start[1] < 377 ? 65 : -65) : 0
   const impact = smash ? 135 : 0
-  const fire = smash ? (kind === 'winningSmash' || face.winPoint !== undefined ? 2 : 1) : 0
-  return { kind, ...profile, start, end, curve, impact, fire, ms: profile.time + impact }
+  const golden = canChallenge(face)
+  const fire = smash ? (golden ? 2 : 1) : 0
+  return { kind, ...profile, start, end, curve, impact, fire, golden, ms: profile.time + impact }
 }
 
 // Quadratic Bézier, truncated at u using de Casteljau. The guide, the preview,

@@ -2,10 +2,12 @@ import { createShuttle } from '../gymnase/shuttle'
 import { guide, place, targets } from '../gymnase/flight'
 import { pose, route, shot } from './strokes'
 import { createFlame } from './flame'
+import { createGoldTrail } from './gold-trail'
 
 const $ = (id) => document.getElementById(id)
 function trace(stroke, frame, preview) {
-  const color = preview ? (preview.from.endsWith('Left') ? '#1949ce' : '#c73335') : '#fff7dd'
+  const ink = stroke.golden ? '#ffcf46' : '#fff7dd'
+  const color = preview ? (preview.from.endsWith('Left') ? '#1949ce' : '#c73335') : ink
   const arrow = stroke.curve ? route(stroke, 0.67) : null
   guide(stroke.start, stroke.end, frame.u, color, Boolean(preview), frame.path, arrow)
 }
@@ -29,6 +31,7 @@ export function createCourt() {
     </g>`,
   )
   const air = $('slipstream')
+  const goldTrail = createGoldTrail(air)
   const flame = createFlame(shadow)
   // Keep the animated strokes on a separate surface. Repainting the guide
   // must not repaint the parquet, the net and every printed card on WebKit.
@@ -38,7 +41,7 @@ export function createCourt() {
   overlay.setAttribute('aria-hidden', 'true')
   overlay.append(motion)
   model.before(overlay)
-  motion.append($('guide'), $('jokerTargets'), air, $('smashFire'), shadow, fallback)
+  motion.append($('guide'), $('jokerTargets'), $('goldTrail'), air, $('smashFire'), shadow, fallback)
   shadow.setAttribute('fill', '#051b25')
   let vector, projection, displayedFace, displayedReceiver
   const repaint = () => {
@@ -59,6 +62,7 @@ export function createCourt() {
     air.style.display = 'none'
     mat.removeAttribute('transform')
     if (!visible) {
+      goldTrail(flight)
       flame(flight)
       vector = null
       $('guide').style.display = 'none'
@@ -81,8 +85,9 @@ export function createCourt() {
     repaint()
     trace(flight, frame, false)
 
+    goldTrail(flight, frame)
     flame(flight, frame)
-    if (!flight.fire && flight.time <= 525 && u > 0 && u < 1) {
+    if (!flight.golden && !flight.fire && flight.time <= 525 && u > 0 && u < 1) {
       const wake = Math.min(1, u * 4, (1 - u) * 5)
       const length = Math.min(1, Math.hypot(x - flight.start[0], y - flight.start[1]) / 140)
       place(air, x, y, angle)

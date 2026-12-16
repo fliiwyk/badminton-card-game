@@ -4,6 +4,7 @@ import { cards } from '../src/game/engine'
 import { position } from '../src/game/layout'
 import { pose, route, shot } from './strokes.js'
 import { flamePose } from './flame.js'
+import { goldPose } from './gold-trail.js'
 import { fillSmashAir } from './mix.js'
 
 function checkZone(frame, zone, side) {
@@ -43,7 +44,7 @@ test('Un slice se courbe et garde le même tracé avec Point gagnant', () => {
   const slice = shot(face, 0)
   const half = route(slice, 0.5)
   assert.equal(Math.abs(half.y - (slice.start[1] + slice.end[1]) / 2), 65)
-  assert.deepEqual(shot({ ...face, winPoint: 46 }, 0), slice)
+  assert.deepEqual(shot({ ...face, winPoint: 46 }, 0), { ...slice, golden: true })
   const other = route(shot(face, 1), 0.5)
   assert.ok(Math.abs(half.x + other.x - 1600) < 1e-8 && Math.abs(half.y + other.y - 754) < 1e-8)
 })
@@ -64,7 +65,11 @@ test('Un dégagé monte, un amorti freine et seul le smash secoue le court aprè
 
 test('Challenge OUT fige le dernier tracé et le Smash gagnant ne modifie aucune carte', () => {
   const lift = cards[10][1]
-  assert.deepEqual(shot(cards[49][0], 1, { ...lift, winPoint: 46 }).challenged, shot(lift, 0))
+  const bonus = { ...lift, winPoint: 46 }
+  const challenged = shot(cards[49][0], 1, bonus).challenged
+  assert.deepEqual(challenged, shot(bonus, 0))
+  assert.deepEqual(pose(challenged, 1), pose(shot(lift, 0), 1))
+  assert.equal(goldPose(challenged, pose(challenged, 1)), null)
   const winner = Object.freeze({ ...cards[53][0] })
   const visual = shot(winner, 1, lift)
   assert.deepEqual(visual.start, shot(lift, 0).end)
@@ -75,6 +80,38 @@ test('Challenge OUT fige le dernier tracé et le Smash gagnant ne modifie aucune
   assert.deepEqual(shot(cards[49][0], 0, playedSmash).challenged, visual)
   assert.equal(shot(cards[51][0], 0).ms, 0)
   assert.equal(shot(cards[52][0], 1).ms, 0)
+})
+
+test('La traînée dorée suit chaque coup avec Point gagnant et disparaît au contact', () => {
+  for (const side of [0, 1]) {
+    for (const face of Object.values(cards)
+      .flat()
+      .filter((f) => f.from && f.id > 4)) {
+      const simple = shot(face, side)
+      const combo = shot({ ...face, winPoint: 48 }, side)
+      assert.equal(goldPose(simple, pose(simple, 0.3)), null)
+      assert.equal(goldPose(combo, pose(combo, 0)), null)
+      assert.equal(goldPose(combo, pose(combo, combo.time / combo.ms)), null)
+      for (const t of [0.05, 0.35, 0.8, 0.98]) {
+        const progress = (t * combo.time) / combo.ms
+        const frame = pose(combo, progress)
+        assert.deepEqual(frame, pose(simple, progress))
+        const trail = goldPose(combo, frame)
+        assert.ok(trail && Object.values(trail).every(Number.isFinite))
+        // Check both the tail and the midpoint of the tapered curve.
+        const { tx, ty, cy } = trail
+        const u = (tx - combo.start[0]) / (combo.end[0] - combo.start[0])
+        assert.ok(u >= 0 && u < frame.u)
+        assert.ok(Math.abs(route(combo, u).y - ty) < 1e-8)
+        const mid = route(combo, (u + frame.u) / 2)
+        assert.ok(Math.abs(mid.y - (ty + 2 * cy + frame.y) / 4) < 1e-8)
+      }
+    }
+    const special = shot(cards[53][0], side, cards[10][0])
+    assert.ok(goldPose(special, pose(special, 0.3)))
+    assert.equal(goldPose(special, pose(special, 1)), null)
+    assert.equal(goldPose(shot(cards[51][0], side)), null)
+  }
 })
 
 test('Flammes uniquement en vol, dans les deux sens, plus grandes pour les deux smashs gagnants', () => {

@@ -21,14 +21,13 @@ export function createFlame(shadow) {
     'beforebegin',
     `
     <g id="smashFire" display="none" pointer-events="none" aria-hidden="true">
-      <path fill="#f3411b"/>
-      <path fill="#ff9515"/>
-      <path fill="#ffdf4b"/>
+      <path/><path/><path/>
       <path fill="#ffffcd"/>
     </g>`,
   )
   const fire = shadow.previousElementSibling
   const [edge, orange, gold, core] = fire.children
+  let golden
   return (stroke, frame) => {
     const pose = flamePose(stroke, frame)
     if (!pose) {
@@ -36,6 +35,12 @@ export function createFlame(shadow) {
       return
     }
     const { length, width, curl: c, flick: f } = pose
+    if (golden !== stroke.golden) {
+      golden = stroke.golden
+      edge.setAttribute('fill', golden ? '#ff8311' : '#f3411b')
+      orange.setAttribute('fill', golden ? '#ffc020' : '#ff9515')
+      gold.setAttribute('fill', golden ? '#ffeb73' : '#ffdf4b')
+    }
     fire.removeAttribute('display')
     fire.setAttribute(
       'transform',
