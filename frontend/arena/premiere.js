@@ -1,8 +1,9 @@
 import ident from './media/intro.mp4?url'
+import cover from './media/intro-cover.webp?url'
 import { icon } from './home'
 import './premiere.css'
 
-const opening = 'bc-opening'
+const opening = 'bc-opening-premier-vol'
 export function seen(gift) {
   try {
     return sessionStorage.getItem(gift ? 'bc-unwrapped' : opening) === '1'
@@ -13,7 +14,7 @@ export function seen(gift) {
 
 // The public movie is a cacheable asset. The second movie is only supplied
 // by the local gift packager. Both can run without creating a WebGL context.
-export function premiere({ gift = null, audible, manual = false, finish }) {
+export function premiere({ gift = null, audible, manual = false, onGesture, onPlaying, finish }) {
   if (document.querySelector('#premiere')) return
   const screen = document.createElement('dialog')
   screen.id = 'premiere'
@@ -23,14 +24,15 @@ export function premiere({ gift = null, audible, manual = false, finish }) {
       <video playsinline disablepictureinpicture preload="none"></video>
       <section class="filmNote" hidden><h2></h2><p></p><strong></strong></section>
     </div>
-    <div class="wrapGift" hidden><h2></h2><button class="openGift">Ouvrir le cadeau</button></div>
+    <div class="filmCover" hidden><button class="launchFilm"></button></div>
     <div class="projectionTools">
       <button class="projectionSound"></button>
       <button class="skipFilm">Passer ${icon('next')}</button>
     </div>`
   const get = (s) => screen.querySelector(s)
   const video = get('video'),
-    start = get('.wrapGift'),
+    start = get('.filmCover'),
+    launch = get('.launchFilm'),
     note = get('.filmNote'),
     skip = get('.skipFilm'),
     sound = get('.projectionSound')
@@ -105,14 +107,26 @@ export function premiere({ gift = null, audible, manual = false, finish }) {
     })
   }
   if (gift) {
-    start.querySelector('h2').textContent = note.querySelector('h2').textContent = gift.title
+    start.classList.add('wrapGift')
+    const heading = document.createElement('h2')
+    start.prepend(heading)
+    heading.textContent = note.querySelector('h2').textContent = gift.title
     note.querySelector('p').textContent = gift.message
     note.querySelector('strong').textContent = gift.signoff || ''
     start.style.backgroundImage = 'url("' + gift.cover + '")'
-    start.hidden = manual
-    sound.hidden = true
-    get('.openGift').onclick = play
+    launch.classList.add('openGift')
+    launch.textContent = 'Ouvrir le cadeau'
+  } else if (!manual) {
+    start.classList.add('arenaCover')
+    start.style.backgroundImage = 'url("' + cover + '")'
+    launch.innerHTML = icon('play') + 'Entrer dans l’arène'
   }
+  // The same gesture authorizes the film and the Web Audio context on Safari.
+  if (onGesture) screen.addEventListener('click', onGesture, { capture: true, once: true })
+  if (onPlaying) video.addEventListener('playing', onPlaying, { once: true })
+  start.hidden = manual
+  sound.hidden = !manual
+  launch.onclick = play
   video.ontimeupdate = () => {
     if (gift && video.currentTime >= 9.64) showLetter()
     watch()
@@ -139,6 +153,6 @@ export function premiere({ gift = null, audible, manual = false, finish }) {
   screen.focus({ preventScroll: true })
   document.addEventListener('visibilitychange', visibility)
   window.addEventListener('hashchange', leave)
-  if (!gift || manual) play()
-  else start.querySelector('button').focus({ preventScroll: true })
+  if (manual) play()
+  else launch.focus({ preventScroll: true })
 }

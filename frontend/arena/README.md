@@ -21,7 +21,7 @@ La version web charge les ressources séparément avec des noms de fichiers vers
 
 ## Ouvertures
 
-Le [film public](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#intro) se lance une fois par onglet à l’accueil. Les invitations, les liens vers la carte et la reprise d’une partie ouvrent directement leur écran. **Passer** ou Échap mène au menu. **Réglages → Revoir la cinématique** relance le film avec les préférences audio du jeu. Lorsque le navigateur impose une première lecture muette, le bouton en bas à gauche permet de rétablir le son.
+Le [générique Premier vol](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#intro) est proposé une fois par onglet avant le menu. **Entrer dans l’arène** lance les 7,7 secondes du film avec son thème original. Le jeu prépare **Courtside Cards** pendant la projection et lance cette musique au menu, puis garde la même boucle en partie. **Passer** ou Échap mène directement au menu. **Réglages → Revoir la cinématique** relance le film avec les préférences audio du jeu. Les invitations, les liens vers la carte, la reprise et le mode « Réduire les animations » évitent le générique à l’ouverture.
 
 L’édition cadeau propose son propre film à la place du générique public. Le bouton de l’enveloppe sur l’accueil le rejoue. Avec les animations réduites, le jeu passe directement au menu ou présente la lettre statique. Le [dossier de réalisation](../cinema/README.md) décrit le rendu et la personnalisation hors ligne.
 

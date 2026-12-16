@@ -42,7 +42,7 @@ import { effects, family, label, shotName } from '../src/game/labels'
 import { replies } from '../../backend/src/data/replies'
 import { chime, mute, unlock } from './sounds'
 import { setHall } from './hall'
-import { matchMusic, reviewMusic, setMusic } from './soundtrack'
+import { matchMusic, prepareMusic, reviewMusic, setMusic } from './soundtrack'
 import credits from './media/sounds/credits.txt?raw'
 import notices from '../src/NOTICE.txt?raw'
 import atkinson from '../gymnase/fonts/atkinson-hyperlegible-LICENSE.txt?raw'
@@ -1651,6 +1651,8 @@ function showFilm(gift, manual = false) {
     gift,
     audible: sound && music,
     manual,
+    onGesture: !gift && sound ? unlock : null,
+    onPlaying: !gift && sound && music ? prepareMusic : null,
     finish() {
       syncSound()
       welcome()

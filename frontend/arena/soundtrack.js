@@ -3,7 +3,7 @@ import { musicLevel, joinCourtsideLoop } from './mix'
 
 // The browser unlocks Web Audio on the first gesture. One stereo source stays
 // in time across menus, new rallies and pauses. The master controls all audio.
-let ctx, level, duck, tone, loading
+let ctx, level, duck, tone, loading, ready, loop
 let volume = 0,
   reviewing = false,
   deciding = false
@@ -12,19 +12,27 @@ function sync() {
   if (!ctx) return
   const gain = document.hidden ? 0 : musicLevel(volume, reviewing, deciding)
   level.gain.setTargetAtTime(gain, ctx.currentTime, volume && !document.hidden ? 0.09 : 0.012)
-  if (!gain || loading) return
+  if (!gain || loop) return
+  if (!ready) return prepareMusic()
+  loop = ctx.createBufferSource()
+  const { start, end } = joinCourtsideLoop(ready)
+  loop.buffer = ready
+  loop.loopStart = start
+  loop.loopEnd = end
+  loop.loop = true
+  loop.connect(duck)
+  loop.start(ctx.currentTime)
+}
+
+// Fetch once the opening is playing. Wait for the menu before the first beat.
+export function prepareMusic() {
+  if (!ctx || loading) return
   loading = fetch(song, { priority: 'low' })
     .then((r) => r.arrayBuffer())
     .then((bytes) => ctx.decodeAudioData(bytes))
     .then((buffer) => {
-      const loop = ctx.createBufferSource()
-      const { start, end } = joinCourtsideLoop(buffer)
-      loop.buffer = buffer
-      loop.loopStart = start
-      loop.loopEnd = end
-      loop.loop = true
-      loop.connect(duck)
-      loop.start(ctx.currentTime)
+      ready = buffer
+      sync()
     })
     .catch(() => {
       loading = null

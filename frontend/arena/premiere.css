@@ -36,7 +36,7 @@
   object-fit: contain;
   display: block;
 }
-#premiere .wrapGift {
+#premiere .filmCover {
   position: absolute;
   inset: 0;
   display: grid;
@@ -46,6 +46,29 @@
   background-position: center;
   gap: clamp(27px, 6dvh, 70px);
   isolation: isolate;
+}
+#premiere .arenaCover {
+  background-size: contain;
+  background-repeat: no-repeat;
+  align-content: end;
+  padding-bottom: max(58px, 19dvh);
+}
+#premiere .arenaCover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #0d052cb5, transparent 58%);
+  z-index: -1;
+}
+@media (min-aspect-ratio: 2/1) {
+  #premiere .arenaCover {
+    padding-bottom: 10dvh;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #premiere .arenaCover {
+    padding-bottom: max(78px, calc(50dvh - 28.125vw - 91px));
+  }
 }
 #premiere .wrapGift::before {
   content: '';
@@ -149,7 +172,7 @@
 #premiere button:hover {
   background: #352453;
 }
-#premiere button.openGift {
+#premiere button.launchFilm {
   padding: 16px 35px;
   background: #fff2df;
   color: #291c39;
@@ -158,14 +181,25 @@
   border: 0;
   box-shadow: 0 8px 34px #10071f47;
 }
-#premiere .openGift:hover {
+#premiere .arenaCover .launchFilm {
+  padding: 14px 28px;
+  gap: 12px;
+  font-size: clamp(16px, 1.56vw, 22px);
+  color: #2d174b;
+  background: #f8f6ff;
+  box-shadow: 0 6px 26px #0e052f88;
+}
+#premiere .launchFilm svg {
+  color: #7240da;
+}
+#premiere .filmCover .launchFilm:hover {
   background: white;
 }
 #premiere button:focus-visible {
   outline: 2px solid #f4e3ff;
   outline-offset: 4px;
 }
-#premiere .openGift:focus:not(:focus-visible) {
+#premiere .launchFilm:focus:not(:focus-visible) {
   outline: none;
 }
 @keyframes unfold {

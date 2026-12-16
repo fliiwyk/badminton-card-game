@@ -17,7 +17,7 @@ Cartoon de club de badminton, parquet mat, terrain vert, score à volets, lettra
 
 ## Identité de la maquette Arena
 
-- L’ouverture de 4,8 secondes suit le volant Nacre au ras du filet. Le verso d’une carte passe devant l’objectif, les deux mots du logo se rejoignent puis le volant du logo se pose. Garder le menu accessible avec « Passer » ou Échap.
+- « Entrer dans l’arène » lance le générique public « Premier vol » avant le menu. Pendant 7,7 secondes, le volant du Smash se détache du recto, franchit le filet et les cartes révèlent le logo. Son thème musical s’arrête avec le film. Garder « Courtside Cards » au menu et pendant les matchs. « Passer » ou Échap donne accès au menu immédiatement.
 - L’édition privée a sa propre ouverture de 17 secondes. Sur le bureau, le Smash imprimé de la page 14 se soulève et pivote pour révéler le recto numérique aux mêmes trajectoires. La dédicace reste modifiable indépendamment de la vidéo. Ne publier ni le film privé, ni les pages extraites, ni le texte de la lettre.
 
 - Logo blanc et violet par défaut, dans la teinte des cartes techniques. Les variantes rouge, bleu et jade personnalisent le logo, les dos, le score et les menus. Le recto et le jeton gardent leurs couleurs. Conserver le pictogramme du volant et supprimer les traits dorés. Appliquer le même traitement au dos des cartes et à l’icône du jeu. Le liseré doré en main reste un repère de jouabilité.
