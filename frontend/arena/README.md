@@ -15,7 +15,7 @@ Avec Node.js 22 et npm, depuis le dossier `frontend` après `npm ci`.
 | `npm test` | Règles, coordonnées, parties complètes simulées et défis |
 | `npm run dev` ou `npm run offline` | Interface classique et export classique, indépendants d’Arena |
 
-Le fichier autonome contient les images, le modèle, les polices, les pistes audio et le code du jeu. Les modes locaux fonctionnent hors connexion. Le bouton Jouer en ligne de ce fichier ouvre le site public. Le menu permet de reprendre une partie locale tant que cet onglet reste ouvert. Une actualisation ou un nouveau match remplace la partie. Les préférences sont conservées si le navigateur autorise le stockage local.
+Le fichier autonome contient les images, le modèle, les polices, les pistes audio et le code du jeu. Les modes locaux fonctionnent hors connexion. Le bouton Jouer en ligne de ce fichier ouvre le site public. Si le navigateur autorise le stockage local, **Reprendre** retrouve le dernier match solo, de carrière ou de duel local, même après fermeture. La sauvegarde contient les mains, le score, la pioche et le temps de jeu. Un nouveau match local utilise le même emplacement, `badminton-match-v1`. Les défis et le mode en ligne le laissent intact. En duel local, les mains restent masquées à la reprise.
 
 La version web charge les ressources séparément avec des noms de fichiers versionnés. Le navigateur peut réutiliser les fichiers inchangés. Les effets audio sont demandés au premier geste avec le son activé. La musique attend que son volume soit actif. Le gymnase ne se charge qu’au premier échange ou à l’essai du curseur, si son réglage est actif. Pour tester cette version localement, exécuter `python3 -m http.server 8080 --bind 127.0.0.1 --directory arena/web/dist` depuis `frontend`, puis ouvrir [le jeu](http://127.0.0.1:8080).
 
@@ -27,13 +27,22 @@ Ouvrir [Jouer en ligne](https://badmintoncard-arena.companionablesunflower16.cha
 - **Public** fait apparaître le match dans la liste. Une partie en cours y reste visible avec la mention « Complet ». Les deux joueurs voient chacun leur main et le même tirage.
 - Après un point, les deux joueurs valident la suite. Actualiser le même onglet permet de retrouver sa place via `sessionStorage`. Quitter via le menu ferme la partie pour les deux joueurs. Si un appareil se déconnecte ou passe en arrière-plan, la place est conservée pendant 25 secondes après le dernier signe de présence. Le contrôle continue pendant la pause, les animations et les résultats des échanges. Une partie sans action de jeu expire aussi au bout de 30 minutes.
 - **Chat** ouvre la discussion du match en haut à droite. Les deux joueurs peuvent écrire, utiliser trois réactions rapides ou masquer les messages. La limite est de 160 caractères par message. Le serveur conserve les 24 derniers messages de la partie, effacés au dernier point, au départ d’un joueur ou à la purge du match expiré. L’aide se trouve dans le menu de pause.
+- À la fin du match, **Revanche** permet de solliciter l’adversaire. Lorsque les deux joueurs acceptent, un nouveau tirage les départage dans le même salon. La visibilité et le format sont conservés. Les scores et les mains repartent de zéro avec une nouvelle distribution.
 
 ## Modes locaux
 
 - **Jouer en solo** lance un match en deux sets gagnants de 7, 15 ou 21 points contre l’ordinateur. La distribution est aléatoire.
-- **Jouer en solo → Carrière** donne accès aux cinq étapes définies dans `career.js`. Valmont, la coupe régionale, le championnat national, l’Open international et le championnat du monde se jouent en deux sets gagnants. Les adversaires passent du niveau débutant au niveau expert et les sets de 7 à 21 points. Seule la première victoire sur chaque étape est enregistrée, dans `badminton-career-v1` sur cet appareil. Un match en cours ne reprend pas après fermeture.
+- **Jouer en solo → Carrière** donne accès aux cinq étapes définies dans `career.js`. Pamiers, la coupe régionale, le championnat national, l’Open international et le championnat du monde se jouent en deux sets gagnants. Les adversaires passent du niveau débutant au niveau expert et les sets de 7 à 21 points. Seule la première victoire sur chaque étape est enregistrée, dans `badminton-career-v1` sur cet appareil.
 - **Duel local** fait jouer deux personnes à tour de rôle sur un seul appareil. Le joueur 1 a le camp gauche et le joueur 2 le camp droit. Après un changement de joueur, les deux mains sont masquées. Le nouveau joueur choisit « Voir ma main » pour retrouver ses cartes en bas de l’écran. Le haut montre uniquement les dos de la main adverse.
 - **Entraînement** propose trois exercices avec des distributions préparées à partir des 53 cartes. Chaque défi se termine après une tentative. Le moteur valide l’action suivant les [mêmes règles](../../REGLES.md) qu’en match. Les défis abordent l’amorti, le slice accompagné de Point gagnant et la réponse avec Challenge OUT.
+
+## Carte du monde
+
+Depuis **Jouer en solo → Carrière**, choisir **Explorer la carte 3D**. Le [globe](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#monde) et la liste utilisent les mêmes victoires. Chaque titre débloque la prochaine étape du circuit fictif. Pamiers est suivie de Toulouse, Paris, Kuala Lumpur et Tokyo.
+
+Faire glisser la carte pour la tourner. Utiliser la molette, deux doigts ou les commandes + et − pour zoomer. Les flèches du clavier fonctionnent quand la carte a le focus. **Carrière** revient à la liste, qui reste accessible sur les appareils sans 3D.
+
+[Pamiers en Ariège](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#pamiers) est la première ville modélisée en détail. Cette miniature s’inspire du [patrimoine de Pamiers](https://www.ville-pamiers.fr/mes-demarches-administratives/urbanisme/patrimoine/), notamment des canaux et de la cathédrale Saint-Antonin. Le terrain est imaginaire. Les contours terrestres de `world/land.json` proviennent des [polygones terrestres à 1:110 millions](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson) de [Natural Earth, domaine public](https://www.naturalearthdata.com/about/terms-of-use/).
 
 ## Couleurs du club
 

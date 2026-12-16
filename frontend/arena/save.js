@@ -1,0 +1,60 @@
+import { cards, formats } from '../src/game/engine'
+import { levels } from '../src/game/opponent'
+import { circuit } from './career'
+
+const key = 'badminton-match-v1'
+const pair = (value) => Array.isArray(value) && value.length === 2
+const score = (value) => pair(value) && value.every((n) => Number.isInteger(n) && n >= 0 && n <= 30)
+export function readMatch(storage) {
+  try {
+    const saved = JSON.parse(storage().getItem(key))
+    if (!saved || !['solo', 'duo', 'career'].includes(saved.mode) || !Object.hasOwn(levels, saved.difficulty))
+      return null
+    const { game: g, round, elapsed } = saved
+    if (!Number.isFinite(elapsed) || elapsed < 0 || !formats.includes(g.goal)) return null
+    if (saved.mode === 'career' && (!Number.isInteger(round) || circuit[round]?.goal !== g.goal)) return null
+    if (
+      !['rally', 'point', 'set', 'over'].includes(g.phase) ||
+      ![0, 1].includes(g.server) ||
+      ![0, 1].includes(g.turn)
+    )
+      return null
+    if (
+      !pair(g.hands) ||
+      !g.hands.every(Array.isArray) ||
+      !Array.isArray(g.deck) ||
+      !Array.isArray(g.pile) ||
+      !Array.isArray(g.services)
+    )
+      return null
+    const ids = g.hands.flat().concat(g.deck, g.pile, g.services)
+    if (
+      ids.length !== 53 ||
+      new Set(ids).size !== 53 ||
+      !ids.every((id) => Number.isInteger(id) && cards[id])
+    )
+      return null
+    if (
+      !cards[g.top.id]?.some((face) => face.move === g.top.move) ||
+      !score(g.scores) ||
+      !g.sets.every(score) ||
+      !g.history.length ||
+      !Array.isArray(g.history)
+    )
+      return null
+    return saved
+  } catch {
+    return null
+  }
+}
+
+// One local slot. Training and network matches must never write their hands here.
+export function updateMatch(storage, saved) {
+  try {
+    if (saved) storage().setItem(key, JSON.stringify(saved))
+    else storage().removeItem(key)
+    return true
+  } catch {
+    return false
+  }
+}

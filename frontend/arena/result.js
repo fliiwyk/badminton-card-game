@@ -100,8 +100,8 @@ export function setStats(history) {
 
 // One monotonic timer per match. Opening a second panel, resizing the
 // court or returning to the final score cannot add the same interval twice.
-export function matchClock() {
-  let elapsed = 0,
+export function matchClock(initial = 0) {
+  let elapsed = initial,
     start
   return {
     run(active, now = performance.now()) {
@@ -110,6 +110,9 @@ export function matchClock() {
         elapsed += now - start
         start = undefined
       }
+    },
+    elapsed(now = performance.now()) {
+      return elapsed + (start === undefined ? 0 : Math.max(0, now - start))
     },
     display() {
       const seconds = Math.floor(elapsed / 1000)

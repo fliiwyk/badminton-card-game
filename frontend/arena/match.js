@@ -48,6 +48,8 @@ import atkinson from '../gymnase/fonts/atkinson-hyperlegible-LICENSE.txt?raw'
 import barlow from '../gymnase/fonts/barlow-condensed-LICENSE.txt?raw'
 import '../gymnase/game.css'
 import '../gymnase/bird.css'
+import { readMatch, updateMatch } from './save'
+import { openTour } from './world/tour'
 import { careerProgress, circuit } from './career'
 import trophy from './media/trophy.webp'
 import './arena.css'
@@ -73,7 +75,19 @@ let player = ['Vous', 'Ordinateur'],
   suspended = false
 const tour = careerProgress(() => localStorage)
 const career = () => mode === 'career'
+let mapCareer = false
 let round = 0
+const storage = () => localStorage
+let saved = readMatch(storage)
+function checkpoint(finishing = false) {
+  if (inMenu || online() || training() || (game.phase === 'over' && finishing !== true)) return
+  saved = { mode, difficulty, game, round, elapsed: timer.elapsed() }
+  updateMatch(storage, saved)
+}
+window.addEventListener('pagehide', checkpoint)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) checkpoint()
+})
 const online = () => mode === 'online'
 const rivalName = () => (online() ? player[1] : 'l’ordinateur')
 const local = () => mode === 'duo'
@@ -627,6 +641,7 @@ function applyMove(action, next) {
   const drop = drag.take(before.turn === seat ? action.card : undefined)
   closePanel(false)
   game = next
+  checkpoint(true)
   if (before.phase === 'set') {
     openSet()
     return
@@ -726,7 +741,7 @@ function fresh(goal, nextMode = mode, index = 0, level = difficulty) {
     startGame(newGame(goal, false, server), nextMode, 0)
   })
 }
-function startGame(next, nextMode, index, room, reconnect = false) {
+function startGame(next, nextMode, index, room, reconnect = false, elapsed = 0) {
   finishReview()
   waiting = null
   cancelAnimationFrame(raf)
@@ -738,15 +753,17 @@ function startGame(next, nextMode, index, room, reconnect = false) {
   player = local() ? ['Joueur 1', 'Joueur 2'] : ['Vous', 'Ordinateur']
   if (room) player[1] = room.seat ? room.host : room.guest
   game = next
-  timer = matchClock()
+  timer = matchClock(elapsed)
   showStage()
+  checkpoint()
   if (reconnect) {
-    setPhase('waiting')
+    setPhase('waiting', local() ? { handIds: [] } : undefined)
     if (game.top.move !== 'calledOut') court.show(game.top, game.turn)
     else court.paint({ kind: 'waiting' }, 1)
-    if (room.accepted) return awaitOpponent()
+    if (room?.accepted) return awaitOpponent()
+    if (local() && game.phase === 'rally') return handoff()
     if (game.phase === 'rally') return landed()
-    setPhase('point')
+    setPhase('point', local() ? { handIds: [] } : undefined)
     return showPoint()
   }
   if (training()) return lessonBrief()
@@ -888,6 +905,10 @@ function showPoint(animate = false) {
     endSet = game.phase === 'set',
     wins = setWins(game.sets)
   let title = won ? 'Point pour vous !' : 'Point pour ' + rivalName()
+  if (over && !online() && !training()) {
+    saved = null
+    updateMatch(storage, null)
+  }
   if (over) title = won ? 'Victoire !' : 'Défaite'
   const champion = over && won && career() && round === circuit.length - 1
   $('modalName').classList.toggle('worldTitle', champion)
@@ -922,16 +943,16 @@ function showPoint(animate = false) {
   let next
   const road = () => {
     menu(false)
-    careerMenu()
+    if (mapCareer) worldMap()
+    else careerMenu()
   }
   if (!endSet) {
     if (!over) next = button('Échange suivant', proceed)
-    else if (online())
-      next = button('Voir les matchs', () => {
-        menu(false)
-        club.open()
-      })
-    else if (career())
+    else if (online()) {
+      next = button('Revanche', club.rematch)
+      next.setAttribute('aria-live', 'polite')
+      club.final(next, player[1])
+    } else if (career())
       next = won
         ? button(champion ? 'Voir mon palmarès' : 'Étape suivante', road)
         : button('Retenter cette étape', () => playRound(round))
@@ -940,11 +961,11 @@ function showPoint(animate = false) {
   if (over) {
     const actions = add('div', '')
     actions.className = 'finalActions'
-    if (online()) club.forget()
+    if (online()) button('Voir les matchs', () => club.leave(true), 'sub', actions)
     else if (career()) {
       if (!won) button('Mon parcours', road, 'sub', actions)
     } else button('Changer de format', () => formats(true), 'sub', actions)
-    button('Menu principal', () => menu(false), 'sub', actions)
+    button('Menu principal', () => (online() ? club.leave() : menu(false)), 'sub', actions)
   }
   revealPoint(
     modal,
@@ -1193,7 +1214,7 @@ document.addEventListener('pointerdown', () => {
   if (sound) unlock()
 })
 window.addEventListener('keydown', (e) => {
-  if (e.target.closest?.('#duelChat, #chatSwitch')) return
+  if (e.target.closest?.('#duelChat, #chatSwitch, #tour')) return
   if (e.altKey || e.metaKey || e.ctrlKey || e.repeat) return
   if (online() && club.busy()) {
     e.preventDefault()
@@ -1349,6 +1370,7 @@ function showStage() {
   layout()
 }
 function menu(keep) {
+  if (keep) checkpoint()
   cancelAnimationFrame(raf)
   suspended = keep
   inMenu = true
@@ -1358,9 +1380,16 @@ function menu(keep) {
   stage.inert = true
   stage.setAttribute('aria-hidden', 'true')
   home.hidden = false
-  $('resumeGame').hidden = !keep
-  $('solo').classList.toggle('primary', !keep)
-  $('resumeGame').classList.toggle('primary', keep)
+  const resumable = Boolean(keep || saved)
+  $('resumeGame').hidden = !resumable
+  $('solo').classList.toggle('primary', !resumable)
+  $('resumeGame').classList.toggle('primary', resumable)
+  if (!keep && saved) {
+    const type =
+      saved.mode === 'duo' ? 'Duel local' : saved.mode === 'career' ? circuit[saved.round].title : 'Solo'
+    $('resumeGame').querySelector('small').textContent =
+      type + ' · Set ' + setNumber(saved.game) + ' · ' + saved.game.scores.join(' – ')
+  }
   if (keep) {
     $('resumeGame').querySelector('small').textContent = training()
       ? lessons[lesson].title
@@ -1372,6 +1401,11 @@ function menu(keep) {
   }
 }
 function resume() {
+  if (!suspended && saved) {
+    difficulty = saved.difficulty
+    round = saved.round
+    return startGame(saved.game, saved.mode, 0, null, true, saved.elapsed)
+  }
   showStage()
   if (local() && phase === 'ready') handoff()
   else if (isHuman()) highlight()
@@ -1400,7 +1434,22 @@ function soloModes(touring) {
   free.setAttribute('aria-pressed', String(!touring))
   journey.setAttribute('aria-pressed', String(touring))
 }
-function playRound(index) {
+function worldMap(city = false) {
+  closePanel(false)
+  openTour({
+    records: tour.read().records,
+    back: careerMenu,
+    play: (i) => {
+      careerMenu()
+      playRound(i, true)
+    },
+    reduced,
+    city,
+    hasSave: Boolean(suspended || saved),
+  })
+}
+function playRound(index, fromMap = false) {
+  mapCareer = fromMap
   if (index > tour.read().records.length || !circuit[index]) return
   fresh(circuit[index].goal, 'career', index)
 }
@@ -1409,13 +1458,15 @@ function careerMenu() {
   soloModes(true)
   const { records, persistent } = tour.read()
   const complete = records.length === circuit.length
-  const header = add('div', '')
-  header.className = 'careerHeader'
-  add('strong', complete ? 'Champion du monde' : 'De Valmont au Mondial', header)
+  const header = button('', () => worldMap(), 'careerHeader')
+  add('strong', complete ? 'Champion du monde' : 'De Pamiers au Mondial', header)
   add('small', records.length + ' / ' + circuit.length + ' étapes remportées', header)
   const cup = add('img', '', header)
   cup.src = trophy
   cup.alt = ''
+  const visit = add('span', '', header)
+  visit.className = 'visit'
+  visit.innerHTML = icon('online') + ' Explorer la carte 3D ' + icon('next')
   const route = add('div', '')
   route.className = 'careerRoute'
   for (const [i, event] of circuit.entries()) {
@@ -1442,7 +1493,7 @@ function careerMenu() {
       ? 'Progression enregistrée sur cet appareil.'
       : 'Progression conservée dans cet onglet uniquement.',
   ).className = 'hint'
-  if (suspended) add('p', 'Un nouveau match remplacera la partie en pause.').className = 'hint'
+  if (suspended || saved) add('p', 'Un nouveau match remplacera la partie en pause.').className = 'hint'
 }
 function startMode(kind) {
   panel('start', kind === 'solo' ? 'Jouer en solo' : 'Duel local')
@@ -1463,7 +1514,7 @@ function startMode(kind) {
   if (kind === 'solo')
     add('p', 'Premier service au tirage au sort. Deux points d’écart pour gagner, sauf à 29–29.').className =
       'hint'
-  if (suspended) add('p', 'Un nouveau match remplacera la partie en pause.').className = 'hint'
+  if (suspended || saved) add('p', 'Un nouveau match remplacera la partie en pause.').className = 'hint'
 }
 function handoff(service = false, scores = game.scores) {
   seat = game.turn
@@ -1565,6 +1616,16 @@ layout()
 menu(false)
 syncSound()
 club.init()
+function openTourLink() {
+  if (
+    inMenu &&
+    ['#monde', '#pamiers'].includes(location.hash) &&
+    !document.querySelector('#tour,#club[open],#toss[open],#modal[data-view=gift][open]')
+  )
+    worldMap(location.hash === '#pamiers')
+}
+openTourLink()
+window.addEventListener('hashchange', openTourLink)
 document.body.classList.toggle('still', reduced)
 
 // A personal message, if present, only lives in the recipient's offline copy.

@@ -133,6 +133,31 @@ test('Les deux écrans voient chaque action une seule fois du toss au dernier se
       assert.ok(!b.hands[0].some((id) => a.hands[0].includes(id)))
     }
     assert.ok(views[1].game.sets.length >= 2)
+    assert.equal(views[0].rematch, 'available')
+    const again = (side) => post('rematch', { ...seats[side], since: revision })
+    if (goal === 7) {
+      await post('leave', seats[0])
+      assert.equal((await again(1)).rematch, 'closed')
+      assert.equal((await post('watch', seats[1])).game.phase, 'over')
+    } else {
+      if (goal === 15) {
+        assert.equal((await again(0)).rematch, 'waiting')
+        assert.equal((await again(0)).rematch, 'waiting')
+        assert.equal((await post('watch', { ...seats[1], since: revision })).rematch, 'invited')
+        await again(1)
+      } else await Promise.all([again(0), again(1)])
+      const pending = await post('watch', { ...seats[0], since: revision })
+      assert.equal(pending.pending, true)
+      assert.equal(pending.revision, revision + 1)
+      assert.equal(pending.picker, (await again(0)).picker)
+      const rematch = await post('choose', { ...seats[pending.picker], choice: 0, since: pending.revision })
+      assert.equal(rematch.goal, goal)
+      assert.deepEqual(rematch.game.scores, [0, 0])
+      assert.deepEqual(rematch.game.sets, [])
+      assert.equal(rematch.game.hands[0].length, 7)
+      assert.equal(rematch.guest, guest.name)
+      await post('leave', seats[1])
+    }
     assert.deepEqual((await post('list')).matches, [])
   }
 })

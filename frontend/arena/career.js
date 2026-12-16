@@ -1,7 +1,7 @@
 // The career changes the opponent and format only. Every stage plays a
 // normal best-of-three match with the same deck as free play.
 export const circuit = [
-  { title: 'Tournoi de Valmont', rank: 'Club', level: 'beginner', goal: 7 },
+  { title: 'Tournoi de Pamiers', rank: 'Pamiers', level: 'beginner', goal: 7 },
   { title: 'Coupe régionale', rank: 'Région', level: 'intermediate', goal: 7 },
   { title: 'Championnat national', rank: 'National', level: 'intermediate', goal: 15 },
   { title: 'Open international', rank: 'International', level: 'expert', goal: 15 },

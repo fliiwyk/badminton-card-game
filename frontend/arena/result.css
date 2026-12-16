@@ -252,7 +252,9 @@
   min-height: 46px;
   background: #392c51;
   color: #f4edff;
-  box-shadow: inset 0 1px 0 #ffffff20, inset 0 -2px 0 #17102680;
+  box-shadow:
+    inset 0 1px 0 #ffffff20,
+    inset 0 -2px 0 #17102680;
   padding: 8px 6px;
   font-size: clamp(14px, 1.82dvh, 18px);
 }
@@ -374,13 +376,13 @@
 .endLights {
   pointer-events: none;
   opacity: 0;
-  transition: opacity .55s ease;
+  transition: opacity 0.55s ease;
 }
 #stage[data-extra] .endLights {
-  opacity: .94;
+  opacity: 0.94;
 }
 #stage[data-extra][data-match]:not([data-match='']) .matchShade {
-  opacity: .68;
+  opacity: 0.68;
 }
 #moneytime {
   position: fixed;
@@ -404,22 +406,24 @@
 .tieScore {
   display: flex;
   align-items: center;
-  gap: .75em;
+  gap: 0.75em;
   font-size: max(17px, 2.45em);
   font-weight: 650;
-  letter-spacing: .12em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 .tieScore b {
   display: grid;
   place-items: center;
   min-width: 1.65em;
-  padding-inline: .24em;
+  padding-inline: 0.24em;
   font: 800 1.38em/1.26 Outfit;
-  letter-spacing: -.03em;
-  border-radius: .16em;
+  letter-spacing: -0.03em;
+  border-radius: 0.16em;
   background: #7544cf;
-  box-shadow: inset 0 2px 0 #ffffff60, inset 0 -3px 0 #270b3940;
+  box-shadow:
+    inset 0 2px 0 #ffffff60,
+    inset 0 -3px 0 #270b3940;
 }
 .tieScore b:last-child {
   background: #ff9a4c;
@@ -428,57 +432,147 @@
 .moneyBoard strong {
   display: flex;
   align-items: center;
-  margin: .045em 0 .14em;
+  margin: 0.045em 0 0.14em;
   font: italic 900 14em/1 Barlow;
-  letter-spacing: -.02em;
+  letter-spacing: -0.02em;
   text-transform: uppercase;
-  text-shadow: 0 .032em 0 #583397, 0 .09em .2em #07041c80;
+  text-shadow:
+    0 0.032em 0 #583397,
+    0 0.09em 0.2em #07041c80;
 }
 .moneyBoard em {
   color: #ffbd74;
-  text-shadow: 0 .032em 0 #9c3d20, 0 .09em .2em #07041c80;
+  text-shadow:
+    0 0.032em 0 #9c3d20,
+    0 0.09em 0.2em #07041c80;
 }
 .moneyBoard strong::before,
 .moneyBoard strong::after {
   content: '';
   width: 1.06em;
-  height: .17em;
-  margin: 0 .14em;
+  height: 0.17em;
+  margin: 0 0.14em;
   transform: skewX(-12deg);
-  background: linear-gradient(90deg, transparent, #b27bff 74%, transparent 74% 79%, #c29aff 79% 88%, transparent 88% 93%, #e0caff 93%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #b27bff 74%,
+    transparent 74% 79%,
+    #c29aff 79% 88%,
+    transparent 88% 93%,
+    #e0caff 93%
+  );
 }
 .moneyBoard strong::after {
   transform: skewX(-12deg) scaleX(-1);
-  background: linear-gradient(90deg, transparent, #ee783f 74%, transparent 74% 79%, #ff9e59 79% 88%, transparent 88% 93%, #ffcf95 93%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #ee783f 74%,
+    transparent 74% 79%,
+    #ff9e59 79% 88%,
+    transparent 88% 93%,
+    #ffcf95 93%
+  );
 }
 .tieRule {
   font: 540 max(17px, 2.55em)/1.22 Outfit;
-  letter-spacing: -.015em;
+  letter-spacing: -0.015em;
   color: #f5f2ff;
 }
 @media (max-aspect-ratio: 1/1) {
   .moneyBoard strong {
     font-size: 19em;
-    margin-block: .15em .24em;
+    margin-block: 0.15em 0.24em;
   }
   .moneyBoard strong::before,
   .moneyBoard strong::after {
     display: none;
   }
-  .tieRule { font-size: max(16px, 5vw); }
+  .tieRule {
+    font-size: max(16px, 5vw);
+  }
 }
 #modal[data-final] .statPeriod {
- display:flex; gap:4px; background:#09051366; padding:3px; border-radius:12px;
+  display: flex;
+  gap: 4px;
+  background: #09051366;
+  padding: 3px;
+  border-radius: 12px;
 }
 #modal[data-final] #content .statPeriod button {
- flex:1; margin:0; border:0; padding:6px 0; min-height:32px; border-radius:10px;
- background:transparent; color:var(--dim); font-size:clamp(14px,1.9dvh,17px);
+  flex: 1;
+  margin: 0;
+  border: 0;
+  padding: 6px 0;
+  min-height: 32px;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--dim);
+  font-size: clamp(14px, 1.9dvh, 17px);
 }
-#modal[data-final] #content .statPeriod button[aria-pressed='true']{
- color:white; background:var(--accent,#7345c4);
+#modal[data-final] #content .statPeriod button[aria-pressed='true'] {
+  color: white;
+  background: var(--accent, #7345c4);
 }
-#modal[data-final] .pointStrip span {transition: opacity .16s}
-#modal[data-final] .figures {gap:3px}
-#modal[data-final] .figures span {font-size:clamp(14px,1.9dvh,17px)}
-#modal[data-final] #content {gap:clamp(5px,.9dvh,12px)}
-#modal[data-final] .finalActions:has(> :only-child){grid-template-columns:1fr}
+#modal[data-final] .pointStrip span {
+  transition: opacity 0.16s;
+}
+#modal[data-final] .figures {
+  gap: 3px;
+}
+#modal[data-final] .figures span {
+  font-size: clamp(14px, 1.9dvh, 17px);
+}
+#modal[data-final] #content {
+  gap: clamp(5px, 0.9dvh, 12px);
+}
+#modal[data-final] .finalActions:has(> :only-child) {
+  grid-template-columns: 1fr;
+}
+/* On a phone the decisive cards and their explanation share the same row.
+   Leave the final action and the invitation to play again within reach. */
+@media (max-aspect-ratio: 1/1) {
+  #modal[data-final] .paperBox {
+    gap: 1.55dvh;
+    padding-block: 2dvh;
+  }
+  #modal[data-final] #pointCards,
+  #modal[data-final] #pointCards.combination {
+    display: flex;
+    gap: 1.6vw;
+    align-items: center;
+    justify-content: center;
+  }
+  #modal[data-final] #pointCards .decisive {
+    flex: none;
+    width: min(17vw, 9.5dvh, 108px);
+  }
+  #modal[data-final] #pointCards .pointInfo {
+    min-width: 0;
+    text-align: left;
+    max-width: 52vw;
+    margin-left: 1.5vw;
+  }
+  #modal[data-final] .pointInfo strong {
+    font-size: clamp(16px, 2.1dvh, 20px);
+  }
+  #modal[data-final] .pointInfo p {
+    font-size: 14px;
+    line-height: 1.25;
+  }
+  #modal[data-final] #content {
+    gap: clamp(4px, 0.9dvh, 9px);
+    margin-top: 7px;
+  }
+  #modal[data-final] #content .finalActions button.sub {
+    min-height: 44px;
+    font-size: 15px;
+    padding: 7px 4px;
+  }
+  #modal[data-final] #content button.confirm {
+    line-height: 1.1;
+    padding: 8px;
+    font-size: 17px;
+  }
+}

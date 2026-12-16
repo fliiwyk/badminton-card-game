@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { computer, newGame, step } from '../src/game/engine'
+import { readMatch, updateMatch } from './save'
+import { matchClock } from './result'
+
+test('Sauvegarde locale · même pioche et mêmes retours après chaque coup et entre deux sets', () => {
+  let data
+  const storage = () => ({
+    setItem: (_, text) => {
+      data = text
+    },
+    getItem: () => data,
+    removeItem: () => {
+      data = null
+    },
+  })
+  let game = newGame(7)
+  const modes = ['career', 'duo', 'solo']
+  for (let n = 0; n < 2000; n++) {
+    const snapshot = { mode: modes[n % 3], difficulty: 'expert', round: 0, game, elapsed: n * 10 }
+    assert.ok(updateMatch(storage, snapshot))
+    const restored = readMatch(storage)
+    assert.deepEqual(restored, JSON.parse(JSON.stringify(snapshot)))
+    if (game.phase === 'over') break
+    game = step(restored.game, game.phase === 'rally' ? computer(restored.game) : { type: 'next' })
+  }
+  assert.equal(game.phase, 'over')
+  updateMatch(storage, null)
+  assert.equal(readMatch(storage), null)
+  for (const broken of [
+    'null',
+    '{',
+    '{"game":1}',
+    JSON.stringify({ mode: 'solo', difficulty: 'beginner', elapsed: 0, game: { ...game, hands: [[], []] } }),
+  ]) {
+    data = broken
+    assert.equal(readMatch(storage), null)
+  }
+  assert.equal(
+    readMatch(() => {
+      throw Error('disabled')
+    }),
+    null,
+  )
+})
+test('Le temps de fermeture du navigateur ne s’ajoute pas au chronomètre', () => {
+  const clock = matchClock(5000)
+  clock.run(true, 1000)
+  const resumed = matchClock(clock.elapsed(4000))
+  assert.equal(resumed.display(), '00:08')
+})

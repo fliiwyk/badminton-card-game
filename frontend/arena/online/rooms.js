@@ -5,6 +5,10 @@ const minute = 60_000
 const lifetime = 30 * minute
 // A refresh or a short Wi-Fi handover should not cost a player their seat.
 const grace = 25_000
+// In a finished match ready records a rematch proposal by seat (1 or 2),
+// or a departure. A new toss uses a fresh revision against late requests.
+const left = -1
+const tossing = 3
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const codePattern = /^[A-HJ-NP-Z2-9]{12}$/
 const pickCode = () =>
@@ -78,7 +82,13 @@ function view(row, seat, since) {
   }
   if (status === 'open') return room
   room.chat = JSON.parse(row.messages)
-  if (revision === 0) return { ...room, picker: JSON.parse(row.data).picker }
+  if (status === 'done') {
+    room.rematch =
+      ready === left ? 'closed' : ready === 0 ? 'available' : ready === seat + 1 ? 'waiting' : 'invited'
+    room.accepted = false
+  }
+  if (revision === 0 || ready === tossing)
+    return { ...room, pending: true, picker: JSON.parse(row.data).picker }
   if (revision === since) return room
   const { game, frames, choice, face, picker } = JSON.parse(row.data)
   const frame = frames.find((f) => f.revision === since + 1) ?? frames.at(-1)
@@ -153,12 +163,13 @@ async function handle(db, input, now) {
     return view(await query('SELECT * FROM matches WHERE host_key=?', key).first(), 0)
   }
   if (typeof code !== 'string' || !codePattern.test(code)) fail(400, 'Vérifiez les 12 caractères du code.')
-  if (!['join', 'watch', 'move', 'leave', 'choose', 'chat'].includes(op)) fail(400, 'Demande inconnue.')
+  if (!['join', 'watch', 'move', 'leave', 'choose', 'chat', 'rematch'].includes(op))
+    fail(400, 'Demande inconnue.')
   for (let attempt = 0; attempt < 3; attempt++) {
     // Unchanged polls only need metadata. Never return the raw row.
     const row = await query(
       `SELECT code,host,guest,host_key,guest_key,hidden,goal,updated,status,revision,ready,host_seen,guest_seen,messages,
-      CASE WHEN revision > 0 AND revision = ? THEN NULL ELSE data END AS data FROM matches WHERE code=? AND updated>?`,
+      CASE WHEN revision > 0 AND ready!=3 AND revision = ? THEN NULL ELSE data END AS data FROM matches WHERE code=? AND updated>?`,
       op === 'watch' && Number.isInteger(since) ? since : -1,
       code,
       now - lifetime,
@@ -189,12 +200,64 @@ async function handle(db, input, now) {
     if (seat < 0) fail(403, 'Cette place n’est plus disponible.')
     if (op === 'leave') {
       // Keep a finished result available to the other player until expiry.
-      await query("DELETE FROM matches WHERE code=? AND status!='done'", code).run()
+      if (row.status === 'done') {
+        await query(
+          "UPDATE matches SET ready=? WHERE code=? AND status='done' AND revision=?",
+          left,
+          code,
+          row.revision,
+        ).run()
+      } else await query("DELETE FROM matches WHERE code=? AND status!='done'", code).run()
       return { closed: true }
     }
     const playing = row.status === 'live'
     const mine = seat === 0 ? 'host_seen' : 'guest_seen'
     const other = seat === 0 ? 'guest_seen' : 'host_seen'
+    if (row.status === 'done' && row.ready !== left) {
+      if (now - row[other] > grace) {
+        const closed = await query(
+          "UPDATE matches SET ready=? WHERE code=? AND status='done' AND revision=? AND min(host_seen,guest_seen)<?",
+          left,
+          code,
+          row.revision,
+          now - grace,
+        ).run()
+        if (!closed.meta.changes) continue
+        row.ready = left
+      } else if (now - row[mine] >= 3500) {
+        await query(`UPDATE matches SET ${mine}=? WHERE code=? AND ${mine}<?`, now, code, now).run()
+      }
+    }
+    if (op === 'rematch') {
+      if (playing && since < row.revision) return view(row, seat)
+      if (row.status !== 'done' || since !== row.revision) fail(409, 'Le match n’est pas terminé.')
+      if (row.ready === left || row.ready === seat + 1) return view(row, seat, since)
+      if (row.ready === 0) {
+        const proposed = await query(
+          "UPDATE matches SET ready=?,updated=? WHERE code=? AND status='done' AND revision=? AND ready=0",
+          seat + 1,
+          now,
+          code,
+          since,
+        ).run()
+        if (!proposed.meta.changes) continue
+        return view({ ...row, ready: seat + 1 }, seat, since)
+      }
+      const data = JSON.stringify({ picker: crypto.getRandomValues(new Uint8Array(1))[0] & 1 })
+      const reset = await query(
+        "UPDATE matches SET status='live', revision=revision+1,ready=?,updated=?,host_seen=?,guest_seen=?,data=?,messages='[]' WHERE code=? AND status='done' AND revision=? AND ready=?",
+        tossing,
+        now,
+        now,
+        now,
+        data,
+        code,
+        since,
+        row.ready,
+      ).run()
+      if (!reset.meta.changes) continue
+      return view({ ...row, status: 'live', revision: since + 1, ready: tossing, data, messages: '[]' }, seat)
+    }
     if (playing) {
       // Neither a late move nor a background tab can revive an expired table.
       if (Math.min(row.host_seen, row.guest_seen) <= now - grace) {
@@ -225,20 +288,23 @@ async function handle(db, input, now) {
       if (seat !== picker) fail(403, 'Votre adversaire choisit sa couleur.')
       const choice = input.choice
       if (![0, 1].includes(choice)) fail(400, 'Choisissez une couleur.')
-      if (row.revision > 0) return view(row, seat)
+      if (row.revision > 0 && row.ready !== tossing) return view(row, seat)
+      if (row.ready === tossing && since !== row.revision) fail(409, 'Le tirage a changé.')
       const face = crypto.getRandomValues(new Uint8Array(1))[0] & 1
       const game = newGame(row.goal, false, choice === face ? picker : 1 - picker)
-      const data = JSON.stringify({ picker, choice, face, game, frames: [snapshot(game, 1, null)] })
+      const initial = row.revision + 1
+      const data = JSON.stringify({ picker, choice, face, game, frames: [snapshot(game, initial, null)] })
       const result = await query(
-        "UPDATE matches SET updated=?, revision=1, data=? WHERE code=? AND status='live' AND revision=0",
+        "UPDATE matches SET updated=?, revision=revision+1,ready=0, data=? WHERE code=? AND status='live' AND revision=?",
         now,
         data,
         code,
+        row.revision,
       ).run()
       if (!result.meta.changes) continue
-      return view({ ...row, revision: 1, data }, seat)
+      return view({ ...row, revision: initial, ready: 0, data }, seat)
     }
-    if (!row.revision) fail(409, 'Attendez le tirage au sort.')
+    if (!row.revision || row.ready === tossing) fail(409, 'Attendez le tirage au sort.')
     if (op === 'chat') {
       const text =
         typeof input.text === 'string'

@@ -129,6 +129,7 @@ export function onlineClub(hooks) {
       else throw error
     }
   })
+  let results
   let toss
   let session,
     room,
@@ -152,6 +153,7 @@ export function onlineClub(hooks) {
   function forget() {
     stop()
     chat.reset()
+    results = null
     toss?.close()
     toss = null
     sending = false
@@ -366,12 +368,65 @@ export function onlineClub(hooks) {
 
   // While a stroke is being shown, advance neither the match nor the remote
   // cursor. Each frame comes from the same authoritative turn on the server.
+  // The final score remains visible on both screens until both players opt in.
+  function showOffer(state) {
+    if (!results) return
+    const { button, other } = results
+    button.disabled = state === 'closed' || state === 'waiting' || sending
+    button.textContent =
+      state === 'closed'
+        ? other + ' a quitté le match'
+        : state === 'waiting'
+          ? 'En attente de ' + other + '…'
+          : state === 'invited'
+            ? 'Accepter la revanche de ' + other
+            : 'Revanche'
+    if (state === 'closed') {
+      clearTimeout(timer)
+      save('bc-seat', null)
+    }
+  }
+  function final(button, other) {
+    chat.reset()
+    results = { button, other }
+    showOffer(room.rematch)
+    schedule()
+  }
+  async function rematch() {
+    if (!session || !results || sending) return
+    stop()
+    const id = generation
+    sending = true
+    showOffer(room.rematch)
+    try {
+      const data = await request('rematch', { ...session, since: room.revision })
+      if (id === generation) {
+        sending = false
+        receive(data)
+      }
+    } catch (error) {
+      if (id !== generation) return
+      sending = false
+      showOffer(room.rematch)
+      problem(error)
+    }
+  }
   function receive(data, first = false) {
+    if (results) {
+      if (data.status === 'done') {
+        room.rematch = data.rematch
+        showOffer(data.rematch)
+        return schedule()
+      }
+      results = null
+      hooks.exit()
+      room = null
+    }
     const started = !room?.game
     const wasReady = room?.accepted
     if (data.game) {
       // A guest can pick before the host's first poll.
-      if (!toss && !first && started && data.revision === 1) showToss(data)
+      if (!toss && !first && started && !data.action) showToss(data)
       if (started) chat.start(data)
       chat.update(data.chat)
       if (toss) {
@@ -388,7 +443,7 @@ export function onlineClub(hooks) {
     } else if (data.status === 'open') {
       room = data
       if (first) waiting()
-    } else if (data.status === 'live' && data.revision === 0) {
+    } else if (data.pending) {
       room = data
       if (!toss) showToss(data)
     } else if (data.accepted && !wasReady) {
@@ -410,7 +465,7 @@ export function onlineClub(hooks) {
     sending = true
     const id = generation
     try {
-      const result = await request('choose', { ...session, choice })
+      const result = await request('choose', { ...session, choice, since: room.revision })
       if (id === generation) receive(result)
     } catch (error) {
       if (id === generation) problem(error)
@@ -420,12 +475,17 @@ export function onlineClub(hooks) {
   }
   function schedule() {
     clearTimeout(timer)
-    if (!room || room.game?.phase === 'over') return
+    if (!room || (room.game?.phase === 'over' && (!results || room.rematch === 'closed'))) return
     const turn = room.game?.turn === 0 && room.game.phase === 'rally'
     timer = setTimeout(watch, document.hidden ? 10000 : turn ? 2200 : 1050)
   }
   function problem(error) {
     if (error.status === 410 || error.status === 403) {
+      if (results) {
+        room.rematch = 'closed'
+        showOffer('closed')
+        return
+      }
       const started = Boolean(room?.game)
       forget()
       if (started) hooks.exit()
@@ -441,14 +501,14 @@ export function onlineClub(hooks) {
     // Presence and chat continue through pauses, point screens and cinematics.
     // A background mobile tab stops renewing its seat until it returns.
     if (loading || sending || (document.hidden && room?.status === 'live')) return schedule()
-    const presenceOnly = Boolean(room?.game && !hooks.canSync())
+    const presenceOnly = Boolean(!results && room?.game && !hooks.canSync())
     const id = generation
     try {
       const update = await request('watch', { ...session, since: room?.revision, presenceOnly })
       if (id !== generation || sending) return
       if (update.away) alert('Adversaire déconnecté · reprise possible pendant ' + update.away + ' s')
       else toast.textContent = ''
-      if (room?.game) {
+      if (!results && room?.game) {
         chat.update(update.chat)
         if (presenceOnly || !hooks.canSync()) return
       }
@@ -480,11 +540,12 @@ export function onlineClub(hooks) {
       clearTimeout(slow)
     }
   }
-  async function leave() {
+  async function leave(browseAfter = false) {
     if (sending || !session) return
     const current = session
     forget()
     hooks.exit()
+    if (browseAfter === true) open()
     try {
       await request('leave', current)
     } catch {
@@ -552,5 +613,5 @@ export function onlineClub(hooks) {
       resume()
     } else if (invitation.length === 12 || location.hash === '#en-ligne') open(invitation)
   }
-  return { init, send, leave, open, forget, busy: () => sending }
+  return { init, send, leave, open, final, rematch, busy: () => sending }
 }
