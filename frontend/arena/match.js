@@ -444,7 +444,7 @@ function tick(now) {
     finish()
   }
 }
-function landed() {
+function landed(pointSignalled = false) {
   if (training() && game.turn === 1) {
     setPhase('point')
     message('')
@@ -462,7 +462,7 @@ function landed() {
           ? 'Point pour vous'
           : 'Point pour l’ordinateur',
     )
-    cue(local() || game.server === 0 ? 'win' : 'lose')
+    if (!pointSignalled) cue(local() || game.server === 0 ? 'win' : 'lose')
     schedule(reduced ? 50 : 680, () => {
       if (training() || !startsMoneytime(game.scores, game.goal)) return showPoint(true)
       setPhase('moneytime')
@@ -487,9 +487,10 @@ function landed() {
 }
 function finishReview() {
   if (!replay) return
-  replay.finish()
+  const pointSignalled = replay.finish()
   replay = null
   reviewMusic(false)
+  return pointSignalled
 }
 function skipReview() {
   if (!replay || modal.open) return
@@ -516,9 +517,9 @@ function receive(done = landed, view, previousShot) {
       schedule(
         replay.ms,
         () => {
-          finishReview()
+          const pointSignalled = finishReview()
           if (serviceFault) draw(1)
-          done()
+          done(pointSignalled)
         },
         replay.render,
       )
@@ -610,20 +611,20 @@ function submit(action) {
     stock: action.type === 'next' ? game.deck.length : before.deck.length,
     scores: before.scores,
   }
-  function refill() {
+  function refill(pointSignalled = false) {
     if (reduced || !(incoming || away)) {
-      landed()
+      landed(pointSignalled)
       return
     }
     setPhase('drawing', { handIds: remaining, slots, rivalCount, scores: before.scores })
-    cue('draw')
+    if (game.top.move !== 'serveOut') cue('draw')
     if (isThirdDraw(before, action)) {
       lastDraw(remaining, final, away)
       return
     }
     message(away ? 'L’ordinateur pioche…' : '')
     const duration = (away ? 310 : action.type === 'draw' ? 550 : 425) + (incoming + away - 1) * 130
-    moveCards(duration, table.deal(remaining, final, away), landed)
+    moveCards(duration, table.deal(remaining, final, away), () => landed(pointSignalled))
   }
   if (local() && action.type === 'next' && game.turn !== seat) {
     handoff(true, before.scores)

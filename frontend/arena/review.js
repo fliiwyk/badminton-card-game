@@ -75,6 +75,7 @@ export function startReview(stage, name, kind, cue, skip, move) {
     nextBeat = 0,
     stopSound,
     audioStart,
+    faultSignalled = false,
     hit = false,
     announced = false
 
@@ -114,7 +115,12 @@ export function startReview(stage, name, kind, cue, skip, move) {
     const reveal = ease(t, verdict, verdict + line.revealTime)
     decision.style.opacity = reveal
     decision.style.transform = `translateY(${(1 - reveal) * 25}%) skewX(-11deg)`
-    if (service) syncService(t)
+    if (service) {
+      syncService(t)
+      // The descending cue is part of the track. A skip before it still
+      // needs the normal score sound, a skip afterwards must not repeat it.
+      if (stopSound && t >= net.release && t < net.release + 0.4) faultSignalled = true
+    }
     // The match clock stops during a timeout. Never queue wall-clock beats
     // or replay missed pulses after a resize, a skip or reduced motion.
     while (!service && nextBeat < line.beats.length && t >= line.beats[nextBeat]) {
@@ -138,6 +144,7 @@ export function startReview(stage, name, kind, cue, skip, move) {
     screen.remove()
     stage.inert = false
     renderer.setSize(16, 16, false)
+    return faultSignalled
   }
   render(0)
   return { ms: duration * 1000, render, silence, finish }
