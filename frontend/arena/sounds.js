@@ -4,7 +4,7 @@ import { connectMusic, softenMusic } from './soundtrack'
 import { chime as synth, unlock as unlockAudio } from '../src/game/sound'
 
 // Original recordings are short PCM clips bundled into the offline HTML.
-const files = import.meta.glob('./media/sounds/*.wav', { eager: true, query: '?inline', import: 'default' })
+const files = import.meta.glob('./media/sounds/*.wav', { eager: true, query: '?url', import: 'default' })
 const buffers = new Map()
 let ctx, master
 
@@ -14,7 +14,6 @@ export function unlock() {
   ctx = audio
   master = ctx.createGain()
   master.connect(ctx.destination)
-  connectMusic(ctx, master)
   const beat = ctx.createBuffer(1, Math.round(ctx.sampleRate * beatDuration), ctx.sampleRate)
   fillHeartbeat(beat.getChannelData(0), ctx.sampleRate)
   buffers.set('heartbeat', beat)
@@ -47,6 +46,8 @@ export function unlock() {
         /* Skip a missing stroke. Card movement still has a paper fallback. */
       })
   }
+  // Give the short effects a head start over the full soundtrack.
+  connectMusic(ctx, master)
 }
 export function mute(value) {
   if (master) master.gain.setTargetAtTime(value ? 0 : 1, ctx.currentTime, 0.006)

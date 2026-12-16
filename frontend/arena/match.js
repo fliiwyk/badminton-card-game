@@ -199,59 +199,69 @@ function layout() {
   // Keep the current frame anchored to the table even when paused.
   if ($('prevName').textContent) sizeLast()
   opening?.resize?.()
+  court.resize()
   if (waiting?.render) waiting.render(Math.min(1, waiting.elapsed / waiting.ms))
-  court.repaint()
 }
-function drawHand(ids) {
-  hand.innerHTML = ids
-    .map((id, i) => {
-      const bonus = cards[id][0].move === 'winPoint'
-      const available = isHuman() && (bonus ? winningOptions(game) : options(game, id)).length > 0
-      return (
-        '<g class="handCard button ' +
-        (available ? 'playable' : 'muted') +
-        '" data-id="' +
-        id +
-        '" role="button" aria-label="' +
-        (i + 1) +
-        ' · ' +
-        cardName(id) +
-        ', ' +
-        (available ? (bonus ? 'à associer à un coup technique' : 'jouable') : 'indisponible') +
-        '" tabindex="' +
-        (isHuman() ? 0 : -1) +
-        '"><g class="lift"><g transform="translate(-180 -257)"><rect class="edge" x="-5" y="-5" width="370" height="527" rx="22"/><use href="#face-' +
-        id +
-        '"/><rect class="shade" width="360" height="514" rx="20"/><rect class="glint" width="360" height="514" rx="20" fill="url(#varnish)"/></g></g></g>'
-      )
-    })
-    .join('')
-  table.arrange()
-  for (const node of hand.children) {
-    const id = Number(node.dataset.id)
-    const inspect = () => {
-      if (isHuman() && !modal.open && !drag.active()) {
-        hovered = id
-        highlight()
-      }
+function makeHandCard(id) {
+  const node = document.createElementNS(hand.namespaceURI, 'g')
+  node.dataset.id = id
+  node.setAttribute('role', 'button')
+  node.classList.add('handCard', 'button')
+  node.innerHTML = `<g class="lift"><g transform="translate(-180 -257)">
+      <rect class="edge" x="-5" y="-5" width="370" height="527" rx="22"/>
+      <use href="#face-${id}"/>
+      <rect class="shade" width="360" height="514" rx="20"/>
+      <rect class="glint" width="360" height="514" rx="20" fill="url(#varnish)"/>
+    </g></g>`
+  let rect
+  const inspect = () => {
+    if (isHuman() && !modal.open && !drag.active() && hovered !== id) {
+      hovered = id
+      highlight()
     }
-    const uninspect = () => {
-      if (hovered === id && !drag.active()) {
-        hovered = null
-        highlight()
-      }
-    }
-    node.addEventListener('mouseenter', inspect)
-    node.addEventListener('mouseleave', uninspect)
-    node.addEventListener('focus', inspect)
-    node.addEventListener('blur', uninspect)
-    node.onpointermove = (ev) => {
-      if (reduced || drag.active() || ev.pointerType !== 'mouse') return
-      const rect = node.getBoundingClientRect()
-      node.style.setProperty('--tip', ((ev.clientX - rect.x - rect.width / 2) / rect.width) * 4 + 'deg')
-    }
-    node.onclick = () => selectCard(id)
   }
+  const uninspect = () => {
+    rect = null
+    if (hovered === id && !drag.active()) {
+      hovered = null
+      highlight()
+    }
+  }
+  node.addEventListener('mouseenter', inspect)
+  node.addEventListener('mouseleave', uninspect)
+  node.addEventListener('focus', inspect)
+  node.addEventListener('blur', uninspect)
+  node.onpointermove = (ev) => {
+    if (reduced || drag.active() || ev.pointerType !== 'mouse') return
+    rect ??= node.getBoundingClientRect()
+    node.style.setProperty('--tip', ((ev.clientX - rect.x - rect.width / 2) / rect.width) * 4 + 'deg')
+  }
+  node.onclick = () => selectCard(id)
+  return node
+}
+
+function drawHand(ids) {
+  // Retain the SVG instances across placement, flight and draw. Remove spent
+  // cards first so the remaining nodes keep their identity and focus.
+  const active = isHuman()
+  for (const node of Array.from(hand.children)) {
+    if (!ids.includes(Number(node.dataset.id))) node.remove()
+  }
+  ids.forEach((id, i) => {
+    let node = hand.children[i]
+    if (Number(node?.dataset.id) !== id) {
+      node = hand.querySelector(`[data-id="${id}"]`) ?? makeHandCard(id)
+      hand.insertBefore(node, hand.children[i] ?? null)
+    }
+    const bonus = cards[id][0].move === 'winPoint'
+    const available = active && (bonus ? winningOptions(game) : options(game, id)).length > 0
+    node.classList.toggle('playable', available)
+    node.classList.toggle('muted', !available)
+    const hint = available ? (bonus ? 'à associer à un coup technique' : 'jouable') : 'indisponible'
+    node.setAttribute('aria-label', `${i + 1} · ${cardName(id)}, ${hint}`)
+    node.setAttribute('tabindex', active ? 0 : -1)
+  })
+  table.arrange()
 }
 
 function sizeLast() {

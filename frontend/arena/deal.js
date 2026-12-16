@@ -1,6 +1,5 @@
-import { MathUtils, Vector3 } from 'three'
-import { CSS3DObject, CSS3DRenderer } from 'three/addons/renderers/CSS3DRenderer.js'
-import { build, cardWidth } from './deal-scene.js'
+import { MathUtils, Matrix4, Vector3 } from 'three'
+import { build, projectSheet } from './deal-scene.js'
 import { titleOpacity } from './interval'
 import './deal.css'
 
@@ -38,15 +37,22 @@ function sheet(mark) {
   paper.dataset.slot = mark.kind
   const back = '<svg viewBox="-104 -150 208 300"><use href="#newBack"/></svg>'
   const face = mark.face ? '<svg viewBox="0 0 360 520"><use href="#face-' + mark.face + '"/></svg>' : back
-  paper.innerHTML = '<div>' + back + '</div><div>' + face + '</div><i></i><i></i><i></i><i></i>'
-  const print = new CSS3DObject(paper)
-  print.scale.setScalar(cardWidth / 360)
-  return print
+  // Keep the vector print and its shadow still. Only the two light layers
+  // change so WebKit can reuse the same pixels as each sheet rotates.
+  const side = (art) => '<div>' + art + '<span class="foil"></span><span class="tint"></span></div>'
+  paper.innerHTML = side(back) + side(face) + '<i></i><i></i><i></i><i></i>'
+  return {
+    paper,
+    foil: paper.querySelectorAll('.foil'),
+    tint: paper.querySelectorAll('.tint'),
+  }
 }
 
 export function startDeal(stage, serviceId, cue, onFinish, nextSet = '') {
   const betweenSets = Boolean(nextSet)
   const marks = readMarks(serviceId)
+  const deck = $('deck'),
+    previous = $('previous')
   const plan = build(marks, innerWidth, innerHeight, betweenSets)
   const layer = document.createElement('div')
   layer.id = 'deal'
@@ -54,23 +60,15 @@ export function startDeal(stage, serviceId, cue, onFinish, nextSet = '') {
   const gym = document.createElement('div')
   gym.className = betweenSets ? 'dealCourt' : 'dealGym'
   layer.prepend(gym)
+  // A single camera for all sixteen cards. The flat parent preserves the
+  // dealing order, while each sheet retains its own 3D front, back and edges.
+  const sheets = marks.map(sheet)
+  for (const { paper } of sheets) layer.append(paper)
   stage.append(layer)
-  // Each sheet is composited as a whole in dealing order. These CSS
-  // renderers are DOM containers, not additional WebGL contexts. Splitting
-  // depth here keeps a banked corner from slicing through the next sheet.
-  const sheets = plan.items.map((item, i) => {
-    const print = sheet(marks[i])
-    item.add(print)
-    const renderer = new CSS3DRenderer()
-    layer.append(renderer.domElement)
-    return { paper: print.element, renderer }
-  })
-  // Keep the CSS compositor in pixel-sized units, avoiding precision loss
-  // on the sub-millimetre gaps between faces in a closed pack.
-  const pixelsPerMetre = 4000
-  const eye = plan.camera.clone()
-  plan.scene.scale.setScalar(pixelsPerMetre)
+  const projection = new Matrix4()
+  let focal
   const normal = new Vector3()
+  const toEye = new Vector3()
   const light = new Vector3(-0.44, 0.6, 0.9).normalize()
   // Brush, split, flip, land. Follow each featured sheet across the stereo field.
   const beats = betweenSets
@@ -115,14 +113,12 @@ export function startDeal(stage, serviceId, cue, onFinish, nextSet = '') {
     stage.after(title)
   }
 
-  function resize() {
+  function resize(slots = readMarks(serviceId)) {
     settled = false
-    for (const { renderer } of sheets) renderer.setSize(innerWidth, innerHeight)
     const court = $('courtBounds').getBoundingClientRect()
     if (title) title.style.top = court.top + court.height / 2 + 'px'
-    plan.resize(innerWidth, innerHeight, readMarks(serviceId), court.top + court.height / 2)
-    eye.aspect = plan.camera.aspect
-    eye.updateProjectionMatrix()
+    plan.resize(innerWidth, innerHeight, slots, court.top + court.height / 2)
+    focal = (plan.camera.projectionMatrix.elements[5] * innerHeight) / 2
   }
   function render(fraction) {
     const seconds = fraction * duration
@@ -136,32 +132,35 @@ export function startDeal(stage, serviceId, cue, onFinish, nextSet = '') {
       settled = t === plan.duration
     }
     plan.at(t)
-    eye.position.copy(plan.camera.position).multiplyScalar(pixelsPerMetre)
     const reveal = MathUtils.smoothstep(t, 0.38, 1.49)
-    stage.style.setProperty(
-      '--deck-arrival',
-      betweenSets ? MathUtils.smoothstep(t, 1.5, 1.66) : MathUtils.smoothstep(t, 1.31, 1.55),
-    )
-    stage.style.setProperty('--serve-arrival', MathUtils.smoothstep(t, plan.duration - 0.2, plan.duration))
+    deck.style.opacity = betweenSets
+      ? MathUtils.smoothstep(t, 1.5, 1.66)
+      : MathUtils.smoothstep(t, 1.31, 1.55)
+    previous.style.opacity = MathUtils.smoothstep(t, plan.duration - 0.2, plan.duration)
     gym.style.opacity = betweenSets ? 0.42 * Math.sin(Math.PI * progress) : 1 - reveal
     if (!betweenSets) gym.style.transform = 'scale(' + (1.04 + 0.14 * reveal) + ')'
-    plan.scene.updateMatrixWorld()
     for (const [i, node] of plan.items.entries()) {
+      const { foil, tint, paper } = sheets[i]
       normal.set(0, 0, 1).applyQuaternion(node.quaternion)
-      if (normal.z < 0) normal.negate()
+      // Some WebKit compositors show both prints through a nested 3D
+      // transform. Pick the side facing the camera, including at the edges.
+      const front = normal.dot(toEye.subVectors(plan.camera.position, node.position)) < 0
+      paper.classList.toggle('faceUp', front)
+      if (front) normal.negate()
       const incidence = normal.dot(light)
       const lift = node.userData.lift
-      const { paper, renderer } = sheets[i]
-      const style = paper.style
-      style.setProperty('--reflection', (Math.max(0, incidence) ** 9 * 0.55 * lift).toFixed(3))
-      style.setProperty('--sweep', (35 + normal.x * 91 + normal.y * 86).toFixed(1) + '%')
+      const reflection = (Math.max(0, incidence) ** 9 * 0.55 * lift).toFixed(3)
       const mark = marks[i]
       const shade =
         mark.kind === 'hand' && mark.face
           ? 0.46 * MathUtils.smoothstep(t, plan.duration - 0.38, plan.duration)
           : 0
-      style.setProperty('--shade', (Math.max(0, 0.66 - incidence) * 0.44 * lift + shade).toFixed(3))
-      renderer.render(node, eye)
+      const shadow = (Math.max(0, 0.66 - incidence) * 0.44 * lift + shade).toFixed(3)
+      const side = front ? 1 : 0
+      foil[side].style.opacity = reflection
+      tint[side].style.opacity = shadow
+      projectSheet(projection, node, plan.camera, focal)
+      paper.style.transform = `matrix3d(${projection.elements.join(',')})`
     }
     if (beat < beats.length && t >= beats[beat][0]) {
       const [, name, rate] = beats[beat++]
@@ -174,13 +173,13 @@ export function startDeal(stage, serviceId, cue, onFinish, nextSet = '') {
   function finish() {
     title?.remove()
     layer.remove()
-    stage.style.removeProperty('--deck-arrival')
-    stage.style.removeProperty('--serve-arrival')
+    deck.style.removeProperty('opacity')
+    previous.style.removeProperty('opacity')
     stage.inert = false
     onFinish()
   }
   stage.inert = true
-  resize()
+  resize(marks)
   render(0)
   return { render, resize, finish, ms: duration * 1000 }
 }

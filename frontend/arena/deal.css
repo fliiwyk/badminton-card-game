@@ -3,14 +3,9 @@
   :is(#playedCards, #hand, #rivalHand, #model, #shuttle, #shadow, #guide, #jokerTargets) {
   opacity: 0;
 }
-#stage[data-phase='opening'] #deck {
-  opacity: var(--deck-arrival, 0);
-}
-#stage[data-phase='opening'] #previous {
-  opacity: var(--serve-arrival, 0);
-}
 #deal,
-#deal > div {
+.dealGym,
+.dealCourt {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -19,53 +14,53 @@
   background: #100b21;
 }
 .dealGym {
+  will-change: transform, opacity;
   background:
     linear-gradient(#130b24c9, #24133d66 56%, #0c0819d6),
     url(./media/gymnase.webp) center / cover no-repeat;
   filter: saturate(0.72) hue-rotate(25deg) blur(4px);
 }
 .dealPaper {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: -260px 0 0 -180px;
   width: 360px;
   height: 520px;
   transform-style: preserve-3d;
+  will-change: transform;
 }
 .dealPaper > div {
   position: absolute;
   inset: 0;
   border-radius: 21px;
-  backface-visibility: hidden;
   transform: translateZ(1.25px);
   box-shadow: 0 13px 22px -4px #05001973;
 }
 .dealPaper > div + div {
   transform: rotateY(180deg) translateZ(1.25px);
 }
+.dealPaper.faceUp > div:first-child,
+.dealPaper:not(.faceUp) > div + div {
+  visibility: hidden;
+}
 .dealPaper svg {
   display: block;
   width: 100%;
   height: 100%;
+  transform: translateZ(0);
 }
-.dealPaper > div::before,
-.dealPaper > div::after {
-  content: '';
+.dealPaper span {
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  will-change: opacity;
 }
-.dealPaper > div::before {
+.dealPaper .tint {
   background: #100820;
-  opacity: var(--shade);
-  z-index: 1;
 }
-.dealPaper > div::after {
-  background: linear-gradient(
-    122deg,
-    transparent calc(var(--sweep) - 24%),
-    #e7e4ff55 calc(var(--sweep) - 5%),
-    #fff9f9af var(--sweep),
-    transparent calc(var(--sweep) + 10%)
-  );
-  opacity: var(--reflection);
+.dealPaper .foil {
+  background: linear-gradient(122deg, transparent 15%, #e7e4ff55 34%, #fff9f9af 39%, transparent 49%);
 }
 .dealPaper > i {
   position: absolute;

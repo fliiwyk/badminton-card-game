@@ -1,10 +1,33 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Vector3 } from 'three'
-import { build, cardWidth } from './deal-scene.js'
+import { Matrix4, Vector3 } from 'three'
+import { build, cardWidth, printWidth, projectSheet } from './deal-scene.js'
 
 for (const betweenSets of [false, true]) {
   const mode = betweenSets ? 'Entre les sets' : 'Ouverture'
+  test(mode + ' · la projection CSS suit les quatre coins de chaque carte dans la caméra Three.js', () => {
+    const shot = build(undefined, 1600, 1000, betweenSets)
+    const focal = 500 * shot.camera.projectionMatrix.elements[5]
+    const matrix = new Matrix4()
+    for (const t of [...shot.keys, shot.duration]) {
+      shot.at(t)
+      shot.camera.updateMatrixWorld()
+      shot.scene.updateMatrixWorld()
+      for (const card of shot.items) {
+        projectSheet(matrix, card, shot.camera, focal)
+        for (const x of [-180, 180]) {
+          for (const y of [-260, 260]) {
+            const css = new Vector3(x, y, 0).applyMatrix4(matrix)
+            const point = new Vector3(x, -y, 0)
+              .multiplyScalar(cardWidth / printWidth)
+              .applyMatrix4(card.matrixWorld)
+              .project(shot.camera)
+            assert.ok(Math.hypot(css.x - 800 * point.x, css.y + 500 * point.y) < 0.001)
+          }
+        }
+      }
+    }
+  })
   test(mode + ' · les mêmes instants donnent les mêmes poses dans les deux sens', () => {
     const shot = build(undefined, 1600, 1000, betweenSets)
     function pose(t) {

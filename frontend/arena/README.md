@@ -10,10 +10,13 @@ Avec Node.js 22 et npm, depuis le dossier `frontend` après `npm ci`.
 | --- | --- |
 | `npm run arena` | Développement de cette interface |
 | `npm run arena:build` | Fichier autonome `arena/dist/index.html`, à ouvrir par double-clic |
+| `npm run arena:web` | Version à héberger, publier le contenu complet de `arena/web/dist/` |
 | `npm test` | Règles, coordonnées, parties complètes simulées et défis |
 | `npm run dev` ou `npm run offline` | Interface classique et export classique, indépendants d’Arena |
 
-L’export contient les images, le modèle, les polices et le code du jeu. Il ne demande ni connexion ni serveur. Le menu permet de reprendre une partie tant que cet onglet reste ouvert. Une actualisation ou un nouveau match remplace la partie. Les préférences sont conservées si le navigateur autorise le stockage local.
+Le fichier autonome contient les images, le modèle, les polices, les pistes audio et le code du jeu. Il ne demande ni connexion ni serveur. Le menu permet de reprendre une partie tant que cet onglet reste ouvert. Une actualisation ou un nouveau match remplace la partie. Les préférences sont conservées si le navigateur autorise le stockage local.
+
+La version web charge les ressources séparément avec des noms de fichiers versionnés. Le navigateur peut réutiliser les fichiers inchangés. Les effets audio sont demandés au premier geste avec le son activé. La musique attend que son volume soit actif. Pour tester cette version localement, exécuter `python3 -m http.server 8080 --bind 127.0.0.1 --directory arena/web/dist` depuis `frontend`, puis ouvrir [le jeu](http://127.0.0.1:8080).
 
 ## Modes
 
@@ -94,10 +97,11 @@ Pour refaire les extraits avec FFmpeg et les deux slices avec Python 3 et NumPy,
 - `soundtrack.js` lit la piste stéréo `media/courtside-cards.mp3` fournie pour Arena. Le fichier est intégré sans réencodage. Au décodage, `joinCourtsideLoop` raccorde les 40 mesures à 100 BPM sur une période de 96 s. Un fondu de 8 ms dans le silence qui précède le premier temps évite une coupure. Ces repères et le niveau de la musique dans `mix.js` sont propres à cette piste.
 - `review-scene.js` définit le cadrage et la chronologie du Challenge en mètres et en secondes. `review-bird.js` construit un modèle détaillé à seize plumes pour le gros plan. `review-mat.js` projette le sol, la peinture de 40 mm et les ombres. `review.js` synchronise le verdict et les battements de cœur avec le temps de la partie. `heartbeat.js` synthétise un double battement au premier déverrouillage audio.
 - `service-scene.js` anime les mailles du filet, le contact et la chute côté serveur. Les deux ralentis partagent le rendu WebGL, le modèle du volant, les éclairages et le tapis.
-- `deal-scene.js` définit le plan 3D de distribution. `deal.js` utilise Three.js et CSS3DRenderer pour placer les dessins vectoriels des cartes dans ce plan, puis les raccorder au plateau lors du premier service. Seules les cartes visibles sont identifiées. Les sons suivent les mouvements dans le champ stéréo.
+- `deal-scene.js` définit le plan 3D de distribution. `deal.js` projette chaque carte depuis la caméra Three.js dans une seule matrice CSS pour conserver son cadrage sur WebKit. Seule la face orientée vers la caméra est dessinée. Les sons suivent les mouvements dans le champ stéréo. Les reflets et les ombres ont chacun leur propre calque. Seule leur opacité change pour éviter de redessiner les 16 cartes à chaque image.
+- Le tracé, la flamme et l’ombre du volant partagent un calque SVG distinct du terrain. Le modèle du volant regroupe les pièces rigides par matière. Au survol des cartes, la trajectoire change sans nouveau rendu 3D du volant immobile.
 - `lessons.js` prépare les trois situations sans modifier le catalogue. La troisième démarre après deux actions jouées par le moteur.
 - `media/BadmintonCard.svg` contient le lettrage vectoriel et le symbole du volant. `finish.svg` définit le vernis, le dos et les matières. `skin.js` habille les tracés du gymnase.
 - La salle a été rendue avec Blender 5.3. Pour la reconstruire depuis la racine du dépôt, exécuter `blender -b --factory-startup -P tools/arena.py`. Le jeu livré utilise les rendus intégrés et fonctionne sans Blender.
 - Les notices de Three.js et des polices figurent dans les règles du jeu. La police Outfit est distribuée sous [licence SIL OFL](media/Outfit-LICENSE.txt).
 
-L’export peut être hébergé tel quel sur un serveur statique. Un duel entre deux appareils demanderait un service de parties en réseau supplémentaire.
+La version web fonctionne sur un hébergement statique. Un duel entre deux appareils demanderait un service de parties en réseau supplémentaire.

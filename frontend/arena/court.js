@@ -30,14 +30,24 @@ export function createCourt() {
   )
   const air = $('slipstream')
   const flame = createFlame(shadow)
+  // Keep the animated strokes on a separate surface. Repainting the guide
+  // must not repaint the parquet, the net and every printed card on WebKit.
+  const overlay = document.createElementNS(surface.namespaceURI, 'svg')
+  const motion = document.createElementNS(surface.namespaceURI, 'g')
+  overlay.id = 'flightLayer'
+  overlay.setAttribute('aria-hidden', 'true')
+  overlay.append(motion)
+  model.before(overlay)
+  motion.append($('guide'), $('jokerTargets'), air, $('smashFire'), shadow, fallback)
   shadow.setAttribute('fill', '#051b25')
-  let vector
+  let vector, projection, displayedFace, displayedReceiver
   const repaint = () => {
-    if (vector) put(...vector)
+    if (vector) put(...vector, projection)
   }
   const put = createShuttle(model, fallback, surface, repaint)
 
   function paint(stroke, t) {
+    displayedFace = null
     const out = stroke.kind === 'calledOut'
     const flight = out ? stroke.challenged : (stroke.failedService ?? stroke)
     const visible = Boolean(flight.start)
@@ -82,7 +92,25 @@ export function createCourt() {
     }
   }
   function show(face, receiver, t = 1, preview) {
-    paint(shot(face, receiver), t)
+    // Crossing the hand changes the guide, not the resting shuttle.
+    const same = t === 1 && displayedFace === face && displayedReceiver === receiver
+    if (!same) {
+      paint(shot(face, receiver), t)
+      if (t === 1) {
+        displayedFace = face
+        displayedReceiver = receiver
+      }
+    } else {
+      $('jokerTargets').setAttribute('display', 'none')
+      if (!preview?.from && preview?.move !== 'joker') {
+        const resting = shot(face, receiver)
+        if (resting.start) trace(resting, pose(resting, 1), false)
+        else {
+          $('guide').style.display = 'none'
+          if (resting.kind === 'joker') targets(receiver)
+        }
+      }
+    }
     if (preview?.from) {
       const path = shot(preview, 1 - receiver)
       trace(path, pose(path, 1), preview)
@@ -91,5 +119,12 @@ export function createCourt() {
       targets(1 - receiver)
     }
   }
-  return { show, paint, repaint }
+  function resize() {
+    // The camera is orthographic. Only a layout change moves the surface.
+    overlay.setAttribute('viewBox', surface.ownerSVGElement.getAttribute('viewBox'))
+    motion.setAttribute('transform', surface.getAttribute('transform'))
+    projection = surface.getScreenCTM()
+    repaint()
+  }
+  return { show, paint, resize }
 }

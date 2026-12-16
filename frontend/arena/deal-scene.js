@@ -5,6 +5,27 @@ import { Group, PerspectiveCamera, Scene, MathUtils } from 'three'
 const { lerp: mix, smoothstep: ease } = MathUtils
 const rad = Math.PI / 180
 export const cardWidth = 0.063
+export const printWidth = 360
+
+// The camera looks straight down the Z axis. Express the physical sheet in
+// CSS pixels relative to the viewport centre, with Y pointing down. Keep
+// perspective in the same matrix as the pose so no ancestor can flatten it.
+export function projectSheet(matrix, node, camera, focal) {
+  const { x, y, z } = node.position
+  const pixels = focal / (camera.position.z - z)
+  const scale = (pixels * cardWidth * node.scale.x) / printWidth
+  matrix.makeRotationFromQuaternion(node.quaternion)
+  const m = matrix.elements
+  for (const i of [0, 4, 8]) {
+    const axis = i === 4 ? -scale : scale
+    m[i] *= axis
+    m[i + 1] *= -axis
+    m[i + 2] *= axis
+    m[i + 3] = -m[i + 2] / focal
+  }
+  matrix.setPosition(x * pixels, -y * pixels, 0)
+  return matrix
+}
 export const duration = 1.96
 const shuffleTime = 0.4
 export const redealDuration = 1.52 + shuffleTime

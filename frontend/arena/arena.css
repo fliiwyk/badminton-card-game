@@ -53,9 +53,6 @@ summary:focus-visible {
   flex-direction: column;
   align-items: center;
   background: #100d1a;
-  --shift: 0deg;
-  --bank: 0deg;
-  --shine-pos: 38%;
   --ui: min(1vw, 1.66dvh, 21px);
 }
 #home::before,
@@ -293,7 +290,7 @@ h1 img {
 .fan {
   position: absolute;
   inset: 0;
-  transform: rotateX(var(--bank)) rotateY(var(--shift));
+  transform: rotateX(0) rotateY(0);
   transition: transform 0.35s ease-out;
 }
 .boxArt {
@@ -317,14 +314,9 @@ h1 img {
 .boxArt:after {
   content: '';
   position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    120deg,
-    transparent calc(var(--shine-pos) - 13%),
-    #f8ffff35 var(--shine-pos),
-    #fff1 calc(var(--shine-pos) + 1%),
-    transparent calc(var(--shine-pos) + 19%)
-  );
+  inset: 0 -75%;
+  transform: translate3d(var(--shine-offset, -8.8%), 0, 0);
+  background: linear-gradient(120deg, transparent 43%, #f8ffff35 50%, #fff1 50.55%, transparent 60.5%);
   mix-blend-mode: screen;
   pointer-events: none;
 }
@@ -472,6 +464,19 @@ body.still * {
 }
 #stage[aria-hidden='true'] {
   visibility: hidden;
+}
+#flightLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#flightLayer,
+#cardMotion,
+#model,
+#board {
+  will-change: transform;
 }
 #board .button {
   color: #d8f6ff;

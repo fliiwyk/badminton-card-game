@@ -23,12 +23,20 @@ export function icon(name) {
 export function decorateHome() {
   for (const el of document.querySelectorAll('i[data-icon]')) el.innerHTML = icon(el.dataset.icon)
   const home = document.getElementById('home')
+  const fan = home.querySelector('.fan')
+  let frame = 0,
+    x = 0,
+    y = 0
+  function tilt() {
+    frame = 0
+    fan.style.transform = `rotateX(${y * -4}deg) rotateY(${x * 4}deg)`
+    // The shine layer spans 2.5 card widths. Slide its fixed gradient.
+    fan.style.setProperty('--shine-offset', (x * 64 - 8) * 0.73 + '%')
+  }
   home.addEventListener('pointermove', (ev) => {
     if (ev.pointerType !== 'mouse' || document.body.classList.contains('still')) return
-    const x = ev.clientX / innerWidth - 0.5,
-      y = ev.clientY / innerHeight - 0.5
-    home.style.setProperty('--shift', x * 4 + 'deg')
-    home.style.setProperty('--bank', y * -4 + 'deg')
-    home.style.setProperty('--shine-pos', 42 + x * 64 + '%')
+    x = ev.clientX / innerWidth - 0.5
+    y = ev.clientY / innerHeight - 0.5
+    if (!frame) frame = requestAnimationFrame(tilt)
   })
 }

@@ -1,4 +1,4 @@
-import song from './media/courtside-cards.mp3?inline'
+import song from './media/courtside-cards.mp3?url'
 import { musicLevel, joinCourtsideLoop } from './mix'
 
 // The browser unlocks Web Audio on the first gesture. One stereo source stays
@@ -13,7 +13,7 @@ function sync() {
   const gain = document.hidden ? 0 : musicLevel(volume, reviewing, deciding)
   level.gain.setTargetAtTime(gain, ctx.currentTime, volume && !document.hidden ? 0.09 : 0.012)
   if (!gain || loading) return
-  loading = fetch(song)
+  loading = fetch(song, { priority: 'low' })
     .then((r) => r.arrayBuffer())
     .then((bytes) => ctx.decodeAudioData(bytes))
     .then((buffer) => {

@@ -3,8 +3,10 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import shuttleUrl from '../src/assets/render/shuttle.glb?url'
+import { batchShuttle } from './shuttle-geometry'
 export function createShuttle(host, fallback, board, repaint) {
   let renderer, model
+  let lastAngle, lastSpin, lastTip, lastWidth
   const scene = new T.Scene()
   const camera = new T.OrthographicCamera(-2.2, 2.2, 2.2, -2.2, 0.1, 100)
   camera.position.z = 12
@@ -27,7 +29,7 @@ export function createShuttle(host, fallback, board, repaint) {
     new GLTFLoader().load(
       shuttleUrl,
       (loaded) => {
-        model = loaded.scene
+        model = batchShuttle(loaded.scene)
         scene.add(model)
         fallback.style.display = 'none'
         repaint()
@@ -40,7 +42,7 @@ export function createShuttle(host, fallback, board, repaint) {
   } catch {
     host.hidden = true
   }
-  return (x, y, angle, z, spin, tip) => {
+  return (x, y, angle, z, spin, tip, projection) => {
     const size = 1 + z * 0.28
     if (!model) {
       fallback.setAttribute(
@@ -49,13 +51,21 @@ export function createShuttle(host, fallback, board, repaint) {
       )
       return
     }
-    const mat = board.getScreenCTM()
+    const mat = projection ?? board.getScreenCTM()
     const px = mat.a * x + mat.e,
       py = mat.d * y + mat.f
-    const width = 83 * mat.a * size
-    host.style.width = width + 'px'
-    host.style.height = width + 'px'
-    host.style.transform = 'translate3d(' + (px - width / 2) + 'px,' + (py - width / 2) + 'px,0)'
+    const width = 83 * mat.a
+    if (width !== lastWidth) {
+      lastWidth = width
+      host.style.width = host.style.height = width + 'px'
+    }
+    const offset = (width * size) / 2
+    host.style.transform = `translate3d(${px - offset}px,${py - offset}px,0) scale(${size})`
+    // Hover previews and viewport changes only need the existing canvas.
+    if (angle === lastAngle && spin === lastSpin && tip === lastTip) return
+    lastAngle = angle
+    lastSpin = spin
+    lastTip = tip
     axis.set(-Math.cos(angle), Math.sin(angle), tip).normalize()
     model.quaternion.setFromUnitVectors(up, axis)
     model.rotateY(spin)
