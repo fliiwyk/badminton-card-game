@@ -24,6 +24,12 @@ La version web charge les ressources séparément avec des noms de fichiers vers
 - **Duel local** fait jouer deux personnes à tour de rôle sur un seul appareil. Le joueur 1 a le camp gauche et le joueur 2 le camp droit. Après un changement de joueur, les deux mains sont masquées. Le nouveau joueur choisit « Voir ma main » pour retrouver ses cartes en bas de l’écran. Le haut montre uniquement les dos de la main adverse.
 - **Entraînement** propose trois exercices avec des distributions préparées à partir des 53 cartes. Chaque défi se termine après une tentative. Le moteur valide l’action suivant les [mêmes règles](../../REGLES.md) qu’en match. Les défis abordent l’amorti, le slice accompagné de Point gagnant et la réponse avec Challenge OUT.
 
+## Tirage au sort
+
+Avant la distribution, choisissez **Violet** (volant) ou **Orange** (raquette). En duel, le joueur 1 choisit. Si le jeton retombe sur la couleur choisie, ce joueur sert. Sinon, son adversaire sert. Le service part automatiquement. En duel, le jeu passe donc la main au réceptionneur. Un nouveau tirage est proposé à chaque revanche. Le tirage ne s’applique ni aux entraînements, ni aux reprises, ni aux changements de set.
+
+La touche Échap permet de revenir au choix du format avant de lancer le jeton. Après le lancer, la face et le serveur restent affichés pendant 1,8 seconde. « Réduire les animations » affiche directement ce résultat.
+
 La distribution d’ouverture dure 1,96 seconde. Entre les sets, le jeu affiche le dernier point et sa carte décisive pendant 3,2 secondes, puis annonce automatiquement le vainqueur et le score du set dans un bandeau central. Les cartes se regroupent au filet, se séparent en deux paquets, se mélangent puis rejoignent les deux mains en 1,92 seconde. Le titre **Deuxième set** ou **Set décisif** apparaît avant le service. Espace ou Échap permet de passer le bandeau ou la distribution. Avec « Réduire les animations », le bandeau reste fixe deux secondes et le mélange est omis. Les défis, la reprise et les échanges suivants démarrent directement.
 
 Le bouton Collection ouvre le Smash de la page 14. Les flèches permettent ensuite de parcourir les 53 cartes. Pendant un échange, cliquer sur le dernier coup donne accès aux réponses possibles et à l’historique.
@@ -46,7 +52,7 @@ En solo et en duel, le premier à remporter deux sets gagne. Pendant le jeu, les
 
 L’écran de fin d’échange annonce **Volant de set** ou **Volant de match** selon que le prochain point permet de conclure le premier ou le deuxième set du joueur concerné. À 6–6, 14–14 ou 20–20 selon le format, le jeu continue jusqu’à deux points d’écart. À 29–29, le **Point décisif** attribue le set au premier à 30.
 
-Pendant les volants de match et les égalités de fin de partie, le parquet s’assombrit, les lignes restent claires et la musique devient plus sourde.
+À la première égalité décisive de chaque set (6–6, 14–14 ou 20–20), **Moneytime** affiche le score et rappelle les deux points d’écart avant le récapitulatif du point. L’annonce dure 2,54 secondes, ou 1,8 seconde sans mouvement si les animations sont réduites. Espace ou Échap permet de la passer. Le temps de jeu reprend au service. Les rangées de lumières violettes et orange restent aux deux extrémités du terrain pendant la prolongation. À 29–29, seul le rappel du point décisif s’applique.
 
 Le bilan conserve les cartes décisives et compare les deux joueurs. Chaque segment sous le score représente un point dans l’ordre du match, en violet pour le camp gauche ou en orange pour le camp droit. Survolez un segment pour retrouver le score à cet instant.
 
@@ -80,7 +86,7 @@ Dans `paper.js`, une rotation Three.js oriente le recto, le verso et les tranche
 
 La boucle instrumentale **Courtside Cards** démarre à la première interaction avec le son activé. Dans **Réglages** ou **Temps mort**, « Son du jeu » coupe tout et « Musique d’ambiance » permet de couper uniquement la musique. Le curseur règle le volume de la musique, initialement à 45 %. Le jeu mémorise le dernier niveau non nul. La musique baisse pendant les frappes et s’efface complètement pendant le ralenti. Elle se coupe lorsque l’onglet est masqué.
 
-« Ambiance du gymnase » règle séparément le murmure du public. Il démarre à 20 % en solo et en duel local. Le curseur donne un aperçu de 2,8 secondes et l’interrupteur restaure le dernier niveau choisi. La salle s’efface pendant la pause, les ralentis, la dernière pioche et lorsque l’onglet est masqué. Le dernier point d’un set ou du match soulève légèrement le murmure, sauf sur un ralenti.
+« Ambiance du gymnase » règle séparément le murmure du public. Il démarre à 20 % en solo et en duel local. Le curseur donne un aperçu de 2,8 secondes et l’interrupteur restaure le dernier niveau choisi. La salle s’efface pendant la pause, les ralentis, la dernière pioche et lorsque l’onglet est masqué. Le murmure monte légèrement à l’annonce Moneytime et au dernier point d’un set ou du match, sauf pendant un ralenti.
 
 La carte se pose avant le départ du volant. Pour lire un dégagé ou un lift, suivez l’écart entre le volant et son ombre. L’amorti ralentit à l’approche du filet, le mi-court reste tendu et le slice dessine la courbe annoncée au survol. Seul un smash fait brièvement vibrer la surface de jeu. « Réduire les animations » affiche directement la position finale.
 
@@ -105,6 +111,7 @@ Pour refaire les extraits avec FFmpeg et les deux slices avec Python 3 et NumPy,
 ## Fabrication
 
 - `match.js` orchestre la présentation locale de cette maquette. La logique reste dans [le moteur partagé](../src/game/engine.ts). Le déplacement des cartes, le volant Three.js, ses coordonnées et les tracés imprimés viennent du [gymnase](../gymnase).
+- `toss-scene.js` détermine le premier serveur à partir d’un bit aléatoire du navigateur, sans consommer le hasard de la pioche. La pose du jeton de 42 mm est calculée à partir du temps écoulé. `token.js` prépare les deux faces puis projette le cylindre et sa tranche cannelée sur un canevas 2D à partir de la rotation Three.js. `toss.js` transmet le serveur à la nouvelle partie uniquement à la fin de la présentation.
 - `strokes.js` calcule le mouvement à partir des deux zones du coup. `court.js` applique la pose au volant et projette la même courbe sur le terrain. `sounds.js` sélectionne la prise de son et sa position stéréo. Les deux prises de smash ont un traitement plus puissant. `mix.js` renforce le cordage en limitant progressivement les crêtes.
 - `hall.js` lit une boucle stéréo de 22 secondes. Le montage superpose les instants calmes entre les frappes du match de Ljubljana. Les 250 ms ajoutées avant et après la boucle permettent à `joinHallLoop` de faire un fondu de 80 ms à distance des bords du MP3.
 - `soundtrack.js` lit la piste stéréo `media/courtside-cards.mp3` fournie pour Arena. Le fichier est intégré sans réencodage. Au décodage, `joinCourtsideLoop` raccorde les 40 mesures à 100 BPM sur une période de 96 s. Un fondu de 8 ms dans le silence qui précède le premier temps évite une coupure. Ces repères et le niveau de la musique dans `mix.js` sont propres à cette piste.

@@ -6,6 +6,7 @@
 }
 :root {
   color-scheme: dark;
+  --arena-gym: url(./media/gymnase.webp);
   --lilac: #ccb0ff;
   --fg: #f4fcff;
   --dim: #b3c9d6;
@@ -64,7 +65,7 @@ summary:focus-visible {
   pointer-events: none;
 }
 #home::before {
-  background: url(./media/gymnase.webp) center 50% / cover no-repeat;
+  background: var(--arena-gym) center 50% / cover no-repeat;
   filter: saturate(0.72) brightness(0.8) hue-rotate(18deg);
 }
 #home::after {

@@ -37,9 +37,9 @@ export function musicLevel(volume, reviewing, deciding = false) {
 }
 
 // At 20%, the room (−18.7 LUFS) sits about 12 dB below the default music.
-// Only the last point of a set brings the spectators a little closer.
+// The first deuce and the last point bring the spectators a little closer.
 export function hallLevel(volume, scene) {
-  const ratio = { play: 1, set: 1.4, over: 1.65 }[scene] ?? 0
+  const ratio = { play: 1, set: 1.4, over: 1.65, moneytime: 1.85 }[scene] ?? 0
   return Math.min(100, Math.max(0, volume)) * 0.0015 * ratio
 }
 
@@ -68,4 +68,23 @@ function joinLoop(buffer, duration, offset, overlap) {
     }
   }
   return { start: head / buffer.sampleRate, end: (period + head) / buffer.sampleRate }
+}
+
+// A short rim click excites two closely spaced resonances of the metal.
+// Contact with the floor damps the ringing and adds a low thump.
+export function fillToken(data, rate, airborne) {
+  let seed = 3405
+  const tau = 2 * Math.PI
+  for (let i = 0; i < data.length; i++) {
+    const t = i / rate
+    const a = tau * t
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    const tick = (seed / 2147483648 - 1) * 0.6 * Math.exp(-530 * t)
+    const ring = 0.14 * Math.sin(a * 2482) + 0.12 * Math.sin(a * 2517 + 0.2)
+    const edge = 0.16 * Math.sin(a * 4163) + 0.09 * Math.sin(a * 6588)
+    const body = 0.41 * Math.sin(a * 287) + 0.29 * Math.sin(a * 758)
+    const decay = Math.exp(-(airborne ? 15 : 83) * t)
+    const hit = tick + body * (airborne ? 0.25 : 1) * Math.exp(-140 * t)
+    data[i] = 0.75 * (1 - Math.exp(-4000 * t)) * (hit + decay * (ring + edge * Math.exp(-34 * t)))
+  }
 }

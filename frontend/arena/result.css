@@ -369,3 +369,101 @@
     width: 15dvh;
   }
 }
+
+/* The two banks of lights echo the team colours outside the playing lines. */
+.endLights {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .55s ease;
+}
+#stage[data-extra] .endLights {
+  opacity: .94;
+}
+#stage[data-extra][data-match]:not([data-match='']) .matchShade {
+  opacity: .68;
+}
+#moneytime {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 20;
+  background:
+    radial-gradient(ellipse at 0% 50%, #7232cf75, transparent 48%),
+    radial-gradient(ellipse at 100% 50%, #da5b154f, transparent 48%),
+    linear-gradient(#0b08166b, #0d0a22d9 35%, #0d0a22e6 63%, #0b081680);
+  color: #fff;
+  overflow: hidden;
+  text-align: center;
+}
+.moneyBoard {
+  display: grid;
+  justify-items: center;
+  font-size: min(1vw, 1.65dvh, 18px);
+}
+.tieScore {
+  display: flex;
+  align-items: center;
+  gap: .75em;
+  font-size: max(17px, 2.45em);
+  font-weight: 650;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.tieScore b {
+  display: grid;
+  place-items: center;
+  min-width: 1.65em;
+  padding-inline: .24em;
+  font: 800 1.38em/1.26 Outfit;
+  letter-spacing: -.03em;
+  border-radius: .16em;
+  background: #7544cf;
+  box-shadow: inset 0 2px 0 #ffffff60, inset 0 -3px 0 #270b3940;
+}
+.tieScore b:last-child {
+  background: #ff9a4c;
+  color: #27112c;
+}
+.moneyBoard strong {
+  display: flex;
+  align-items: center;
+  margin: .045em 0 .14em;
+  font: italic 900 14em/1 Barlow;
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+  text-shadow: 0 .032em 0 #583397, 0 .09em .2em #07041c80;
+}
+.moneyBoard em {
+  color: #ffbd74;
+  text-shadow: 0 .032em 0 #9c3d20, 0 .09em .2em #07041c80;
+}
+.moneyBoard strong::before,
+.moneyBoard strong::after {
+  content: '';
+  width: 1.06em;
+  height: .17em;
+  margin: 0 .14em;
+  transform: skewX(-12deg);
+  background: linear-gradient(90deg, transparent, #b27bff 74%, transparent 74% 79%, #c29aff 79% 88%, transparent 88% 93%, #e0caff 93%);
+}
+.moneyBoard strong::after {
+  transform: skewX(-12deg) scaleX(-1);
+  background: linear-gradient(90deg, transparent, #ee783f 74%, transparent 74% 79%, #ff9e59 79% 88%, transparent 88% 93%, #ffcf95 93%);
+}
+.tieRule {
+  font: 540 max(17px, 2.55em)/1.22 Outfit;
+  letter-spacing: -.015em;
+  color: #f5f2ff;
+}
+@media (max-aspect-ratio: 1/1) {
+  .moneyBoard strong {
+    font-size: 19em;
+    margin-block: .15em .24em;
+  }
+  .moneyBoard strong::before,
+  .moneyBoard strong::after {
+    display: none;
+  }
+  .tieRule { font-size: max(16px, 5vw); }
+}

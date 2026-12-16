@@ -16,6 +16,12 @@ export function scoreState(scores, goal) {
   return side
 }
 
+// A set can reach its opening tie only once. Later ties retain the court
+// lighting, but do not interrupt play again. At 29–29 the next point wins.
+export function startsMoneytime(scores, goal) {
+  return scores[0] === goal - 1 && scores[1] === goal - 1 && goal < 30
+}
+
 export function pointCaption(side, wins) {
   if (side === 'deuce') return 'Égalité'
   if (side === 'both') return 'Point décisif'

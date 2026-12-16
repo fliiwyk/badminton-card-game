@@ -69,3 +69,39 @@ export function setBanner(stage, result, cue, onFinish, reduced = false) {
 export function titleOpacity(secondsAfterDeal) {
   return ease(secondsAfterDeal, -0.27, 0.01) * (1 - ease(secondsAfterDeal, 0.66, 0.93))
 }
+
+// Present the tie after the point has actually landed. No input is required
+// and the shared opening controls can skip directly to the point recap.
+export function moneytimeBanner(stage, scores, reduced, onFinish) {
+  const layer = document.createElement('div')
+  layer.id = 'moneytime'
+  layer.setAttribute('role', 'status')
+  layer.innerHTML = `<div class="moneyBoard">
+    <div class="tieScore"><b>${scores[0]}</b><span>Égalité</span><b>${scores[1]}</b></div>
+    <strong>Money<em>time</em></strong>
+    <div class="tieRule">Deux points d’écart pour gagner</div>
+  </div>`
+  layer.setAttribute('aria-label', 'Égalité ' + scores.join(' à ') + '. Moneytime. Deux points d’écart pour gagner.')
+  const [score, title, rule] = layer.firstElementChild.children
+  stage.inert = true
+  stage.after(layer)
+  function render(t) {
+    const enter = ease(t, 0, 0.13)
+    const land = ease(t, 0.055, 0.22)
+    const explain = ease(t, 0.16, 0.3)
+    const exit = ease(t, 0.87, 1)
+    layer.style.opacity = enter * (1 - exit)
+    score.style.transform = `translateY(${-60 * (1 - enter)}%)`
+    title.style.transform = `scale(${0.77 + 0.23 * land + 0.06 * Math.sin(land * Math.PI)})`
+    title.style.opacity = land
+    rule.style.transform = `translateY(${45 * (1 - explain)}%)`
+    rule.style.opacity = explain
+  }
+  function finish() {
+    layer.remove()
+    stage.inert = false
+    onFinish()
+  }
+  render(reduced ? 0.5 : 0)
+  return { ms: reduced ? 1800 : 2540, render: reduced ? undefined : render, finish }
+}

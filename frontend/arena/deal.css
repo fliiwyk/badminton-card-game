@@ -17,7 +17,7 @@
   will-change: transform, opacity;
   background:
     linear-gradient(#130b24c9, #24133d66 56%, #0c0819d6),
-    url(./media/gymnase.webp) center / cover no-repeat;
+    var(--arena-gym) center / cover no-repeat;
   filter: saturate(0.72) hue-rotate(25deg) blur(4px);
 }
 .dealPaper {

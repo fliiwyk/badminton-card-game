@@ -1,4 +1,4 @@
-import { fillSmashAir, liftStroke } from './mix'
+import { fillSmashAir, fillToken, liftStroke } from './mix'
 import { beatDuration, fillHeartbeat } from './heartbeat'
 import { connectHall } from './hall'
 import { connectMusic, softenMusic } from './soundtrack'
@@ -101,7 +101,19 @@ const recordings = {
 }
 const strikeNames = new Set(Object.values(recordings).flatMap(([, ...clips]) => clips))
 const takes = new Map()
+function tokenSound(kind) {
+  if (!ctx) return
+  const flip = kind === 'flip'
+  const name = flip ? 'token-air' : 'token-contact'
+  if (!buffers.has(name)) {
+    const clip = ctx.createBuffer(1, Math.round(ctx.sampleRate * (flip ? 0.47 : 0.14)), ctx.sampleRate)
+    fillToken(clip.getChannelData(0), ctx.sampleRate, flip)
+    buffers.set(name, clip)
+  }
+  sample(name, kind === 'rock' ? 0.085 : flip ? 0.21 : 0.26, kind === 'rock' ? 0.92 : 1)
+}
 export function chime(kind, motion) {
+  if (['flip', 'land', 'rock'].includes(kind)) return tokenSound(kind)
   if (kind === 'serviceFault') return sample('service-fault', 0.98, 1, 0, 0, motion)
   if (kind === 'racket') {
     const power = motion.fire === 2

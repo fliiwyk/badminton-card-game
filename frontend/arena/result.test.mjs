@@ -2,8 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { cards, newGame, play, step, computer } from '../src/game/engine'
 import { dealLesson } from './lessons.js'
-import { matchClock, matchPoint, matchPointLabel, matchStats, scoreState } from './result.js'
-import { musicLevel } from './mix.js'
+import { matchClock, matchPoint, matchPointLabel, matchStats, scoreState, startsMoneytime } from './result.js'
+import { hallLevel, musicLevel } from './mix.js'
 import { setResult, titleOpacity } from './interval.js'
 
 test('Le bandeau présente le vainqueur en premier sans inverser le tableau des sets', () => {
@@ -145,4 +145,21 @@ test('Le volant de match atténue la musique et respecte la coupure du Challenge
   assert.ok(musicLevel(45, false, true) > 0)
   assert.equal(musicLevel(100, true, true), 0)
   assert.equal(musicLevel(0, false, true), 0)
+})
+
+test('Moneytime tombe une seule fois à 6–6, 14–14 ou 20–20, jamais à 29–29', () => {
+  for (const goal of [7, 15, 21]) {
+    const n = goal - 1
+    assert.equal(startsMoneytime([n, n - 1], goal), false)
+    assert.equal(startsMoneytime([n + 1, n], goal), false)
+    for (let score = 0; score <= 29; score++) {
+      const pair = [score, score]
+      assert.equal(startsMoneytime(pair, goal), score === n)
+      if (startsMoneytime(pair, goal)) assert.equal(scoreState(pair, goal), 'deuce')
+    }
+    assert.equal(scoreState([29, 29], goal), 'both')
+  }
+  assert.equal(hallLevel(0, 'moneytime'), 0)
+  assert.ok(hallLevel(20, 'moneytime') > hallLevel(20, 'play'))
+  assert.ok(hallLevel(20, 'moneytime') < 2 * hallLevel(20, 'play'))
 })

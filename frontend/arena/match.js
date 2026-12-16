@@ -2,11 +2,12 @@ import { cardName, nameOf } from '../gymnase/artwork'
 import { createCardStage } from './card-stage'
 import { contact } from './paper'
 import { startDeal } from './deal'
-import { setBanner, setResult } from './interval'
+import { firstService } from './toss'
+import { moneytimeBanner, setBanner, setResult } from './interval'
 import { prepareReview, startReview } from './review'
 import { mount } from './skin'
 import { describePoint, revealPoint } from './point'
-import { matchClock, matchPointLabel, matchStats, scoreState } from './result'
+import { matchClock, matchPointLabel, matchStats, scoreState, startsMoneytime } from './result'
 import { setTable } from '../gymnase/sets'
 import { difficultyPicker } from '../gymnase/difficulty'
 import { levels } from '../src/game/opponent'
@@ -292,6 +293,7 @@ function updateBoard({
   const index = setNumber(game) - 1
   const wins = setWins(phase === 'point' ? game.sets : game.sets.slice(0, index))
   stage.dataset.match = side
+  stage.toggleAttribute('data-extra', !training() && Math.min(...scores) >= game.goal - 1)
   $('score').classList.toggle('practice', training())
   const progress = training() ? '' : 'Set ' + (index + 1) + '. Sets gagnés ' + wins.join(' à ') + '.'
   $('board').setAttribute(
@@ -366,7 +368,7 @@ function highlight() {
 let hallPreview
 function syncHall() {
   const panelOpen = modal.open && !['card', 'bonus'].includes(modal.dataset.view)
-  const reviewing = ['calledOut', 'serveOut'].includes(game.top.move)
+  const reviewing = phase !== 'moneytime' && ['calledOut', 'serveOut'].includes(game.top.move)
   const onCourt =
     !inMenu &&
     !training() &&
@@ -376,7 +378,8 @@ function syncHall() {
     !stage.classList.contains('lastDraw')
   const audible = sound && ambience && !document.hidden && (onCourt || hallPreview)
   const finish = phase === 'point' && ['set', 'over'].includes(game.phase)
-  setHall(audible ? ambienceVolume : 0, onCourt && finish ? game.phase : 'play')
+  const scene = phase === 'moneytime' ? 'moneytime' : finish ? game.phase : 'play'
+  setHall(audible ? ambienceVolume : 0, onCourt ? scene : 'play')
 }
 function stopHallPreview() {
   clearTimeout(hallPreview)
@@ -389,7 +392,7 @@ function syncMatch() {
     !inMenu &&
     !training() &&
     !document.hidden &&
-    !['opening', 'point', 'handoff', 'waiting'].includes(phase) &&
+    !['opening', 'point', 'moneytime', 'handoff', 'waiting'].includes(phase) &&
     (!modal.open || ['card', 'bonus'].includes(modal.dataset.view))
   timer.run(playing)
   // Keep the music continuous as the screen passes between players.
@@ -456,7 +459,17 @@ function landed() {
           : 'Point pour l’ordinateur',
     )
     cue(local() || game.server === 0 ? 'win' : 'lose')
-    schedule(reduced ? 50 : 680, () => showPoint(true))
+    schedule(reduced ? 50 : 680, () => {
+      if (training() || !startsMoneytime(game.scores, game.goal)) return showPoint(true)
+      setPhase('moneytime')
+      message('')
+      opening = moneytimeBanner(stage, game.scores, reduced, () => {
+        opening = null
+        setPhase('point')
+        showPoint(true)
+      })
+      schedule(opening.ms, opening.finish, opening.render)
+    })
   } else if (local() && game.turn !== seat) {
     handoff()
   } else if (!local() && game.turn === 1) {
@@ -652,7 +665,15 @@ function submit(action, drop) {
     },
   )
 }
-function fresh(goal, nextMode = mode, index = 0) {
+function fresh(goal, nextMode = mode, index = 0, level = difficulty) {
+  if (nextMode === 'training') return startGame(dealLesson(index), nextMode, index)
+  firstService({ duo: nextMode === 'duo', reduced, cue }, (server) => {
+    difficulty = level
+    savePrefs()
+    startGame(newGame(goal, false, server), nextMode, 0)
+  })
+}
+function startGame(next, nextMode, index) {
   finishReview()
   waiting = null
   cancelAnimationFrame(raf)
@@ -662,7 +683,7 @@ function fresh(goal, nextMode = mode, index = 0) {
   lesson = index
   seat = 0
   player = local() ? ['Joueur 1', 'Joueur 2'] : ['Vous', 'Ordinateur']
-  game = training() ? dealLesson(lesson) : newGame(goal)
+  game = next
   timer = matchClock()
   showStage()
   if (training()) return lessonBrief()
@@ -964,7 +985,7 @@ function rules() {
   add('summary', 'Service et pioche', rally)
   add(
     'p',
-    'Le gagnant de l’échange sert. Le service part à droite si son score est pair, à gauche s’il est impair. Les quatre cartes de service ont leur propre pioche.',
+    'Avant le match, choisissez la face violette ou orange du jeton. En duel, le joueur 1 choisit. Si la face choisie apparaît, vous servez, sinon votre adversaire sert. Le service est automatique. Ensuite, le gagnant de l’échange sert. Le service part à droite si son score est pair, à gauche s’il est impair. Les quatre cartes de service ont leur propre pioche.',
     rally,
   )
   add(
@@ -1002,11 +1023,7 @@ function toggle(text, state, change, parent = content) {
 function matchSetup(kind) {
   if (kind !== 'solo') return (goal) => fresh(goal, kind)
   const selected = difficultyPicker(content, difficulty)
-  return (goal) => {
-    difficulty = selected()
-    savePrefs()
-    fresh(goal, kind)
-  }
+  return (goal) => fresh(goal, kind, 0, selected())
 }
 function formats(complete = false) {
   panel('formats', 'Nouvelle partie')
@@ -1255,7 +1272,7 @@ function startMode(kind) {
     add('span', n + ' points', pick)
   }
   if (kind === 'solo')
-    add('p', 'L’ordinateur sert en premier. Deux points d’écart pour gagner, sauf à 29–29.').className =
+    add('p', 'Premier service au tirage au sort. Deux points d’écart pour gagner, sauf à 29–29.').className =
       'hint'
   if (suspended) add('p', 'Un nouveau match remplacera la partie en pause.').className = 'hint'
 }

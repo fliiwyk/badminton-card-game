@@ -165,7 +165,11 @@ export function mount() {
    <rect x="-539" y="-219" width="1078" height="452" fill="url(#lines)"/>
    <rect x="-560" y="-238" width="1120" height="490" rx="6" fill="url(#flood)"/>
    <rect x="-560" y="-238" width="1120" height="490" fill="url(#weave)" opacity=".57"/>
-   <rect class="matchShade" x="-564" y="-241" width="1128" height="496" rx="8" fill="url(#matchLight)"/>`,
+   <rect class="matchShade" x="-564" y="-241" width="1128" height="496" rx="8" fill="url(#matchLight)"/>
+   <g class="endLights">
+     <use href="#endLight" x="-567" y="7" color="#bd8aff"/>
+     <use href="#endLight" transform="translate(567 7) scale(-1 1)" color="#ff9d55"/>
+   </g>`,
   )
   court.nextElementSibling.firstElementChild.setAttribute('stroke', '#def9e9')
   court.nextElementSibling.firstElementChild.setAttribute('stroke-width', 4.4)

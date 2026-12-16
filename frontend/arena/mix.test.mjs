@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { hallLevel, joinCourtsideLoop, joinHallLoop, liftStroke, musicLevel } from './mix.js'
+import { fillToken, hallLevel, joinCourtsideLoop, joinHallLoop, liftStroke, musicLevel } from './mix.js'
 
 // Measure the string contact and its first reflections over a fixed 100 ms.
 function contact(name) {
@@ -94,5 +94,18 @@ test('Le gymnase boucle sur 22 secondes sans silence entre les deux raccords', (
       assert.equal(data[end * sampleRate - 1], data[start * sampleRate])
       assert.ok(Math.abs(data[end * sampleRate - 1]) > 0.01)
     }
+  }
+})
+
+test('Le métal du jeton résonne en vol et s’amortit à la réception', () => {
+  for (const rate of [44100, 48000]) {
+    const tone = (flip) => {
+      const samples = new Float32Array(Math.round(rate * (flip ? 0.47 : 0.14)))
+      fillToken(samples, rate, flip)
+      assert.ok(samples.every((v) => Math.abs(v) < 1))
+      assert.ok(Math.abs(samples.at(-1)) < 0.001)
+      return samples.slice(rate / 10).reduce((sum, v) => sum + v * v, 0)
+    }
+    assert.ok(tone(true) > 100 * tone(false))
   }
 })
