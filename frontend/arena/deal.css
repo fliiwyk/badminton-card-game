@@ -34,11 +34,11 @@
   position: absolute;
   inset: 0;
   border-radius: 21px;
-  transform: translateZ(1.25px);
+  transform: translateZ(3px);
   box-shadow: 0 13px 22px -4px #05001973;
 }
 .dealPaper > div + div {
-  transform: rotateY(180deg) translateZ(1.25px);
+  transform: rotateY(180deg) translateZ(3px);
 }
 .dealPaper.faceUp > div:first-child,
 .dealPaper:not(.faceUp) > div + div {
@@ -64,23 +64,24 @@
 }
 .dealPaper > i {
   position: absolute;
-  width: 2.5px;
+  width: 6px;
   height: 478px;
   top: 21px;
-  left: -1.25px;
-  background: #d7cdf8;
+  left: -3px;
+  background: linear-gradient(90deg, #f8f6ff, #d6c9f8 32%, #6748a2 36% 63%, #c2b5e5 68%, #fff);
   transform: rotateY(90deg);
 }
 .dealPaper > i:nth-of-type(2) {
-  left: 358.75px;
+  left: 357px;
 }
 .dealPaper > i:nth-of-type(n + 3) {
   width: 318px;
-  height: 2.5px;
-  top: -1.25px;
+  height: 6px;
+  top: -3px;
   left: 21px;
   transform: rotateX(90deg);
+  background: linear-gradient(#fff, #d6c9f8 32%, #6748a2 36% 63%, #c2b5e5 68%, #f8f6ff);
 }
-.dealPaper > i:last-child {
-  top: 518.75px;
+#deal .dealPaper > i:last-child {
+  top: 517px;
 }

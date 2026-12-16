@@ -31,7 +31,7 @@ function readMarks(serviceId) {
 
 // The screen printer is the same one as in the game. Both sides of a
 // concealed card carry the club back, so no viewing angle can leak a face.
-function sheet(mark) {
+export function sheet(mark) {
   const paper = document.createElement('div')
   paper.className = 'dealPaper'
   paper.dataset.slot = mark.kind
@@ -40,7 +40,8 @@ function sheet(mark) {
   // Keep the vector print and its shadow still. Only the two light layers
   // change so WebKit can reuse the same pixels as each sheet rotates.
   const side = (art) => '<div>' + art + '<span class="foil"></span><span class="tint"></span></div>'
-  paper.innerHTML = side(back) + side(face) + '<i></i><i></i><i></i><i></i>'
+  const edges = mark.kind === 'moving' ? 2 : 4
+  paper.innerHTML = side(back) + side(face) + '<i></i>'.repeat(edges)
   return {
     paper,
     foil: paper.querySelectorAll('.foil'),

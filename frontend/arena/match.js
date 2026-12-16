@@ -1,4 +1,6 @@
 import { cardName, nameOf } from '../gymnase/artwork'
+import { createCardStage } from './card-stage'
+import { contact } from './paper'
 import { startDeal } from './deal'
 import { setBanner, setResult } from './interval'
 import { prepareReview, startReview } from './review'
@@ -15,7 +17,7 @@ import { createCourt } from './court'
 import { bindDrag } from './drag'
 import { directShot, isThirdDraw, lastDrawFrame, lastDrawMs, reviewChoices } from './exchange'
 import { shot } from './strokes'
-import { createCardTable } from '../gymnase/card-motion'
+import { createCardTable, pairDelay } from '../gymnase/card-motion'
 import {
   canChallenge,
   cards,
@@ -49,7 +51,8 @@ import './result.css'
 const $ = (id) => document.getElementById(id)
 mount()
 const court = createCourt()
-const table = createCardTable()
+const cardStage = createCardStage()
+const table = createCardTable(cardStage)
 const modal = $('modal'),
   stage = $('stage'),
   hand = $('hand'),
@@ -109,6 +112,8 @@ const cue = (kind, motion) => {
 const pose = (id, str) => $(id).setAttribute('transform', str)
 
 const drag = bindDrag({
+  cardSprite: cardStage.sprite,
+  reduced: () => reduced,
   hand,
   court: $('courtBounds'),
   ready: () => isHuman() && !modal.open,
@@ -133,7 +138,6 @@ function layout() {
   const viewBox = [start, 0, boardWidth, baseHeight].join(' ')
   stage.classList.toggle('compact', narrow)
   $('board').setAttribute('viewBox', viewBox)
-  $('cardMotion').setAttribute('viewBox', viewBox)
 
   // Keep the opponent in the scoreboard band on desktop. The court is a
   // single uniform transform, shared by the lines, targets and 3D shuttle.
@@ -597,14 +601,16 @@ function submit(action, drop) {
   const travel = opponent ? 410 : drop ? 365 : 540
   const ms = replayCard ? 600 : travel + (game.top.winPoint ? 110 : 0)
   const place = table.place(game.top, source, remaining, opponent, drop)
-  let placed = false
+  const firstContact = (1 - pairDelay) * contact
+  const contacts = game.top.winPoint ? [firstContact, pairDelay + firstContact] : [contact]
+  let placed = 0
   moveCards(
     ms,
     (t) => {
       place(t)
-      if (t >= (replayCard ? 0.89 : 0.8) && !placed) {
-        placed = true
-        cue('place')
+      if (placed < contacts.length && t >= contacts[placed]) {
+        placed++
+        cue('place', { rate: placed === 1 && contacts.length === 2 ? 1.16 : 1 })
       }
     },
     () => {

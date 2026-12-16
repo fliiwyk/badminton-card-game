@@ -1,0 +1,58 @@
+#cardMotion {
+  overflow: hidden;
+}
+.slidingCard,
+.cardCast {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 360px;
+  height: 520px;
+  margin: -260px 0 0 -180px;
+  border-radius: 21px;
+  will-change: transform;
+}
+.slidingCard {
+  box-shadow: 0 11px 16px #02011191;
+}
+.slidingCard svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cardCast {
+  background: #07051c;
+  box-shadow: 0 0 22px 6px #07051c;
+  will-change: transform, opacity;
+}
+#cardMotion .dealPaper {
+  isolation: isolate;
+  transform-style: flat;
+  will-change: auto;
+}
+#cardMotion .dealPaper > i {
+  left: 177px;
+  will-change: transform;
+}
+#cardMotion .dealPaper > i + i {
+  width: 318px;
+  height: 6px;
+  top: 257px;
+  left: 21px;
+  background: linear-gradient(#fff, #d6c9f8 32%, #6748a2 36% 63%, #c2b5e5 68%, #f8f6ff);
+}
+#cardMotion .dealPaper > div {
+  z-index: 1;
+  will-change: transform;
+  overflow: hidden;
+  box-shadow: none;
+}
+#cardMotion .foil {
+  inset: 0 -64%;
+  border-radius: 0;
+  background: linear-gradient(
+    117deg, transparent 34%, #b1caff35 42%, #ffffffa8 47%, #fff8f88c 50%,
+    transparent 58%, #dcd9ff59 60%, transparent 62%
+  );
+  will-change: transform, opacity;
+}

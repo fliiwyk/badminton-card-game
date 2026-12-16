@@ -1,8 +1,6 @@
-import { cardSprite } from '../gymnase/card-motion'
-
 // Use the same SVG coordinates as the hand and the placement animation.
 // Pointer capture keeps a swipe on its original card, even over the deck.
-export function bindDrag({ hand, court, ready, preview, drop }) {
+export function bindDrag({ hand, court, ready, preview, drop, cardSprite, reduced }) {
   const board = hand.ownerSVGElement
   const layer = document.getElementById('cardMotion')
   let press = null
@@ -21,13 +19,16 @@ export function bindDrag({ hand, court, ready, preview, drop }) {
     const position = new DOMPoint(x, y).matrixTransform(press.inverse)
     const { left, right, top, bottom } = press.bounds
     const over = x >= left && x <= right && y >= top && y <= bottom
+    const flat = reduced()
     press.pose = {
       x: position.x + press.dx,
       y: position.y + press.dy,
       scale: press.scale,
       angle: over ? -3 : 0,
+      pitch: flat ? 0 : -9,
+      yaw: flat ? 0 : 13 * Math.tanh((x - press.x) / 95),
     }
-    press.paint(press.pose, 1)
+    press.paint(press.pose, flat ? 0 : 1)
     if (press.over !== over) {
       press.over = over
       board.classList.toggle('overCourt', over)

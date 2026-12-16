@@ -70,6 +70,12 @@ Le lob permet de renvoyer un service court depuis le bon mi-court. Après un Jok
 
 La troisième pioche de secours marque un temps d’arrêt au-dessus du terrain. Après un battement de cœur, votre carte se retourne en 0,90 s et reste visible de face pendant 0,32 s avant de rejoindre la main. La séquence dure 2,16 s au total. Celle de l’ordinateur reste face cachée. Le score reste inchangé à l’écran jusqu’à la fin de la pioche. Les deux premières pioches et les cartes de remplacement gardent leur rythme habituel. Le mode « Réduire les animations » supprime cette attente.
 
+## Cartes en mouvement
+
+La pose dure 540 ms depuis la main, 365 ms après un glisser et 410 ms pour l’ordinateur. Une combinaison ajoute 110 ms. Le premier coin touche la pile à 79 % du mouvement de chaque carte. La carte finit de basculer puis le volant part. Les cartes de ralenti conservent leur pose de 600 ms. La dernière pioche garde son retournement lent.
+
+Dans `paper.js`, une rotation Three.js oriente le recto, le verso et les tranches. La projection de chaque surface évite que WebKit aplatisse les bords. Dans `card-stage.js`, seules les cartes en déplacement sont isolées du plateau. Les impressions SVG restent fixes et le jeu anime les transformations et l’opacité avec la même horloge que le volant. Le jeu libère les calques à la fin de chaque mouvement.
+
 ## Frappes et son
 
 La boucle instrumentale **Courtside Cards** démarre à la première interaction avec le son activé. Dans **Réglages** ou **Temps mort**, « Son du jeu » coupe tout et « Musique d’ambiance » permet de couper uniquement la musique. Le curseur règle le volume de la musique, initialement à 45 %. Le jeu mémorise le dernier niveau non nul. La musique baisse pendant les frappes et s’efface complètement pendant le ralenti. Elle se coupe lorsque l’onglet est masqué.

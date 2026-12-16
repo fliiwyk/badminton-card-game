@@ -82,8 +82,9 @@ function finishCard(id) {
   const shine = '<rect width="360" height="514" rx="20" fill="url(#varnish)" opacity=".37"/>'
   group(
     node,
-    `<rect y="6" width="360" height="514" rx="20" fill="#24354b"/>
-   <rect y="3" width="360" height="514" rx="20" fill="#a2afc6"/>
+    `<rect y="6" width="360" height="514" rx="20" fill="#716492"/>
+   <rect y="4" width="360" height="514" rx="20" fill="#392754"/>
+   <rect y="2.5" width="360" height="514" rx="20" fill="url(#foilLine)"/>
    <rect width="360" height="514" rx="20" fill="url(#${style})"/>
    <rect x="3" y="3" width="354" height="508" rx="18" stroke="url(#foilLine)" stroke-width="4" stroke-opacity=".95" fill="none"/>
    <path d="M11 45V28Q11 11 28 11H110M350 468V488Q350 505 331 505H249" fill="none" stroke="#fff" stroke-opacity=".52" stroke-width="2"/>
@@ -109,7 +110,7 @@ export function mount() {
   group($('cardBack'), '<use href="#newBack"/>')
   group(
     $('crease'),
-    '<rect x="-104" y="-150" width="208" height="300" rx="13" fill="#93b9bd" stroke="#203745" stroke-width="2.4"/>',
+    '<rect x="-104" y="-150" width="208" height="300" rx="13" fill="url(#foilLine)" stroke="#372856" stroke-width="2"/>',
   )
   group(
     $('mark'),
