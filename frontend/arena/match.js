@@ -77,7 +77,6 @@ let player = ['Vous', 'Ordinateur'],
   suspended = false
 const tour = careerProgress(() => localStorage)
 const career = () => mode === 'career'
-let mapCareer = false
 let round = 0
 const storage = () => localStorage
 let saved = readMatch(storage)
@@ -732,9 +731,10 @@ function applyMove(action, next) {
     },
   )
 }
-function fresh(goal, nextMode = mode, index = 0, level = difficulty) {
+function fresh(goal, nextMode = mode, index = 0, level = difficulty, closeMap) {
   if (nextMode === 'training') return startGame(dealLesson(index), nextMode, index)
   firstService({ duo: nextMode === 'duo', reduced, cue }, (server) => {
+    closeMap?.()
     if (nextMode === 'career') round = index
     else {
       difficulty = level
@@ -945,8 +945,7 @@ function showPoint(animate = false) {
   let next
   const road = () => {
     menu(false)
-    if (mapCareer) worldMap()
-    else careerMenu()
+    worldMap()
   }
   if (!endSet) {
     if (!over) next = button('Échange suivant', proceed)
@@ -1414,97 +1413,70 @@ function resume() {
   else resumeClock()
   syncMatch()
 }
-function soloModes(touring) {
-  const tabs = add('div', '')
-  tabs.className = 'soloModes'
-  const free = button(
-    'Match libre',
-    () => {
-      if (touring) startMode('solo')
-    },
-    'sub',
-    tabs,
-  )
-  const journey = button(
-    'Carrière',
-    () => {
-      if (!touring) careerMenu()
-    },
-    'sub',
-    tabs,
-  )
-  free.setAttribute('aria-pressed', String(!touring))
-  journey.setAttribute('aria-pressed', String(touring))
+function soloMenu() {
+  panel('solo', 'Jouer en solo')
+  const { records, persistent } = tour.read()
+  const progress =
+    records.length === 0
+      ? 'De Pamiers au Mondial'
+      : records.length === circuit.length
+        ? 'Champion du monde'
+        : records.length + ' / ' + circuit.length + ' titres remportés'
+  function choice(name, detail, action) {
+    const pick = button('', action, 'soloChoice')
+    pick.setAttribute('aria-label', name)
+    const art = add('span', '', pick)
+    art.className = 'soloArt'
+    art.setAttribute('aria-hidden', 'true')
+    const copy = add('span', '', pick)
+    add('strong', name, copy)
+    add('small', detail, copy)
+    add('i', '', pick).innerHTML = icon('next')
+    return art
+  }
+  const careerArt = choice('Mode carrière', progress, () => worldMap())
+  const cup = add('img', '', careerArt)
+  cup.src = trophy
+  cup.alt = ''
+  const computerArt = choice('Jouer contre l’ordinateur', 'Niveau et format au choix', () => startMode('solo'))
+  computerArt.innerHTML = `
+    <svg viewBox="0 0 96 84" fill="none">
+      <path d="M37 69h22l3 9H34Z" fill="#8478ad"/>
+      <rect x="25" y="77" width="46" height="4" rx="2" fill="#d2c8f7"/>
+      <rect x="2" y="5" width="92" height="65" rx="7" fill="#443659" stroke="#afa8da" stroke-width="2"/>
+      <rect x="6" y="9" width="84" height="54" rx="4" fill="#161428"/>
+      <path d="M11 13h74v46H11z" fill="#169879"/>
+      <path d="M14 16h68v40H14zM14 20h68M14 52h68M36 16v40m24 0V16M14 36h22m24 0h22" stroke="#ebfffa" stroke-width="1.5"/>
+      <path d="M48 13v46" stroke="#15372f" stroke-width="3"/>
+      <path d="M48 13v46" stroke="white" stroke-dasharray="3 2" stroke-width="2"/>
+      <path d="m22 46 37-16" stroke="#ff977f" stroke-width="3" stroke-dasharray="4 3"/>
+      <use href="#nacre" transform="translate(66 27) rotate(67) scale(.27)"/>
+      <circle cx="48" cy="66" r="1.4" fill="white"/>
+    </svg>`
+  if (!persistent) add('p', 'Progression conservée dans cet onglet uniquement.').className = 'hint'
 }
 function worldMap(city = -1) {
   closePanel(false)
   openTour({
     records: tour.read().records,
-    back: careerMenu,
-    play: (i) => {
-      careerMenu()
-      playRound(i, true)
-    },
+    back: soloMenu,
+    play: playRound,
     reduced,
     city,
     hasSave: Boolean(suspended || saved),
   })
 }
-function playRound(index, fromMap = false) {
-  mapCareer = fromMap
+function playRound(index, closeMap) {
   if (index > tour.read().records.length || !circuit[index]) return
-  fresh(circuit[index].goal, 'career', index)
-}
-function careerMenu() {
-  panel('career', 'Jouer en solo')
-  soloModes(true)
-  const { records, persistent } = tour.read()
-  const complete = records.length === circuit.length
-  const header = button('', () => worldMap(), 'careerHeader')
-  add('strong', complete ? 'Champion du monde' : 'De Pamiers au Mondial', header)
-  add('small', records.length + ' / ' + circuit.length + ' étapes remportées', header)
-  const cup = add('img', '', header)
-  cup.src = trophy
-  cup.alt = ''
-  const visit = add('span', '', header)
-  visit.className = 'visit'
-  visit.innerHTML = icon('online') + ' Explorer la carte 3D ' + icon('next')
-  const route = add('div', '')
-  route.className = 'careerRoute'
-  for (const [i, event] of circuit.entries()) {
-    const done = i < records.length
-    const pick = button('', () => playRound(i), done ? 'complete' : '', route)
-    if (i === records.length) pick.setAttribute('aria-current', 'step')
-    pick.disabled = i > records.length
-    add('i', done ? '✓' : String(i + 1), pick)
-    const title = add('b', event.title, pick)
-    add('small', levels[event.level].name + ' · ' + event.goal + ' points', title)
-    const status = add('span', '', pick)
-    if (done) status.textContent = '2 – ' + records[i]
-    else status.innerHTML = icon(pick.disabled ? 'lock' : 'next')
-  }
-  add(
-    'p',
-    complete
-      ? 'Tous les titres sont à vous. Rejouez le tournoi de votre choix.'
-      : 'Gagnez deux sets pour débloquer l’étape suivante.',
-  ).className = 'hint'
-  add(
-    'p',
-    persistent
-      ? 'Progression enregistrée sur cet appareil.'
-      : 'Progression conservée dans cet onglet uniquement.',
-  ).className = 'hint'
-  if (suspended || saved) add('p', 'Un nouveau match remplacera la partie en pause.').className = 'hint'
+  fresh(circuit[index].goal, 'career', index, difficulty, closeMap)
 }
 function startMode(kind) {
-  panel('start', kind === 'solo' ? 'Jouer en solo' : 'Duel local')
+  panel('start', kind === 'solo' ? 'Match libre' : 'Duel local')
   if (kind === 'duo')
     add(
       'p',
       'Joueur 1 à gauche, joueur 2 à droite. Passez-vous l’écran entre les tours, les mains seront masquées.',
     )
-  if (kind === 'solo') soloModes(false)
   const start = matchSetup(kind)
   add('strong', 'Deux sets gagnants').className = 'modeNote'
   for (const [i, n] of matchFormats.entries()) {
@@ -1517,6 +1489,7 @@ function startMode(kind) {
     add('p', 'Premier service au tirage au sort. Deux points d’écart pour gagner, sauf à 29–29.').className =
       'hint'
   if (suspended || saved) add('p', 'Un nouveau match remplacera la partie en pause.').className = 'hint'
+  if (kind === 'solo') button('Retour', soloMenu, 'sub soloBack')
 }
 function handoff(service = false, scores = game.scores) {
   seat = game.turn
@@ -1564,7 +1537,10 @@ function lessonResult(ok) {
   add('p', ok ? lessons[lesson].answer : lessons[lesson].task)
   if (!ok) button('Réessayer', () => fresh(5, mode, lesson))
   else if (lesson < 2) button('Défi suivant', () => fresh(5, mode, lesson + 1))
-  else button('Jouer en solo', () => fresh(matchFormats[0], 'solo'))
+  else button('Jouer en solo', () => {
+    menu(false)
+    soloMenu()
+  })
   button('Menu principal', () => menu(false), 'sub')
 }
 
@@ -1601,7 +1577,7 @@ const club = onlineClub({
     menu(false)
   },
 })
-$('solo').onclick = () => startMode('solo')
+$('solo').onclick = soloMenu
 $('duo').onclick = () => startMode('duo')
 $('training').onclick = challengeMenu
 $('collection').onclick = () => gallery(13)

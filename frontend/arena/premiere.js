@@ -119,7 +119,7 @@ export function premiere({ gift = null, audible, manual = false, onGesture, onPl
   } else if (!manual) {
     start.classList.add('arenaCover')
     start.style.backgroundImage = 'url("' + cover + '")'
-    launch.innerHTML = icon('play') + 'Entrer dans l’arène'
+    launch.innerHTML = icon('play') + 'Jouer'
   }
   // The same gesture authorizes the film and the Web Audio context on Safari.
   if (onGesture) screen.addEventListener('click', onGesture, { capture: true, once: true })

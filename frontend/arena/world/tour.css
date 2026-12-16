@@ -609,28 +609,6 @@
     padding: 9px 10px;
   }
 }
-#modal #content button.careerHeader {
-  display: grid;
-  cursor: pointer;
-  width: 100%;
-}
-#modal #content .careerHeader .visit {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: white;
-  font:
-    620 15px Outfit,
-    sans-serif;
-  margin-top: 8px;
-}
-#modal #content .careerHeader .visit svg {
-  width: 17px;
-  height: 17px;
-}
-#modal .careerHeader img {
-  grid-area: 1/2/4;
-}
 #tour .worldPin span {
   transform: translateX(var(--pin-offset, 0));
 }
@@ -661,17 +639,6 @@
 }
 #tour:focus {
   outline: 0;
-}
-#modal #content button.careerHeader {
-  padding: 14px 14px 14px 18px;
-  text-align: left;
-  border: var(--metal);
-}
-#modal #content button.careerHeader:hover {
-  border-color: var(--lilac);
-}
-#modal #content button.careerHeader .visit {
-  margin-top: 12px;
 }
 #tour button.tourPlay[data-confirmed] {
   flex-shrink: 1;

@@ -12,7 +12,7 @@ export function openTour({ records, back, play, reduced, city = -1, hasSave = fa
   dialog.innerHTML = `
  <div class="tourGrid">
  <div class="tourTop">
-  <button class="tourReturn">${icon('next')} Carrière</button>
+  <button class="tourReturn">${icon('next')} Solo</button>
   <div class="tourView" role="group" aria-label="Vue de la carte">
    <button>${icon('online')}Monde</button><button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"><path d="M2 21H22M4 20V10L9 5L14 10V20M14 13L20 9V20M8 21V15H11V21M9 10V12"/></svg>Ville</button>
   </div>
@@ -138,8 +138,8 @@ export function openTour({ records, back, play, reduced, city = -1, hasSave = fa
       cta.textContent = 'Remplacer la partie ?'
       return
     }
-    close()
-    play(selected)
+    // Keep the map and its selection if the player cancels the toss.
+    play(selected, close)
   }
   document.body.append(dialog)
   dialog.showModal()

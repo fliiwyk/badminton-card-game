@@ -21,7 +21,7 @@ La version web charge les ressources séparément avec des noms de fichiers vers
 
 ## Ouvertures
 
-Le [générique Premier vol](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#intro) est proposé une fois par onglet avant le menu. **Entrer dans l’arène** lance les 7,7 secondes du film avec son thème original. Le jeu prépare **Courtside Cards** pendant la projection et lance cette musique au menu, puis garde la même boucle en partie. **Passer** ou Échap mène directement au menu. **Réglages → Revoir la cinématique** relance le film avec les préférences audio du jeu. Les invitations, les liens vers la carte, la reprise et le mode « Réduire les animations » évitent le générique à l’ouverture.
+Le [générique Premier vol](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#intro) est proposé une fois par onglet avant le menu. **Jouer** lance les 7,7 secondes du film avec son thème original. Le jeu prépare **Courtside Cards** pendant la projection et lance cette musique au menu, puis garde la même boucle en partie. **Passer** ou Échap mène directement au menu. **Réglages → Revoir la cinématique** relance le film avec les préférences audio du jeu. Les invitations, les liens vers la carte, la reprise et le mode « Réduire les animations » évitent le générique à l’ouverture.
 
 L’édition cadeau propose son propre film à la place du générique public. Le bouton de l’enveloppe sur l’accueil le rejoue. Avec les animations réduites, le jeu passe directement au menu ou présente la lettre statique. Le [dossier de réalisation](../cinema/README.md) décrit le rendu et la personnalisation hors ligne.
 
@@ -37,14 +37,14 @@ Ouvrir [Jouer en ligne](https://badmintoncard-arena.companionablesunflower16.cha
 
 ## Modes locaux
 
-- **Jouer en solo** lance un match en deux sets gagnants de 7, 15 ou 21 points contre l’ordinateur. La distribution est aléatoire.
-- **Jouer en solo → Carrière** donne accès aux cinq étapes définies dans `career.js`. Pamiers, la coupe régionale, le championnat national, l’Open international et le championnat du monde se jouent en deux sets gagnants. Les adversaires passent du niveau débutant au niveau expert et les sets de 7 à 21 points. Seule la première victoire sur chaque étape est enregistrée, dans `badminton-career-v1` sur cet appareil.
+- **Jouer en solo → Jouer contre l’ordinateur** permet de choisir le niveau et de lancer un match en deux sets gagnants de 7, 15 ou 21 points. La distribution est aléatoire.
+- **Jouer en solo → Mode carrière** ouvre la carte du monde et donne accès aux cinq étapes définies dans `career.js`. Pamiers, la coupe régionale, le championnat national, l’Open international et le championnat du monde se jouent en deux sets gagnants. Les adversaires passent du niveau débutant au niveau expert et les sets de 7 à 21 points. Seule la première victoire sur chaque étape est enregistrée, dans `badminton-career-v1` sur cet appareil.
 - **Duel local** fait jouer deux personnes à tour de rôle sur un seul appareil. Le joueur 1 a le camp gauche et le joueur 2 le camp droit. Après un changement de joueur, les deux mains sont masquées. Le nouveau joueur choisit « Voir ma main » pour retrouver ses cartes en bas de l’écran. Le haut montre uniquement les dos de la main adverse.
 - **Entraînement** propose trois exercices avec des distributions préparées à partir des 53 cartes. Chaque défi se termine après une tentative. Le moteur valide l’action suivant les [mêmes règles](../../REGLES.md) qu’en match. Les défis abordent l’amorti, le slice accompagné de Point gagnant et la réponse avec Challenge OUT.
 
 ## Carte du monde
 
-Depuis **Jouer en solo → Carrière**, choisir **Explorer la carte 3D**. Le [globe](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#monde) et la liste utilisent les mêmes victoires. Les cinq villes se visitent dès le départ. Gagner le tournoi d’une ville donne accès au match suivant.
+Le **Mode carrière** ouvre directement la carte sur la prochaine étape à gagner. Le [globe](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#monde) et la liste utilisent les mêmes victoires. Les cinq villes se visitent dès le départ. Gagner le tournoi d’une ville donne accès au match suivant.
 
 Choisir une étape puis **Ville** ou toucher son repère sur le globe. En vue **Ville**, changer d’étape affiche la nouvelle maquette. La barre d’adresse permet de partager la visite sur le Web. Les liens ne modifient ni les titres ni le match en pause.
 
@@ -56,7 +56,7 @@ Choisir une étape puis **Ville** ou toucher son repère sur le globe. En vue **
 | [Kuala Lumpur](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#kuala-lumpur) | Tours Petronas, passerelle, parc et tribunes |
 | [Tokyo](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#tokyo) | Pagode, cerisiers, train et mont Fuji |
 
-Faire glisser la carte pour la tourner. Utiliser la molette, deux doigts ou les commandes + et − pour zoomer. Les flèches du clavier fonctionnent quand la carte a le focus. **Carrière** revient à la liste, qui reste accessible sur les appareils sans 3D.
+Faire glisser la carte pour la tourner. Utiliser la molette, deux doigts ou les commandes + et − pour zoomer. Les flèches du clavier fonctionnent quand la carte a le focus. **Solo** revient au choix du mode. Annuler le tirage au sort conserve la ville choisie. La liste des étapes reste accessible sur les appareils sans 3D.
 
 Les maquettes interprètent librement les lieux, les distances et les proportions. Pamiers s’inspire du [patrimoine de la ville](https://www.ville-pamiers.fr/mes-demarches-administratives/urbanisme/patrimoine/). Les courts sont imaginaires. Le jeu construit uniquement la ville visitée et libère sa géométrie au changement de vue. Les contours terrestres de `world/land.json` proviennent des [polygones terrestres à 1:110 millions](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson) de [Natural Earth, domaine public](https://www.naturalearthdata.com/about/terms-of-use/).
 
