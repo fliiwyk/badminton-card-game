@@ -31,10 +31,17 @@
  </g>
 </defs>
 <g id="bc-logo" transform="translate(49 61) rotate(-3.9) skewX(-12) scale(.955 1)">
- <g fill="#160e26" stroke="#160e26" stroke-width="14" stroke-linejoin="round" transform="translate(0 6)"><use href="#bc-top"/><use href="#bc-card"/></g>
- <g transform="translate(0 5)" fill="#7d7199"><use href="#bc-top"/></g>
- <use href="#bc-top" fill="url(#bc-silver)"/>
- <use href="#bc-card" fill="#4b249b" y="6"/>
- <use href="#bc-card" fill="url(#bc-violet)"/>
- <use href="#bc-crest" transform="translate(117 189) skewX(12) rotate(5) scale(.94)"/>
+ <g class="brandTop">
+  <use href="#bc-top" fill="#160e26" stroke="#160e26" stroke-width="14" stroke-linejoin="round" y="6"/>
+  <use href="#bc-top" fill="#7d7199" y="5"/>
+  <use href="#bc-top" fill="url(#bc-silver)"/>
+ </g>
+ <g class="brandBase">
+  <use href="#bc-card" fill="#160e26" stroke="#160e26" stroke-width="14" stroke-linejoin="round" y="6"/>
+  <use href="#bc-card" fill="#4b249b" y="6"/>
+  <use href="#bc-card" fill="url(#bc-violet)"/>
+ </g>
+ <g class="brandBird">
+  <use href="#bc-crest" transform="translate(117 189) skewX(12) rotate(5) scale(.94)"/>
+ </g>
 </g></svg>

@@ -38,6 +38,7 @@ import { printOrder } from '../src/game/printed'
 import { effects, family, label, shotName } from '../src/game/labels'
 import { replies } from '../../backend/src/data/replies'
 import { chime, mute, unlock } from './sounds'
+import { setHall } from './hall'
 import { matchMusic, reviewMusic, setMusic } from './soundtrack'
 import credits from './media/sounds/credits.txt?raw'
 import notices from '../src/NOTICE.txt?raw'
@@ -78,20 +79,26 @@ function readPrefs() {
 }
 function savePrefs() {
   document.body.classList.toggle('still', reduced)
+  if (reduced) home.classList.remove('welcome')
   try {
     localStorage.setItem(
       'badminton-options',
-      JSON.stringify({ sound, music, musicVolume, quick, reduced, difficulty }),
+      JSON.stringify({ sound, music, musicVolume, ambience, ambienceVolume, quick, reduced, difficulty }),
     )
   } catch {
     /* File storage can be disabled. */
   }
 }
+function savedVolume(value, fallback) {
+  return Number.isFinite(value) ? Math.max(1, Math.min(100, value)) : fallback
+}
 let game = newGame(7, true),
   difficulty = Object.hasOwn(levels, prefs.difficulty) ? prefs.difficulty : 'intermediate',
   sound = prefs.sound ?? true,
   music = prefs.music ?? true,
-  musicVolume = Number.isFinite(prefs.musicVolume) ? Math.max(1, Math.min(100, prefs.musicVolume)) : 45,
+  musicVolume = savedVolume(prefs.musicVolume, 45),
+  ambience = prefs.ambience ?? true,
+  ambienceVolume = savedVolume(prefs.ambienceVolume, 20),
   quick = prefs.quick ?? true,
   reduced = prefs.reduced ?? matchMedia('(prefers-reduced-motion: reduce)').matches
 let phase = 'waiting',
@@ -356,7 +363,28 @@ function highlight() {
     )
   }
 }
+let hallPreview
+function syncHall() {
+  const panelOpen = modal.open && !['card', 'bonus'].includes(modal.dataset.view)
+  const reviewing = ['calledOut', 'serveOut'].includes(game.top.move)
+  const onCourt =
+    !inMenu &&
+    !training() &&
+    !panelOpen &&
+    !reviewing &&
+    !['opening', 'waiting', 'handoff', 'challenge'].includes(phase) &&
+    !stage.classList.contains('lastDraw')
+  const audible = sound && ambience && !document.hidden && (onCourt || hallPreview)
+  const finish = phase === 'point' && ['set', 'over'].includes(game.phase)
+  setHall(audible ? ambienceVolume : 0, onCourt && finish ? game.phase : 'play')
+}
+function stopHallPreview() {
+  clearTimeout(hallPreview)
+  hallPreview = null
+}
 function syncMatch() {
+  stopHallPreview()
+  syncHall()
   const playing =
     !inMenu &&
     !training() &&
@@ -511,6 +539,7 @@ function silenceDraw() {
 }
 function lastDraw(remaining, final, away) {
   stage.classList.add('lastDraw')
+  syncHall()
   message(away ? 'Dernière pioche de l’ordinateur' : 'Dernière pioche')
   const deal = table.deal(remaining, final, away, (start, end, t) =>
     lastDrawFrame(start, end, courtCenter, t, Boolean(away)),
@@ -692,6 +721,8 @@ function panel(view, title, id) {
 function closePanel(resume = true) {
   if (!modal.open) return
   modal.close()
+  stopHallPreview()
+  if (inMenu) syncHall()
   $('pointCards')?.remove()
   modal
     .querySelector('section')
@@ -1086,41 +1117,47 @@ window.addEventListener('keydown', (e) => {
   }
 })
 
-function switches() {
-  toggle('Son du jeu', sound, toggleSound)
+function audioControl(id, label, description, enabled, update) {
   const group = add('div', '')
   group.className = 'musicSetting'
-  const enabled = toggle(
-    'Musique d’ambiance',
-    music,
-    (value) => {
-      music = value
-      syncSound()
-      savePrefs()
-    },
-    group,
-  )
-  enabled.id = 'musicEnabled'
+  const change = (on, level) => {
+    update(on, level)
+    syncSound()
+    savePrefs()
+  }
+  const checkbox = toggle(label, enabled, (on) => change(on), group)
+  checkbox.id = id + 'Enabled'
   const controls = add('div', '', group)
   controls.className = 'musicVolume'
   const slider = add('input', '', controls)
   slider.type = 'range'
-  slider.id = 'musicVolume'
+  slider.id = id + 'Volume'
   slider.min = 0
   slider.max = 100
-  slider.setAttribute('aria-label', 'Volume de la musique')
+  slider.setAttribute('aria-label', description)
   const percent = add('output', '', controls)
-  percent.id = 'musicPercent'
+  percent.id = id + 'Percent'
   percent.setAttribute('for', slider.id)
-  slider.oninput = () => {
-    const level = slider.valueAsNumber
-    if (level > 0) musicVolume = level
-    music = level > 0
-    enabled.checked = music
-    percent.textContent = level + ' %'
-    setMusic(level)
-    savePrefs()
-  }
+  slider.oninput = () => change(slider.valueAsNumber > 0, slider.valueAsNumber)
+}
+function switches() {
+  toggle('Son du jeu', sound, toggleSound)
+  audioControl('music', 'Musique d’ambiance', 'Volume de la musique', music, (on, level) => {
+    music = on
+    if (level) musicVolume = level
+  })
+  audioControl('ambience', 'Ambiance du gymnase', 'Volume du gymnase', ambience, (on, level) => {
+    ambience = on
+    if (level) ambienceVolume = level
+    stopHallPreview()
+    // Hear changes immediately, even from the otherwise quiet main menu.
+    if (on) {
+      hallPreview = setTimeout(() => {
+        stopHallPreview()
+        syncHall()
+      }, 2800)
+    }
+  })
   syncSound()
   toggle('Jouer les coups simples en un clic', quick, (value) => {
     quick = value
@@ -1131,14 +1168,21 @@ function switches() {
     savePrefs()
   })
 }
+function syncControl(id, enabled, volume) {
+  const checkbox = $(id + 'Enabled')
+  if (!checkbox) return
+  const slider = $(id + 'Volume')
+  checkbox.disabled = slider.disabled = !sound
+  checkbox.checked = enabled
+  slider.value = enabled ? volume : 0
+  $(id + 'Percent').textContent = slider.value + ' %'
+}
 function syncSound() {
   setMusic(sound && music ? musicVolume : 0)
-  if ($('musicEnabled')) {
-    $('musicEnabled').disabled = !sound
-    $('musicVolume').disabled = !sound
-    $('musicVolume').value = music ? musicVolume : 0
-    $('musicPercent').textContent = $('musicVolume').value + ' %'
-  }
+  if (!sound) stopHallPreview()
+  syncHall()
+  syncControl('music', music, musicVolume)
+  syncControl('ambience', ambience, ambienceVolume)
   for (const id of ['music', 'audio']) {
     $(id).setAttribute('aria-pressed', String(sound))
     $(id).setAttribute('aria-label', sound ? 'Couper le son' : 'Activer le son')
@@ -1159,6 +1203,7 @@ function toggleSound() {
 function showStage() {
   inMenu = false
   suspended = false
+  home.classList.remove('welcome')
   home.hidden = true
   stage.inert = false
   stage.removeAttribute('aria-hidden')
@@ -1294,6 +1339,7 @@ if (dedication) {
     add('p', note.message)
     button('Découvrir le jeu', () => {
       closePanel()
+      if (!reduced) home.classList.add('welcome')
       cue('win')
       if (!reduced)
         home.animate(
@@ -1318,3 +1364,6 @@ if (dedication) {
   }
   if (!opened) letter.click()
 }
+
+// For the private edition, save the logo entrance until the letter closes.
+if (!modal.open && !reduced) home.classList.add('welcome')

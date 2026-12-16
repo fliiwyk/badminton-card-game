@@ -65,20 +65,20 @@ summary:focus-visible {
 }
 #home::before {
   background: url(./media/gymnase.webp) center 50% / cover no-repeat;
-  filter: saturate(0.67) brightness(0.73) hue-rotate(34deg);
+  filter: saturate(0.72) brightness(0.8) hue-rotate(18deg);
 }
 #home::after {
   background:
-    linear-gradient(to top, #0a0716db, transparent 23%, transparent 77%, #0f091dd1),
+    linear-gradient(to top, #090619d6, transparent 27%, transparent 72%, #100a20c7),
     linear-gradient(
       90deg,
       rgba(12, 8, 24, 0.96),
-      rgba(18, 12, 32, 0.86) 24%,
-      rgba(12, 8, 27, 0.61) 44%,
+      rgba(20, 13, 37, 0.89) 24%,
+      rgba(17, 10, 34, 0.64) 44%,
       rgba(11, 6, 21, 0.15) 76%,
       #100b2250
     ),
-    radial-gradient(ellipse at 70% 44%, #6e35b633, transparent 50%);
+    radial-gradient(ellipse at 68% 32%, #8353c834, transparent 52%);
 }
 #home .topbar {
   margin: 0 auto;
@@ -95,7 +95,7 @@ summary:focus-visible {
 }
 #home .glass,
 #home .action {
-  background: linear-gradient(140deg, #5546698a 0%, #1f1831cc 59%, #312641bb);
+  background: linear-gradient(148deg, #55466987, #231938b8 64%, #372e50a3);
   border: var(--metal);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -166,10 +166,11 @@ h1 {
   margin: 0 0 calc(var(--ui) * 3) -1%;
   filter: drop-shadow(0 7px 12px #01081180);
 }
-h1 img {
+h1 svg {
   display: block;
   width: 100%;
   height: auto;
+  overflow: visible;
 }
 #home .modes {
   display: flex;
@@ -215,7 +216,7 @@ h1 img {
     0 7px 18px #01101b73;
 }
 #home .primary {
-  background: linear-gradient(176deg, #dbc6ff 0%, #9a69ed 8%, #7841d0 59%, #6631bc 100%);
+  background: linear-gradient(174deg, #dfc3ff 0%, #a478f5 9%, #804ad9 57%, #6834bd 100%);
   box-shadow:
     inset 0 2px 0 #fff9,
     inset 0 -3px 0 #57309f77,
@@ -226,7 +227,9 @@ h1 img {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(120deg, transparent 58%, #ffffff23 58.2%, #fff0 79%);
+  background:
+    linear-gradient(115deg, transparent 64%, #ffffff22 64.3%, transparent 83%),
+    linear-gradient(115deg, transparent 80%, #ffffff14 80% 80.4%, transparent 80.6%);
   pointer-events: none;
 }
 #home .primary small {
@@ -279,13 +282,12 @@ h1 img {
 .scene::before {
   content: '';
   position: absolute;
-  bottom: 1%;
-  width: 94%;
-  left: 3%;
-  height: 13%;
-  background: radial-gradient(closest-side, #021523bb, transparent);
-  filter: blur(8px);
-  transform: rotate(-4deg);
+  bottom: 0;
+  width: 90%;
+  left: 5%;
+  height: 12%;
+  background: radial-gradient(closest-side, #020617ed, #080a23ab 48%, transparent);
+  transform: rotate(-3deg);
 }
 .fan {
   position: absolute;
@@ -300,11 +302,11 @@ h1 img {
   overflow: hidden;
   transform-origin: 50% 82%;
   box-shadow:
-    1px 1px 0 #fff9,
-    2px 3px 0 #567896,
-    3px 5px 0 #152c4b,
-    5px 6px 1px #041e32,
-    4px 14px 28px #00102aba;
+    0 1px 0 #f3edff,
+    0 2.5px 0 #6d539d,
+    0 4px 0 #cec6e7,
+    0 5px 0 #35244b,
+    2px 16px 27px #090323a6;
   backface-visibility: hidden;
 }
 .boxArt svg {
@@ -317,35 +319,82 @@ h1 img {
   inset: 0 -75%;
   transform: translate3d(var(--shine-offset, -8.8%), 0, 0);
   background: linear-gradient(120deg, transparent 43%, #f8ffff35 50%, #fff1 50.55%, transparent 60.5%);
-  mix-blend-mode: screen;
   pointer-events: none;
 }
 .ace {
-  left: 16.5%;
-  top: 19%;
-  transform: perspective(980px) rotateZ(-24deg) rotateY(9deg) rotateX(-4deg);
+  left: 15%;
+  top: 18%;
+  --stack: translate(32%, -8%) rotateZ(-3deg);
+  --spread: perspective(980px) rotateZ(-25deg) rotateY(10deg) rotateX(-5deg);
+  --drift: -1.6%;
+  --roll: -1.1deg;
+  --period: 7.8s;
 }
 .serve {
-  left: 49.6%;
+  left: 51%;
   top: 17%;
-  transform: perspective(980px) rotateZ(27deg) rotateY(-12deg) rotateX(-5deg);
+  --stack: translate(-36%, -6%) rotateZ(9deg);
+  --spread: perspective(980px) rotateZ(27deg) rotateY(-12deg) rotateX(-5deg);
+  --drift: 1.65%;
+  --roll: 1.15deg;
+  --period: 7.1s;
 }
 .club {
   width: 45%;
   left: 27%;
-  top: 9%;
-  transform: perspective(1050px) rotateZ(4.5deg) rotateY(-8deg) rotateX(-6deg);
+  top: 8%;
+  --stack: translateY(6%) rotateZ(2deg) scale(.97);
+  --spread: perspective(1050px) rotateZ(4.5deg) rotateY(-8deg) rotateX(-6deg);
+  --drift: -2.05%;
+  --roll: -.85deg;
+  --period: 5.9s;
+}
+.boxArt {
+  transform: var(--spread);
 }
 @media (prefers-reduced-motion: no-preference) {
-  body:not(.still) .fan {
-    animation: dealIn 0.72s cubic-bezier(0.15, 0.83, 0.3, 1);
+  /* The three prints drift independently. Only the compositor moves them. */
+  body:not(.still) .boxArt {
+    animation: drift var(--period) ease-in-out infinite;
   }
-  @keyframes dealIn {
-    from {
-      transform: translateY(4%) scale(0.91) rotateZ(4deg);
-      opacity: 0;
-    }
+  body:not(.still) .welcome .boxArt {
+    animation: dealIn .88s cubic-bezier(.24,.72,.28,1) both, drift var(--period) ease-in-out infinite;
   }
+  .welcome .brandTop {
+    animation: wordIn .46s cubic-bezier(.18,.8,.29,1) both;
+  }
+  .welcome .brandBase {
+    animation: wordIn .48s .105s cubic-bezier(.18,.8,.29,1) both;
+  }
+  .welcome .brandBird {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: birdIn .55s .17s cubic-bezier(.18,.8,.29,1) both;
+  }
+}
+@keyframes wordIn {
+  from { transform: translate(-58px, 7px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes birdIn {
+  0% { transform: translate(132px, -86px) rotate(-32deg) scale(.66); opacity: 0; }
+  65% { transform: translate(-5px, 3px) rotate(6deg); opacity: 1; }
+  100% { transform: none; }
+}
+@keyframes dealIn {
+  from { transform: var(--stack); }
+  to { transform: var(--spread); }
+}
+@keyframes drift {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50% { translate: 0 var(--drift); rotate: var(--roll); }
+}
+body:has(#modal[open]) .boxArt,
+#home.hiddenTab .boxArt {
+  animation-play-state: paused !important;
+}
+body.still .fan {
+  transform: none !important;
 }
 body.still * {
   transition: none !important;
@@ -357,6 +406,9 @@ body.still * {
   }
   .lobby {
     padding-block: 3vh 4vh;
+  }
+  .scene {
+    width: 51%;
   }
   #home .topbar {
     padding-top: 2.4vh;
@@ -1170,8 +1222,8 @@ body:has(#modal[open][data-view='point']) #playedCards {
   }
 }
 
-/* The music slider is part of the same setting as the music switch. */
-#modal #content label:has(#musicEnabled) {
+/* Each sound layer has its own switch and slider. */
+#modal #content .musicSetting label {
   border-radius: 12px 12px 0 0;
   border-bottom: 0;
   padding-bottom: 4px;
@@ -1187,7 +1239,7 @@ body:has(#modal[open][data-view='point']) #playedCards {
   font-variant-numeric: tabular-nums;
   color: #eadbff;
 }
-label:has(#musicEnabled:checked) + .musicVolume {
+.musicSetting label:has(input:checked) + .musicVolume {
   background: #412a63;
   border-color: #976bdd;
 }
@@ -1235,12 +1287,47 @@ label:has(#musicEnabled:checked) + .musicVolume {
   outline: 2px solid #e1ccff;
   outline-offset: 3px;
 }
-@media (max-height: 780px) {
+@media (min-width: 630px) {
+  #modal:is([data-view='settings'], [data-view='pause']) section {
+    width: 476px;
+  }
+  .musicSetting {
+    position: relative;
+  }
+  #modal #content .musicSetting label {
+    gap: 215px;
+    padding-block: 10px;
+    border-bottom: var(--metal);
+    border-radius: 12px;
+  }
+  #modal #content .musicSetting label:has(:checked) {
+    border-color: #976bdd;
+  }
+  #content .musicSetting .musicVolume {
+    position: absolute;
+    inset: 0 70px 0 auto;
+    width: 190px;
+    padding: 0;
+    gap: 8px;
+    border: 0;
+    background: transparent;
+  }
+}
+@media (max-height: 890px) {
   #modal[data-view='pause'] .paperBox {
-    padding-block: 27px;
+    padding-block: 24px;
   }
   #modal[data-view='pause'] #content {
     gap: 9px;
+    margin-top: 15px;
+  }
+}
+@media (max-height: 740px) {
+  #modal[data-view='pause'] #content label {
+    padding-block: 6px;
+  }
+  #modal[data-view='pause'] #content {
+    gap: 6px;
   }
 }
 @media (max-height: 440px) {

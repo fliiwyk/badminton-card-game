@@ -33,8 +33,13 @@ export function decorateHome() {
     // The shine layer spans 2.5 card widths. Slide its fixed gradient.
     fan.style.setProperty('--shine-offset', (x * 64 - 8) * 0.73 + '%')
   }
+  document.addEventListener('visibilitychange', () => home.classList.toggle('hiddenTab', document.hidden))
+  home.addEventListener('pointerleave', () => {
+    x = y = 0
+    if (!frame) frame = requestAnimationFrame(tilt)
+  })
   home.addEventListener('pointermove', (ev) => {
-    if (ev.pointerType !== 'mouse' || document.body.classList.contains('still')) return
+    if (ev.pointerType !== 'mouse' || document.body.classList.contains('still') || home.hidden) return
     x = ev.clientX / innerWidth - 0.5
     y = ev.clientY / innerHeight - 0.5
     if (!frame) frame = requestAnimationFrame(tilt)

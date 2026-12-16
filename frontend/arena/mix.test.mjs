@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { joinCourtsideLoop, liftStroke, musicLevel } from './mix.js'
+import { hallLevel, joinCourtsideLoop, joinHallLoop, liftStroke, musicLevel } from './mix.js'
 
 // Measure the string contact and its first reflections over a fixed 100 ms.
 function contact(name) {
@@ -64,6 +64,35 @@ test('Courtside Cards garde 40 mesures au raccord stéréo et préserve le premi
     for (const data of channels) {
       assert.equal(data[Math.round(end * sampleRate) - 1], data[Math.round(start * sampleRate)])
       assert.equal(data[Math.round(0.025 * sampleRate)], 0.75)
+    }
+  }
+})
+
+test('Le gymnase reste en retrait de la musique, y compris au dernier point', () => {
+  const song = -15.2 + 20 * Math.log10(musicLevel(45, false))
+  const room = (scene) => -18.7 + 20 * Math.log10(hallLevel(20, scene))
+  assert.ok(song - room('play') > 12)
+  assert.ok(room('set') > room('play') && room('over') > room('set'))
+  assert.ok(song - room('over') > 7)
+  for (const scene of ['play', 'set', 'over']) {
+    assert.equal(hallLevel(0, scene), 0)
+    assert.equal(hallLevel(-5, scene), 0)
+    assert.equal(hallLevel(120, scene), hallLevel(100, scene))
+  }
+})
+
+test('Le gymnase boucle sur 22 secondes sans silence entre les deux raccords', () => {
+  for (const sampleRate of [24000, 44100, 48000]) {
+    const length = Math.round(22.5 * sampleRate)
+    const channels = [new Float32Array(length), new Float32Array(length)]
+    for (const [i, data] of channels.entries()) data.fill(i ? -0.02 : 0.02, 0, sampleRate)
+    const { start, end } = joinHallLoop({
+      sampleRate, length, numberOfChannels: 2, getChannelData: (i) => channels[i],
+    })
+    assert.deepEqual([start, end], [0.25, 22.25])
+    for (const data of channels) {
+      assert.equal(data[end * sampleRate - 1], data[start * sampleRate])
+      assert.ok(Math.abs(data[end * sampleRate - 1]) > 0.01)
     }
   }
 })

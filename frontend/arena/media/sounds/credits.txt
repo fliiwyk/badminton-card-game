@@ -8,6 +8,8 @@ Extraits sonores découpés, filtrés, équilibrés et convertis en PCM mono.
 Les deux sons de slice sont des adaptations de frappes du même échange.
 Faute de service · frappe de service du même échange ralentie et mixée avec
 les sons de vol, de filet et de retombée synthétisés pour BadmintonCard.
+Ambiance du gymnase · fragments du même match entre les frappes,
+superposés, filtrés et spatialisés en boucle stéréo.
 Le club ne participe pas à la réalisation du jeu.
 
 Challenge OUT · battements de cœur synthétisés pour BadmintonCard.

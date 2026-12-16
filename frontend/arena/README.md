@@ -16,7 +16,7 @@ Avec Node.js 22 et npm, depuis le dossier `frontend` après `npm ci`.
 
 Le fichier autonome contient les images, le modèle, les polices, les pistes audio et le code du jeu. Il ne demande ni connexion ni serveur. Le menu permet de reprendre une partie tant que cet onglet reste ouvert. Une actualisation ou un nouveau match remplace la partie. Les préférences sont conservées si le navigateur autorise le stockage local.
 
-La version web charge les ressources séparément avec des noms de fichiers versionnés. Le navigateur peut réutiliser les fichiers inchangés. Les effets audio sont demandés au premier geste avec le son activé. La musique attend que son volume soit actif. Pour tester cette version localement, exécuter `python3 -m http.server 8080 --bind 127.0.0.1 --directory arena/web/dist` depuis `frontend`, puis ouvrir [le jeu](http://127.0.0.1:8080).
+La version web charge les ressources séparément avec des noms de fichiers versionnés. Le navigateur peut réutiliser les fichiers inchangés. Les effets audio sont demandés au premier geste avec le son activé. La musique attend que son volume soit actif. Le gymnase ne se charge qu’au premier échange ou à l’essai du curseur, si son réglage est actif. Pour tester cette version localement, exécuter `python3 -m http.server 8080 --bind 127.0.0.1 --directory arena/web/dist` depuis `frontend`, puis ouvrir [le jeu](http://127.0.0.1:8080).
 
 ## Modes
 
@@ -80,6 +80,8 @@ Dans `paper.js`, une rotation Three.js oriente le recto, le verso et les tranche
 
 La boucle instrumentale **Courtside Cards** démarre à la première interaction avec le son activé. Dans **Réglages** ou **Temps mort**, « Son du jeu » coupe tout et « Musique d’ambiance » permet de couper uniquement la musique. Le curseur règle le volume de la musique, initialement à 45 %. Le jeu mémorise le dernier niveau non nul. La musique baisse pendant les frappes et s’efface complètement pendant le ralenti. Elle se coupe lorsque l’onglet est masqué.
 
+« Ambiance du gymnase » règle séparément le murmure du public. Il démarre à 20 % en solo et en duel local. Le curseur donne un aperçu de 2,8 secondes et l’interrupteur restaure le dernier niveau choisi. La salle s’efface pendant la pause, les ralentis, la dernière pioche et lorsque l’onglet est masqué. Le dernier point d’un set ou du match soulève légèrement le murmure, sauf sur un ralenti.
+
 La carte se pose avant le départ du volant. Pour lire un dégagé ou un lift, suivez l’écart entre le volant et son ombre. L’amorti ralentit à l’approche du filet, le mi-court reste tendu et le slice dessine la courbe annoncée au survol. Seul un smash fait brièvement vibrer la surface de jeu. « Réduire les animations » affiche directement la position finale.
 
 Pour essayer le ralenti, ouvrir **Entraînement → Le contre** et jouer **Challenge OUT**. La carte se pose à gauche du terrain en 0,60 s. Elle reste visible 1,05 s avant le ralenti de 4,65 s. Cinq battements de cœur accompagnent la descente depuis un mètre de haut. Ils cessent environ 0,2 s avant le contact à 3,12 s. L’empreinte noire apparaît au contact du bouchon avec le sol. Le rebond et le verdict OUT à 3,68 s restent silencieux.
@@ -98,12 +100,13 @@ Une traînée de flammes suit les plumes pendant le smash. La carte spéciale **
 
 La version hors ligne embarque neuf frappes extraites du [point décisif de Kaja Stanković, filmé par le Badminton klub Ljubljana](https://commons.wikimedia.org/wiki/File:Zmagovalna_to%C4%8Dka_Kaje_Stankovi%C4%87_za_tretji_naslov_slovenske_prvakinje.webm) sous [licence CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Les extraits sont découpés, filtrés et équilibrés. Les frappes gardent leur hauteur originale et la résonance de la salle. Pour le slice, deux de ces contacts sont retravaillés afin de faire entendre le frottement sur le cordage. Les [bruits de cartes de Kenney](https://kenney.nl/assets/casino-audio) sont sous licence CC0. Les [crédits complets](media/sounds/credits.txt) figurent aussi dans Règles du jeu → Licences.
 
-Pour refaire les extraits avec FFmpeg et les deux slices avec Python 3 et NumPy, utiliser le fichier WebM original de Wikimedia Commons et lancer `sh tools/match-audio.sh chemin/vers/match.webm`. Les horaires se rapportent à cette version de 32 secondes.
+Pour refaire les extraits avec FFmpeg et les deux slices avec Python 3 et NumPy, utiliser le fichier WebM original de Wikimedia Commons et lancer `sh tools/match-audio.sh chemin/vers/match.webm`. Pour recréer la boucle du gymnase à partir du même match, lancer `python3 tools/hall-audio.py chemin/vers/match.webm`. Les horaires se rapportent à cette version de 32 secondes.
 
 ## Fabrication
 
 - `match.js` orchestre la présentation locale de cette maquette. La logique reste dans [le moteur partagé](../src/game/engine.ts). Le déplacement des cartes, le volant Three.js, ses coordonnées et les tracés imprimés viennent du [gymnase](../gymnase).
 - `strokes.js` calcule le mouvement à partir des deux zones du coup. `court.js` applique la pose au volant et projette la même courbe sur le terrain. `sounds.js` sélectionne la prise de son et sa position stéréo. Les deux prises de smash ont un traitement plus puissant. `mix.js` renforce le cordage en limitant progressivement les crêtes.
+- `hall.js` lit une boucle stéréo de 22 secondes. Le montage superpose les instants calmes entre les frappes du match de Ljubljana. Les 250 ms ajoutées avant et après la boucle permettent à `joinHallLoop` de faire un fondu de 80 ms à distance des bords du MP3.
 - `soundtrack.js` lit la piste stéréo `media/courtside-cards.mp3` fournie pour Arena. Le fichier est intégré sans réencodage. Au décodage, `joinCourtsideLoop` raccorde les 40 mesures à 100 BPM sur une période de 96 s. Un fondu de 8 ms dans le silence qui précède le premier temps évite une coupure. Ces repères et le niveau de la musique dans `mix.js` sont propres à cette piste.
 - `review-scene.js` définit le cadrage et la chronologie du Challenge en mètres et en secondes. `review-bird.js` construit un modèle détaillé à seize plumes pour le gros plan. `review-mat.js` projette le sol, la peinture de 40 mm et les ombres. `review.js` synchronise le verdict et les battements de cœur avec le temps de la partie. `heartbeat.js` synthétise un double battement au premier déverrouillage audio.
 - `service-scene.js` anime les mailles du filet, le contact et la chute côté serveur. Les deux ralentis partagent le rendu WebGL, le modèle du volant, les éclairages et le tapis.

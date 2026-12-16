@@ -1,5 +1,6 @@
 import { fillSmashAir, liftStroke } from './mix'
 import { beatDuration, fillHeartbeat } from './heartbeat'
+import { connectHall } from './hall'
 import { connectMusic, softenMusic } from './soundtrack'
 import { chime as synth, unlock as unlockAudio } from '../src/game/sound'
 
@@ -34,6 +35,7 @@ export function unlock() {
   }
   // Give the short effects a head start over the full soundtrack.
   connectMusic(ctx, master)
+  connectHall(ctx, master)
 }
 export function mute(value) {
   if (master) master.gain.setTargetAtTime(value ? 0 : 1, ctx.currentTime, 0.006)
