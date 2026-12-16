@@ -1,6 +1,6 @@
 import logo from './media/BadmintonCard.svg?raw'
 import finish from './finish.svg?raw'
-import cup from '../src/assets/render/cup.webp'
+import trophy from './media/trophy.webp'
 import { cards } from '../src/game/engine'
 import { printOrder } from '../src/game/printed'
 import { mountBoard } from '../gymnase/artwork'
@@ -26,9 +26,15 @@ function finishCard(id) {
   if (type === 'winPoint') {
     group(
       diagram,
-      '<rect width="298" height="412" rx="6" fill="url(#night)"/><image x="-1" y="-11" width="300" height="300" href="' +
-        cup +
-        '"/><text x="149" y="302" font-family="Barlow" font-size="68" font-style="italic" font-weight="900" text-anchor="middle" fill="url(#bc-silver)">POINT<tspan x="149" y="363" fill="url(#award)">GAGNANT</tspan></text>',
+      `<rect width="298" height="412" rx="6" fill="#21123f"/>
+       <path d="M0 6Q0 0 6 0H292Q298 0 298 6V137L186 199H112L0 137Z" fill="url(#night)"/>
+       <path d="M0 109L112 171H186L298 109V137L186 199H112L0 137Z" fill="#7651c6" opacity=".27"/>
+       <path d="M0 137L112 199H186L298 137" fill="none" stroke="url(#foil)" stroke-width="2" opacity=".6"/>
+       <image x="19" y="12" width="260" height="234" href="${trophy}"/>
+       <g font-family="Barlow" font-size="70" font-style="italic" font-weight="900" text-anchor="middle">
+         <text x="149" y="311" fill="url(#bc-silver)">POINT</text>
+         <text x="149" y="375" fill="url(#award)">GAGNANT</text>
+       </g>`,
     )
   } else
     diagram.firstElementChild.setAttribute('fill', cards[id][0].from || joker ? 'url(#paint)' : 'url(#night)')

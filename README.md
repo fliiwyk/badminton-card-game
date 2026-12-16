@@ -69,8 +69,11 @@ Le blason au volant est dessiné dans le [dos des cartes](frontend/gymnase/desk.
 
 Le script [equipment.py](tools/equipment.py) construit le volant, la raquette et le trophée dans Blender. Le volant comporte seize plumes, un bouchon arrondi et une jupe évasée. Le rapport longueur sur diamètre est d’environ 1,27. Les cartes utilisent un rendu orthographique du modèle. La version glTF est animée sur le terrain. Le jeu affiche uniquement le volant sur le terrain. Les anciens personnages et leur script de création sont conservés à titre d’archive.
 
+Dans Arena, les trois cartes **Point gagnant** partagent un [trophée spécifique](tools/trophy.py). Son médaillon reprend le volant du logo. Le jeu charge le [rendu WebP transparent](frontend/arena/media/trophy.webp) produit par Blender.
+
 Les fichiers Blender permettent de modifier directement les scènes. Pour reconstruire les modèles et les [rendus](frontend/src/assets/render) depuis les scripts, exécuter ces commandes à la racine du dépôt. Elles remplacent les rendus et enregistrent les scènes aux chemins indiqués après `--`.
 
 ```sh
 /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup -P tools/equipment.py -- ../Equipement.blend
+/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup -P tools/trophy.py -- --blend ../Point-gagnant.blend
 ```
