@@ -10,19 +10,61 @@ const $ = (id) => document.getElementById(id)
 const group = (node, html) => {
   node.innerHTML = html
 }
+// Keep the coordinates, angles and inks supplied by the printed deck.
+// Draw a light keyline below the ink so the two routes stay distinct in hand.
+function outline(path, width, opacity) {
+  const edge = path.cloneNode()
+  edge.setAttribute('stroke', '#fff')
+  edge.setAttribute('stroke-width', width)
+  edge.setAttribute('opacity', opacity)
+  path.before(edge)
+}
+function finishDiagram(diagram, court) {
+  diagram.firstElementChild.setAttribute('fill', court ? 'url(#forest)' : 'url(#night)')
+  const shuttles = [...diagram.querySelectorAll('.whiteBird')]
+  for (const shuttle of shuttles) {
+    shuttle.removeAttribute('class')
+    shuttle.firstElementChild.setAttribute('href', '#nacre')
+  }
+  // Two neighbouring targets can be just 66 units apart. Allow 80 units
+  // for the turned feathers and their gap, without moving either target.
+  if (shuttles.length === 2) {
+    const [a, b] = shuttles.map((g) => g.transform.baseVal.getItem(0).matrix)
+    const span = Math.hypot(a.e - b.e, a.f - b.f)
+    if (span < 80) {
+      for (const g of shuttles) g.firstElementChild.setAttribute('transform', `scale(${span / 80})`)
+    }
+  }
+  if (!court) return
+  for (const route of diagram.querySelectorAll('path[stroke-linecap="round"][stroke-dasharray]')) {
+    route.setAttribute('stroke-width', 8.3)
+    route.setAttribute('stroke-dasharray', '8 14')
+    outline(route, 11, 0.58)
+  }
+  for (const pawn of diagram.querySelectorAll('circle')) {
+    outline(pawn.previousElementSibling, 13, 0.8)
+    pawn.setAttribute('r', 15)
+    pawn.setAttribute('stroke', '#fff')
+    pawn.setAttribute('stroke-width', 3.5)
+    pawn.insertAdjacentHTML(
+      'afterend',
+      '<rect x="-10" y="-10" width="20" height="10" rx="5" fill="#fff" opacity=".19"/>',
+    )
+  }
+}
 function finishCard(id) {
   // Retain every original red/blue route, its starting pawn and end shuttle.
   const node = $('face-' + id)
   const caption = node.querySelector('text')
   const diagram = node.querySelector('g[transform="translate(31 77)"]')
   const type = cards[id][0].move
-  const rim = id < 5 ? 'red' : 'purple'
+  const rim = id < 5 ? 'red' : 'amethyst'
   const title = caption.textContent
   const size = Math.min(48, Math.floor(640 / title.length))
   const smash = type === 'smash' && title === 'SMASH'
   const joker = type === 'joker'
   const style = joker ? 'night' : rim
-  const color = id < 5 ? '#ffbbb0' : joker ? '#ebdfff' : '#d4c2ff'
+
   if (type === 'winPoint') {
     group(
       diagram,
@@ -36,19 +78,21 @@ function finishCard(id) {
          <text x="149" y="375" fill="url(#award)">GAGNANT</text>
        </g>`,
     )
-  } else
-    diagram.firstElementChild.setAttribute('fill', cards[id][0].from || joker ? 'url(#paint)' : 'url(#night)')
+  } else finishDiagram(diagram, Boolean(cards[id][0].from) || joker)
   const shine = '<rect width="360" height="514" rx="20" fill="url(#varnish)" opacity=".37"/>'
   group(
     node,
     `<rect y="6" width="360" height="514" rx="20" fill="#24354b"/>
    <rect y="3" width="360" height="514" rx="20" fill="#a2afc6"/>
    <rect width="360" height="514" rx="20" fill="url(#${style})"/>
-   <rect x="3" y="3" width="354" height="508" rx="18" stroke="${color}" stroke-width="3" stroke-opacity=".95" fill="none"/>
-   <path d="M16 53V25Q16 14 29 14H325" fill="none" stroke="#fff" stroke-opacity=".37" stroke-width="2.4"/>
+   <rect x="3" y="3" width="354" height="508" rx="18" stroke="url(#foilLine)" stroke-width="4" stroke-opacity=".95" fill="none"/>
+   <path d="M11 45V28Q11 11 28 11H110M350 468V488Q350 505 331 505H249" fill="none" stroke="#fff" stroke-opacity=".52" stroke-width="2"/>
    ${smash ? '<path d="M47 22H72L63 37H79L47 67L53 47H36Z" fill="url(#award)"/>' : ''}
-   <text x="180" y="59" font-family="Barlow" font-size="${smash ? 55 : size}" font-weight="900" font-style="italic" text-anchor="middle" fill="${joker ? 'url(#award)' : '#fff'}" letter-spacing=".8">${title}</text>
-   <rect x="22" y="69" width="316" height="428" rx="9" stroke="${color}" stroke-width="2" fill="#10203d" opacity=".7"/>
+   <g font-family="Barlow" font-size="${smash ? 55 : size}" font-weight="900" font-style="italic" text-anchor="middle" letter-spacing=".8">
+     <text x="180" y="62" fill="#1b093e" opacity=".72" aria-hidden="true">${title}</text>
+     <text x="180" y="59" fill="${joker ? 'url(#award)' : 'url(#bc-silver)'}">${title}</text>
+   </g>
+   <rect x="22" y="69" width="316" height="428" rx="9" stroke="url(#foil)" stroke-width="2.8" fill="#170f32"/>
    ${diagram.outerHTML}
    ${shine}`,
   )
