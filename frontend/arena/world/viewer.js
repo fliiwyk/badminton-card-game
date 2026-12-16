@@ -10,7 +10,7 @@ import {
 } from 'three'
 import { direction, closerAngle, rad, stops } from './stops'
 import { globe } from './earth'
-import { pamiers } from './pamiers'
+import { cities, cityRadius } from './cities'
 
 const clamp = (x, a, b) => Math.max(a, Math.min(x, b))
 const ease = (t) => t * t * (3 - 2 * t)
@@ -20,10 +20,23 @@ export function viewer(box, pins, reduce) {
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 80)
   const scene = new Scene()
   const { world, route } = globe()
-  const town = pamiers()
+  // Keep only the selected diorama on the GPU. Its geometry is shared by
+  // every instance of the same shape, including roofs and window frames.
+  let town, city
+  function release(group) {
+    const materials = new Set()
+    group.traverse((m) => {
+      m.geometry?.dispose()
+      if (m.material) materials.add(m.material)
+      if (m.isInstancedMesh) m.dispose()
+    })
+    for (const material of materials) {
+      material.map?.dispose()
+      material.dispose()
+    }
+  }
   const sun = new DirectionalLight(0xfff2d9, 2.4)
   sun.position.set(-5.4, 9, 5.1)
-  town.visible = false
   Object.assign(sun.shadow.camera, { top: 6, bottom: -6, left: -6, right: 6, near: 0.1, far: 28 })
   sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.normalBias = 0.018
@@ -35,7 +48,7 @@ export function viewer(box, pins, reduce) {
   const sky = new HemisphereLight(0xe4f8ff, 0xd1bbff, 1.67)
   const rim = new DirectionalLight(0xbde3ff, 1.04)
   rim.position.set(1, 2, -4)
-  scene.add(world, town, sun, sky, rim, new AmbientLight(0xffffff, 0.25))
+  scene.add(world, sun, sky, rim, new AmbientLight(0xffffff, 0.25))
   const anchor = stops.map((s) => new Vector3(...direction(s.lon, s.lat)).multiplyScalar(1.055))
   const v = new Vector3()
   let selected = 0,
@@ -53,12 +66,12 @@ export function viewer(box, pins, reduce) {
 
   function paint() {
     if (!w || !h || disposed) return
-    const radius = local ? 5.7 : 1.13
+    const radius = local ? cityRadius : 1.13
     const width = Math.max(1, w / h)
     const height = Math.max(1, h / w)
     const scale = radius / zoom
     const ox = 0,
-      oy = local ? 0.23 : 0
+      oy = local ? city.lift : 0
     Object.assign(camera, {
       left: ox - width * scale,
       right: ox + width * scale,
@@ -134,11 +147,20 @@ export function viewer(box, pins, reduce) {
   }
   function focus(index, townView = false, instant = false) {
     stop()
-    const changed = local !== townView
+    const changed = local !== townView || (townView && selected !== index)
     local = townView
     selected = index
     world.visible = !local
-    town.visible = local
+    const next = local ? cities[stops[index].slug] : null
+    if (city !== next) {
+      if (town) {
+        scene.remove(town)
+        release(town)
+      }
+      city = next
+      town = city?.build()
+      if (town) scene.add(town)
+    }
     renderer.shadowMap.needsUpdate = local
     sun.castShadow = local
     sky.intensity = local ? 1.5 : 1.9
@@ -149,8 +171,8 @@ export function viewer(box, pins, reduce) {
       line.material.transparent = true
       line.material.opacity = i === index - 1 || i === index ? 1 : 0.52
     })
-    const a = local ? 17 : stops[index].angle,
-      b = local ? 32 : stops[index].elevation
+    const a = local ? city.yaw : stops[index].angle,
+      b = local ? city.pitch : stops[index].elevation
     if (changed) {
       yaw = a - 28
       pitch = b + 10
@@ -167,8 +189,7 @@ export function viewer(box, pins, reduce) {
       zoom: 1,
       dip: !changed && Math.abs(closerAngle(yaw, a) - yaw) > 50 ? 0.15 : 0,
     }
-    if (reduce || instant) animate(from.start + from.duration)
-    else raf = requestAnimationFrame(animate)
+    animate(from.start + (reduce || instant ? from.duration : 0))
   }
   function changeZoom(n) {
     stop()
@@ -235,7 +256,6 @@ export function viewer(box, pins, reduce) {
   }
   const observer = new ResizeObserver(resize)
   observer.observe(box)
-  resize()
   return {
     focus,
     changeZoom,
@@ -243,12 +263,7 @@ export function viewer(box, pins, reduce) {
       disposed = true
       stop()
       observer.disconnect()
-      scene.traverse((m) => {
-        m.geometry?.dispose()
-        m.material?.map?.dispose()
-        m.material?.dispose()
-        if (m.isInstancedMesh) m.dispose()
-      })
+      release(scene)
       sun.shadow.dispose()
       renderer.dispose()
       renderer.forceContextLoss()

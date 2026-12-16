@@ -1,10 +1,10 @@
-import { stops } from './stops'
+import { stops, townIndex } from './stops'
 import { circuit } from '../career'
 import { levels } from '../../src/game/opponent'
 import { icon } from '../home'
 import './tour.css'
 
-export function openTour({ records, back, play, reduced, city = false, hasSave = false }) {
+export function openTour({ records, back, play, reduced, city = -1, hasSave = false }) {
   const dialog = document.createElement('dialog')
   dialog.id = 'tour'
   dialog.setAttribute('aria-label', 'Carte du monde · Carrière')
@@ -14,7 +14,7 @@ export function openTour({ records, back, play, reduced, city = false, hasSave =
  <div class="tourTop">
   <button class="tourReturn">${icon('next')} Carrière</button>
   <div class="tourView" role="group" aria-label="Vue de la carte">
-   <button>${icon('online')}Monde</button><button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"><path d="M2 21H22M4 20V10L9 5L14 10V20M14 13L20 9V20M8 21V15H11V21M9 10V12"/></svg>Pamiers</button>
+   <button>${icon('online')}Monde</button><button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"><path d="M2 21H22M4 20V10L9 5L14 10V20M14 13L20 9V20M8 21V15H11V21M9 10V12"/></svg>Ville</button>
   </div>
   <div class="tourCount"><b>${records.length} / ${stops.length}</b> <span>titres</span></div>
  </div>
@@ -43,11 +43,12 @@ export function openTour({ records, back, play, reduced, city = false, hasSave =
   const nav = get('nav'),
     pins = get('.tourPins'),
     cta = get('.tourPlay')
-  let selected = city ? 0 : current,
-    local = city,
+  let selected = city >= 0 ? city : current,
+    local = city >= 0,
     scene
   function deepLink() {
-    if (location.hash === '#pamiers') select(0, true)
+    const index = townIndex(location.hash)
+    if (index >= 0) select(index, true)
     else if (location.hash === '#monde') select(current)
   }
   window.addEventListener('hashchange', deepLink)
@@ -58,7 +59,7 @@ export function openTour({ records, back, play, reduced, city = false, hasSave =
     scene?.dispose()
     dialog.close()
     dialog.remove()
-    if (['#monde', '#pamiers'].includes(location.hash))
+    if (location.hash === '#monde' || townIndex(location.hash) >= 0)
       history.replaceState(null, '', location.pathname + location.search)
   }
   function exit() {
@@ -75,6 +76,14 @@ export function openTour({ records, back, play, reduced, city = false, hasSave =
       locked = i > records.length,
       done = i < records.length
     dialog.dataset.scene = local ? 'town' : 'world'
+    const hash = local ? '#' + stop.slug : '#monde'
+    if (
+      location.protocol !== 'file:' &&
+      location.hash !== hash &&
+      (!location.hash || location.hash === '#monde' || townIndex(location.hash) >= 0)
+    )
+      history.replaceState(null, '', hash)
+    views[1].title = 'Visiter ' + stop.city
     views[0].setAttribute('aria-pressed', String(!local))
     views[1].setAttribute('aria-pressed', String(local))
     buttons.forEach((b, j) => {
@@ -99,20 +108,20 @@ export function openTour({ records, back, play, reduced, city = false, hasSave =
     const option = document.createElement('button')
     option.className = done ? 'won' : locked ? 'locked' : 'available'
     option.innerHTML = `<i>${done ? '✓' : String(i + 1).padStart(2, '0')}</i><span><b>${city}</b><small>${circuit[i].rank === 'Pamiers' ? 'Club' : circuit[i].rank}</small></span><strong>${locked ? icon('lock') : done ? '2 – ' + records[i] : icon('next')}</strong>`
-    option.onclick = () => select(i)
+    option.onclick = () => select(i, local || selected === i)
     buttons.push(option)
     nav.append(option)
     const pin = document.createElement('button')
     pin.className = 'worldPin' + (locked ? ' locked' : '')
-    pin.setAttribute('aria-label', i === 0 ? 'Visiter Pamiers' : 'Centrer sur ' + city)
-    pin.innerHTML = `<span>${city}${i === 0 ? icon('next') : ''}</span><b>${locked ? icon('lock') : done ? '✓' : '<svg class="tourBird" viewBox="-45 -45 90 90"><use href="#nacre" transform="rotate(42)"/></svg>'}</b>`
+    pin.setAttribute('aria-label', 'Visiter ' + city)
+    pin.innerHTML = `<span>${city}${icon('next')}</span><b>${locked ? icon('lock') : done ? '✓' : '<svg class="tourBird" viewBox="-45 -45 90 90"><use href="#nacre" transform="rotate(42)"/></svg>'}</b>`
     pin.hidden = true
-    pin.onclick = () => select(i, i === 0)
+    pin.onclick = () => select(i, true)
     places.push(pin)
     pins.append(pin)
   })
   views[0].onclick = () => select(selected)
-  views[1].onclick = () => select(0, true)
+  views[1].onclick = () => select(selected, true)
   const controls = dialog.querySelectorAll('.tourCamera button')
   controls[0].onclick = () => scene?.changeZoom(1.2)
   controls[1].onclick = () => scene?.changeZoom(1 / 1.2)

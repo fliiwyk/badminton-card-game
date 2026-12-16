@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Vector3, SphereGeometry } from 'three'
-import { stops, direction, closerAngle } from './world/stops'
+import { Matrix4, Vector3, SphereGeometry } from 'three'
+import { stops, direction, closerAngle, townIndex, rad } from './world/stops'
 import { circuit } from './career'
-import { pamiers } from './world/pamiers'
+import { cities, cityRadius } from './world/cities'
 
 test('Le centre de la texture des continents coïncide avec le méridien de Greenwich', () => {
   const geom = new SphereGeometry(1, 32, 16)
@@ -26,8 +26,51 @@ test('Chaque étape a une destination et le parcours commence à Pamiers en Ari�
   )
   assert.match(stops[0].area, /Ariège/)
   assert.match(circuit[0].title, /Pamiers/)
-  const city = pamiers()
-  assert.ok(city.children.length <= 10)
-  assert.ok(city.children.reduce((sum, m) => sum + m.count, 0) > 500)
-  for (const mesh of city.children) assert.ok(mesh.instanceMatrix.array.every(Number.isFinite))
+  assert.equal(townIndex('#monde'), -1)
+  assert.equal(townIndex('#match=1234'), -1)
+  assert.equal(townIndex('#kuala-lumpur'), 3)
+  assert.equal(new Set(stops.map(({ slug }) => slug)).size, stops.length)
+  assert.equal(new Set(stops.map(({ slug }) => cities[slug].build)).size, stops.length)
 })
+
+for (const [index, stop] of stops.entries()) {
+  test(stop.city + ' possède une miniature complète et cadrée sur un écran carré', () => {
+    assert.equal(townIndex('#' + stop.slug), index)
+    const { build, yaw, pitch, lift } = cities[stop.slug]
+    const town = build()
+    assert.ok(town.children.length <= 14, 'Nombre de géométries instanciées')
+    assert.ok(town.children.reduce((sum, m) => sum + m.count, 0) > 260)
+    const transform = new Matrix4()
+    const right = new Vector3(Math.cos(yaw * rad), 0, -Math.sin(yaw * rad))
+    const up = new Vector3(
+      -Math.sin(pitch * rad) * Math.sin(yaw * rad),
+      Math.cos(pitch * rad),
+      -Math.sin(pitch * rad) * Math.cos(yaw * rad),
+    )
+    const v = new Vector3()
+    let left = Infinity,
+      rightmost = -Infinity,
+      top = -Infinity,
+      bottom = Infinity
+    for (const mesh of town.children) {
+      assert.ok(mesh.instanceMatrix.array.every(Number.isFinite))
+      const pos = mesh.geometry.attributes.position
+      for (let i = 0; i < mesh.count; i++) {
+        mesh.getMatrixAt(i, transform)
+        for (let j = 0; j < pos.count; j++) {
+          v.fromBufferAttribute(pos, j).applyMatrix4(transform)
+          const x = v.dot(right),
+            y = v.dot(up) - lift
+          left = Math.min(left, x)
+          rightmost = Math.max(rightmost, x)
+          top = Math.max(top, y)
+          bottom = Math.min(bottom, y)
+        }
+      }
+    }
+    assert.ok(
+      left >= -cityRadius && rightmost <= cityRadius && top <= cityRadius && bottom >= -cityRadius,
+      JSON.stringify({ left, rightmost, top, bottom }),
+    )
+  })
+}

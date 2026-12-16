@@ -1,3 +1,4 @@
+import { court, plinth } from './district'
 import { workshop, random } from './model'
 
 // A miniature on a 10.4 m plinth. The canal separates the brick centre
@@ -11,15 +12,7 @@ export function pamiers() {
     tile = '#d34828',
     glass = '#214667',
     stone = '#edbe80'
-  for (const [color, y, h, w] of [
-    ['#543e79', -0.86, 0.14, 9.42],
-    ['#9684ca', -0.756, 0.095, 9.72],
-    ['#99543d', -0.477, 0.48, 10],
-    ['#cb7950', -0.3, 0.15, 10.15],
-    ['#4c9046', -0.145, 0.22, 10.36],
-    ['#92c953', -0.038, 0.12, 10.4],
-  ])
-    put('disc', color, 0, y, 0, w, h, w)
+  plinth(put)
   function tree(x, z, h = 0.48) {
     if (Math.hypot(x, z) > 5.02) return
     box('#7f5039', x, h * 0.25, z, 0.095, h * 0.5, 0.095)
@@ -163,18 +156,7 @@ export function pamiers() {
   // The miniature public court marks where the tour begins.
   const x = 1.35,
     z = 1.83
-  box('#ffe3af', x, 0.084, z, 4.07, 0.129, 2.39)
-  box('#6e47bc', x, 0.174, z, 3.91, 0.094, 2.23)
-  box('#008972', x, 0.223, z, 3.47, 0.035, 1.83)
-  box('#19b286', x, 0.247, z, 3.16, 0.025, 1.52)
-  for (const d of [-1, 1]) {
-    for (const u of [0.55, 1.43, 1.62]) box('#fff7e7', x + u * d, 0.269, z, 0.032, 0.018, 1.64)
-    for (const v of [0.67, 0.81]) box('#fff7e7', x, 0.269, z + d * v, 3.25, 0.018, 0.028)
-    box('#fff7e7', x + d * 1.06, 0.269, z, 1.08, 0.018, 0.026)
-    box('#ffad35', x, 0.493, z + d * 0.91, 0.06, 0.52, 0.06)
-  }
-  box('#234058', x, 0.56, z, 0.026, 0.29, 1.83)
-  box('#fffaf1', x, 0.719, z, 0.044, 0.052, 1.86)
+  court(box, x, z)
   for (let i = 0; i < 3; i++) {
     box('#fffce9', -1.26, 0.067, 1.53 + i * 0.36, 0.55, 0.055, 0.29)
   }

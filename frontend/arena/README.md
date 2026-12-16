@@ -38,11 +38,21 @@ Ouvrir [Jouer en ligne](https://badmintoncard-arena.companionablesunflower16.cha
 
 ## Carte du monde
 
-Depuis **Jouer en solo → Carrière**, choisir **Explorer la carte 3D**. Le [globe](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#monde) et la liste utilisent les mêmes victoires. Chaque titre débloque la prochaine étape du circuit fictif. Pamiers est suivie de Toulouse, Paris, Kuala Lumpur et Tokyo.
+Depuis **Jouer en solo → Carrière**, choisir **Explorer la carte 3D**. Le [globe](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#monde) et la liste utilisent les mêmes victoires. Les cinq villes se visitent dès le départ. Gagner le tournoi d’une ville donne accès au match suivant.
+
+Choisir une étape puis **Ville** ou toucher son repère sur le globe. En vue **Ville**, changer d’étape affiche la nouvelle maquette. La barre d’adresse permet de partager la visite sur le Web. Les liens ne modifient ni les titres ni le match en pause.
+
+| Ville | Repères de la miniature |
+| --- | --- |
+| [Pamiers](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#pamiers) | Clocher de Saint-Antonin, canal et Pyrénées |
+| [Toulouse](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#toulouse) | Capitole, Saint-Sernin et pont sur la Garonne |
+| [Paris](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#paris) | Tour Eiffel, façades et bateaux sur la Seine |
+| [Kuala Lumpur](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#kuala-lumpur) | Tours Petronas, passerelle, parc et tribunes |
+| [Tokyo](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#tokyo) | Pagode, cerisiers, train et mont Fuji |
 
 Faire glisser la carte pour la tourner. Utiliser la molette, deux doigts ou les commandes + et − pour zoomer. Les flèches du clavier fonctionnent quand la carte a le focus. **Carrière** revient à la liste, qui reste accessible sur les appareils sans 3D.
 
-[Pamiers en Ariège](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#pamiers) est la première ville modélisée en détail. Cette miniature s’inspire du [patrimoine de Pamiers](https://www.ville-pamiers.fr/mes-demarches-administratives/urbanisme/patrimoine/), notamment des canaux et de la cathédrale Saint-Antonin. Le terrain est imaginaire. Les contours terrestres de `world/land.json` proviennent des [polygones terrestres à 1:110 millions](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson) de [Natural Earth, domaine public](https://www.naturalearthdata.com/about/terms-of-use/).
+Les maquettes interprètent librement les lieux, les distances et les proportions. Pamiers s’inspire du [patrimoine de la ville](https://www.ville-pamiers.fr/mes-demarches-administratives/urbanisme/patrimoine/). Les courts sont imaginaires. Le jeu construit uniquement la ville visitée et libère sa géométrie au changement de vue. Les contours terrestres de `world/land.json` proviennent des [polygones terrestres à 1:110 millions](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson) de [Natural Earth, domaine public](https://www.naturalearthdata.com/about/terms-of-use/).
 
 ## Couleurs du club
 

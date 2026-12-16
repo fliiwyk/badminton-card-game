@@ -50,6 +50,7 @@ import '../gymnase/game.css'
 import '../gymnase/bird.css'
 import { readMatch, updateMatch } from './save'
 import { openTour } from './world/tour'
+import { townIndex } from './world/stops'
 import { careerProgress, circuit } from './career'
 import trophy from './media/trophy.webp'
 import './arena.css'
@@ -1434,7 +1435,7 @@ function soloModes(touring) {
   free.setAttribute('aria-pressed', String(!touring))
   journey.setAttribute('aria-pressed', String(touring))
 }
-function worldMap(city = false) {
+function worldMap(city = -1) {
   closePanel(false)
   openTour({
     records: tour.read().records,
@@ -1617,12 +1618,13 @@ menu(false)
 syncSound()
 club.init()
 function openTourLink() {
+  const city = townIndex(location.hash)
   if (
     inMenu &&
-    ['#monde', '#pamiers'].includes(location.hash) &&
+    (location.hash === '#monde' || city >= 0) &&
     !document.querySelector('#tour,#club[open],#toss[open],#modal[data-view=gift][open]')
   )
-    worldMap(location.hash === '#pamiers')
+    worldMap(city)
 }
 openTourLink()
 window.addEventListener('hashchange', openTourLink)

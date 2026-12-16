@@ -56,25 +56,24 @@ export function workshop() {
     geo.computeVertexNormals()
     return geo
   }
+  const shapes = {
+    block: () => new BoxGeometry(),
+    roof,
+    leaf: () => new IcosahedronGeometry(0.5, 0),
+    round: () => new IcosahedronGeometry(0.5, 1),
+    rock: () => new CylinderGeometry(0.06, 0.5, 1, 6),
+    pine: () => new CylinderGeometry(0, 0.5, 1, 8),
+    bell: () => new CylinderGeometry(0.5, 0.5, 1, 8),
+    disc: () => new CylinderGeometry(0.5, 0.5, 1, 48),
+    hip: () => new CylinderGeometry(0.41, Math.SQRT1_2, 1, 4, 1, false, Math.PI / 4),
+    spire: () => new CylinderGeometry(0, Math.SQRT1_2, 1, 4, 1, false, Math.PI / 4),
+    cone: () => new CylinderGeometry(0.28, 0.5, 1, 12),
+    drum: () => new CylinderGeometry(0.5, 0.5, 1, 16),
+  }
   function finish() {
     const material = new MeshStandardMaterial({ roughness: 0.81, metalness: 0 })
     for (const [type, instances] of items) {
-      const geometry =
-        type === 'block'
-          ? new BoxGeometry()
-          : type === 'roof'
-            ? roof()
-            : type === 'leaf'
-              ? new IcosahedronGeometry(0.5, 0)
-              : type === 'round'
-                ? new IcosahedronGeometry(0.5, 1)
-                : type === 'rock'
-                  ? new CylinderGeometry(0.06, 0.5, 1, 6)
-                  : type === 'pine'
-                    ? new CylinderGeometry(0, 0.5, 1, 8)
-                    : type === 'bell'
-                      ? new CylinderGeometry(0.5, 0.5, 1, 8)
-                      : new CylinderGeometry(0.5, 0.5, 1, 48)
+      const geometry = typeof type === 'string' ? shapes[type]() : type
       const mesh = new InstancedMesh(geometry, material, instances.length)
       mesh.castShadow = mesh.receiveShadow = true
       instances.forEach(([matrix, color], i) => {
