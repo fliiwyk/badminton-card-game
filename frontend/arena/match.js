@@ -714,7 +714,7 @@ function trajectory(face) {
   return zones[face.from] + ' → ' + zones[face.to]
 }
 function askBonus(face, bonus) {
-  panel('bonus', 'Jouer Point gagnant ?')
+  panel('bonus', 'Jouer Point gagnant ?', bonus)
   const shot = add('p', '')
   shot.className = 'selectedShot'
   add('strong', label[face.move], shot)

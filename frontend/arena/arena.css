@@ -625,6 +625,10 @@ body.still * {
 }
 #modal[data-view='bonus'] .paperBox {
   padding: clamp(24px, 4vw, 36px);
+  gap: clamp(20px, 3vw, 40px);
+}
+#modal[data-view='bonus'] #enlarge {
+  width: min(28vw, 44dvh, 220px);
 }
 #modal[data-view='bonus'] section {
   width: min(386px, 78vw);
@@ -652,6 +656,24 @@ body.still * {
 }
 #modal[data-view='bonus'] .hint {
   margin-bottom: 6px;
+}
+@media (max-aspect-ratio: 1/1) {
+  #modal[data-view='bonus'] #enlarge {
+    width: min(44vw, 26dvh, 200px);
+  }
+}
+@media (max-height: 440px), (max-aspect-ratio: 1/1) and (max-height: 650px) {
+  #modal[data-view='bonus'] .paperBox {
+    padding: 16px;
+    gap: 14px;
+  }
+  #modal[data-view='bonus'] #content {
+    margin-top: 10px;
+    gap: 7px;
+  }
+  #modal[data-view='bonus'] .hint {
+    margin-bottom: 0;
+  }
 }
 #modal .choice strong {
   font: 670 20px/1.1 Outfit;
