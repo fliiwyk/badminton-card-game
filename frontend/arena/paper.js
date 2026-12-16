@@ -5,11 +5,11 @@ const { lerp: mix, smoothstep: ease, DEG2RAD: rad } = MathUtils
 // Progress is local to each card. The bottom corner touches first, then
 // the opposite edge rocks down. Contact also triggers the paper sample.
 export const contact = 0.79
-export function placement(start, end, t, opponent, dropped) {
+export function placement(start, end, t, opponent, dropped, initialLift = 1) {
   const u = Math.min(1, t / contact)
   const travel = ease(u, 0, 1)
   const arch = 4 * u * (1 - u)
-  const rise = dropped ? 1 - u * u : arch
+  const rise = dropped ? (1 - u * u) * mix(initialLift, 1, travel) : arch
   const settle = (t - contact) / (1 - contact)
   const rock = settle <= 0 ? 1 : (1 - settle) ** 2 * Math.cos(5.2 * settle)
   const bank = Math.sin(Math.PI * u) * (dropped ? 0.55 : 1)

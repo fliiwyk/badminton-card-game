@@ -1,9 +1,23 @@
-// Use the same SVG coordinates as the hand and the placement animation.
-// Pointer capture keeps a swipe on its original card, even over the deck.
+import { carry, returnFrame } from './grip'
+
+function poseOf(element, inverse, offset = 0) {
+  const m = inverse.multiply(element.getScreenCTM()).translate(0, offset)
+  return {
+    x: m.e,
+    y: m.f,
+    scale: Math.hypot(m.a, m.b),
+    angle: (Math.atan2(m.b, m.a) * 180) / Math.PI,
+  }
+}
+
+// The captured pointer, the card held for confirmation and the return
+// animation share a single sheet. A new action may interrupt the return.
 export function bindDrag({ hand, court, ready, preview, drop, cardSprite, reduced }) {
   const board = hand.ownerSVGElement
   const layer = document.getElementById('cardMotion')
   let press = null
+  let held = null
+  let returning = 0
   let suppressClick = false
 
   function move(event) {
@@ -16,19 +30,13 @@ export function bindDrag({ hand, court, ready, preview, drop, cardSprite, reduce
       press.node.classList.add('carried')
       board.classList.add('dragging')
     }
-    const position = new DOMPoint(x, y).matrixTransform(press.inverse)
+    const p = new DOMPoint(x, y).matrixTransform(press.inverse)
     const { left, right, top, bottom } = press.bounds
     const over = x >= left && x <= right && y >= top && y <= bottom
-    const flat = reduced()
-    press.pose = {
-      x: position.x + press.dx,
-      y: position.y + press.dy,
-      scale: press.scale,
-      angle: over ? -3 : 0,
-      pitch: flat ? 0 : -9,
-      yaw: flat ? 0 : 13 * Math.tanh((x - press.x) / 95),
-    }
-    press.paint(press.pose, flat ? 0 : 1)
+    const { start, origin, touch } = press
+    const frame = carry(start, p.x - origin.x, p.y - origin.y, touch, reduced())
+    press.frame = frame
+    press.paint(frame.pose, frame.lift)
     if (press.over !== over) {
       press.over = over
       board.classList.toggle('overCourt', over)
@@ -36,16 +44,52 @@ export function bindDrag({ hand, court, ready, preview, drop, cardSprite, reduce
     }
   }
 
-  function cancel() {
+  function release() {
     if (!press) return
     const { node, pointer, paint } = press
+    if (paint) held = press
     press = null
     if (node.hasPointerCapture(pointer)) node.releasePointerCapture(pointer)
     if (!paint) return
-    layer.replaceChildren()
-    node.classList.remove('carried')
     board.classList.remove('dragging', 'overCourt')
     preview(null)
+  }
+
+  function cancel() {
+    release()
+    if (!held) return
+    cancelAnimationFrame(returning)
+    returning = 0
+    layer.replaceChildren()
+    held.node.classList.remove('carried')
+    held = null
+  }
+
+  function take(id) {
+    const card = held && !returning ? { id: held.id, ...held.frame, dragged: true } : null
+    cancel()
+    if (card || !id || reduced()) return card
+    // A click can happen halfway through the CSS lift. Begin on the actual
+    // printed face, including its current rotation and magnification.
+    const face = hand.querySelector(`[data-id="${id}"] .lift`)
+    return face && { id, pose: poseOf(face, board.getScreenCTM().inverse()), dragged: false }
+  }
+
+  function restore() {
+    if (!held || returning) return
+    if (reduced()) return cancel()
+    const { paint, frame, home } = held
+    const start = performance.now()
+    const distance = Math.hypot(frame.pose.x - home.x, frame.pose.y - home.y)
+    const duration = 155 + Math.min(120, distance * 0.18)
+    function tick(now) {
+      const t = (now - start) / duration
+      if (t >= 1) return cancel()
+      const current = returnFrame(frame.pose, home, frame.lift, t)
+      paint(current.pose, current.lift)
+      returning = requestAnimationFrame(tick)
+    }
+    returning = requestAnimationFrame(tick)
   }
 
   // A click can still follow pointerup on the captured element, even after
@@ -53,6 +97,7 @@ export function bindDrag({ hand, court, ready, preview, drop, cardSprite, reduce
   window.addEventListener(
     'pointerdown',
     () => {
+      if (returning) cancel()
       suppressClick = false
     },
     true,
@@ -70,12 +115,9 @@ export function bindDrag({ hand, court, ready, preview, drop, cardSprite, reduce
   )
   hand.addEventListener('pointerdown', (event) => {
     const node = event.target.closest('.handCard.playable')
-    if (!node || !event.isPrimary || event.button !== 0 || press || !ready()) return
+    if (!node || !event.isPrimary || event.button !== 0 || press || held || !ready()) return
     const inverse = board.getScreenCTM().inverse()
     const { clientX: x, clientY: y, pointerId: pointer } = event
-    const start = new DOMPoint(x, y).matrixTransform(inverse)
-    const matrix = inverse.multiply(node.querySelector('.lift').getScreenCTM())
-    const scale = Math.hypot(matrix.a, matrix.b)
     press = {
       node,
       pointer,
@@ -86,9 +128,10 @@ export function bindDrag({ hand, court, ready, preview, drop, cardSprite, reduce
       width: innerWidth,
       height: innerHeight,
       bounds: court.getBoundingClientRect(),
-      dx: (matrix.e - start.x) * 0.75,
-      dy: (matrix.f - start.y) * 0.75 - (event.pointerType === 'touch' ? 100 : 12) * scale,
-      scale: Math.min(0.52, scale * 1.06),
+      origin: new DOMPoint(x, y).matrixTransform(inverse),
+      start: poseOf(node.querySelector('.lift'), inverse),
+      home: poseOf(node, inverse, -21),
+      touch: event.pointerType === 'touch',
     }
     node.setPointerCapture(pointer)
   })
@@ -98,16 +141,20 @@ export function bindDrag({ hand, court, ready, preview, drop, cardSprite, reduce
     // A resize event can arrive one frame after the viewport changes.
     if (innerWidth !== press.width || innerHeight !== press.height) return cancel()
     move(event)
-    const { id, pose, over } = press
-    cancel()
-    if (over && ready()) drop(id, { id, pose })
+    release()
+    if (!held) return
+    if (held.over && ready()) drop(held.id)
+    else restore()
   })
   const interrupt = (event) => {
     if (event.pointerId === press?.pointer) cancel()
   }
   hand.addEventListener('pointercancel', interrupt)
   hand.addEventListener('lostpointercapture', interrupt)
+  window.addEventListener('keydown', () => {
+    if (returning) cancel()
+  })
   window.addEventListener('blur', cancel)
   document.addEventListener('visibilitychange', cancel)
-  return { cancel, active: () => Boolean(press?.paint) }
+  return { cancel, take, restore, active: () => Boolean(press?.paint) }
 }

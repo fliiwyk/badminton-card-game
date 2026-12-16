@@ -48,7 +48,12 @@ export function shot(face, receiver, previous) {
   const impact = smash ? 135 : 0
   const golden = canChallenge(face)
   const fire = smash ? (golden ? 2 : 1) : 0
-  return { kind, ...profile, start, end, curve, impact, fire, golden, ms: profile.time + impact }
+  // Keep the cadence of each family while allowing a crosscourt shot a
+  // little more travel time. The smash audio uses this same duration.
+  const length = Math.hypot(end[0] - start[0], end[1] - start[1])
+  const stretch = Math.max(-1, Math.min(1, (length - 570) / 310))
+  const time = Math.round(profile.time * (1 + 0.075 * stretch))
+  return { kind, ...profile, time, start, end, curve, impact, fire, golden, ms: time + impact }
 }
 
 // Quadratic Bézier, truncated at u using de Casteljau. The guide, the preview,
@@ -67,14 +72,31 @@ export function route({ start, end, curve }, u) {
 export function pose(stroke, progress) {
   const { time, ms, drag, height, spin, impact, kind } = stroke
   const t = Math.min(1, (progress * ms) / time)
-  // Air resistance slows the cork throughout its flight. A drop loses
-  // most of its forward speed as it clears the net.
-  const u = -Math.expm1(-drag * t) / -Math.expm1(-drag)
-  const rise = 4 * t * (1 - t)
-  const altitude = height * rise
-  const pitch = 0.23 + (impact ? 0.38 : height * 1.24 * (2 * t - 1)) * rise + 0.12 * t
-  const roll = u * Math.PI * 2 * spin * (stroke.curve < 0 ? -1 : 1)
+  // Integrate quadratic drag along the printed path. Its derivative gives
+  // the ground speed used for pitch, even for the curved end of a slice.
+  const k = Math.expm1(drag)
+  const u = t === 1 ? 1 : Math.log1p(k * t) / drag
+  const speed = k / (drag * (1 + k * t))
+  const frame = route(stroke, u)
+  const dx = stroke.end[0] - stroke.start[0]
+  const dy = stroke.end[1] - stroke.start[1] + 4 * stroke.curve * (1 - 2 * u)
+  const horizontal = speed * Math.hypot(dx, dy)
+  // High clears rise early, drops hold their height a little longer.
+  // The receiving zone is a racket contact, not a bounce on the floor.
+  const soft = kind === 'drop' || kind === 'netDrop'
+  const skew = impact ? 0.5 : soft ? -0.28 : height * 0.29
+  const arc = 4 * t * (1 - t)
+  const taper = 1 + skew * (1 - 2 * t)
+  const altitude = height * arc * taper
+  const vertical = height * (4 * (1 - 2 * t) * taper - 2 * skew * arc)
+  const slope = impact ? 0.5 + 0.27 * u : -vertical * 168 / horizontal
+  const flightPitch = 1.35 * Math.tanh(slope / 1.35)
+  const receive = Math.max(0, (t - 0.84) / 0.16)
+  const restPitch = impact ? 0.54 : 0.19 + 0.27 * height + (soft ? 0.28 : 0)
+  const pitch = flightPitch + (restPitch - flightPitch) * receive * receive * (3 - 2 * receive)
+  // The feathers keep spinning as the cork brakes. Much more visible on a slice.
+  const roll = (0.66 * u + 0.34 * t) * Math.PI * 2 * spin * (stroke.curve < 0 ? -1 : 1)
   const hit = impact ? Math.max(0, (progress * ms - time) / impact) : 0
   const shake = Math.sin(hit * Math.PI * 4) * (1 - hit) ** 2 * (kind === 'winningSmash' ? 4.8 : 3.4)
-  return { ...route(stroke, u), u, altitude, pitch, roll, shake }
+  return { ...frame, u, altitude, pitch, roll, shake }
 }

@@ -219,7 +219,9 @@ function makeHandCard(id) {
   node.dataset.id = id
   node.setAttribute('role', 'button')
   node.classList.add('handCard', 'button')
-  node.innerHTML = `<g class="lift"><g transform="translate(-180 -257)">
+  // Keep the bottom edge clickable while the face lifts away from it.
+  node.innerHTML = `<rect x="-180" y="-257" width="360" height="514" fill="transparent"/>
+    <g class="lift"><g transform="translate(-180 -257)">
       <rect class="edge" x="-5" y="-5" width="370" height="527" rx="22"/>
       <use href="#face-${id}"/>
       <rect class="shade" width="360" height="514" rx="20"/>
@@ -246,13 +248,14 @@ function makeHandCard(id) {
   node.onpointermove = (ev) => {
     if (reduced || drag.active() || ev.pointerType !== 'mouse') return
     rect ??= node.getBoundingClientRect()
-    node.style.setProperty('--tip', ((ev.clientX - rect.x - rect.width / 2) / rect.width) * 4 + 'deg')
+    const tilt = 4 * ((ev.clientX - rect.x) / rect.width - 0.5)
+    node.style.setProperty('--tip', Math.max(-2, Math.min(2, tilt)) + 'deg')
   }
   node.onclick = () => selectCard(id)
   return node
 }
 
-function drawHand(ids) {
+function drawHand(ids, slots) {
   // Retain the SVG instances across placement, flight and draw. Remove spent
   // cards first so the remaining nodes keep their identity and focus.
   const active = isHuman()
@@ -273,7 +276,7 @@ function drawHand(ids) {
     node.setAttribute('aria-label', `${i + 1} · ${cardName(id)}, ${hint}`)
     node.setAttribute('tabindex', active ? 0 : -1)
   })
-  table.arrange()
+  table.arrange(slots)
 }
 
 function sizeLast() {
@@ -284,6 +287,7 @@ function sizeLast() {
 function updateBoard({
   top = game.top,
   handIds = game.hands[seat],
+  slots = handIds.length,
   rivalCount = game.hands[1 - seat].length,
   stock = game.deck.length,
   scores = game.scores,
@@ -320,7 +324,7 @@ function updateBoard({
   $('pileCount').textContent = (canDraw() ? 'PIOCHER' : 'PIOCHE') + ' · ' + stock
   $('deck').classList.toggle('available', canDraw())
   $('deck').setAttribute('aria-label', canDraw() ? 'Piocher' : 'Voir la pioche')
-  drawHand(handIds)
+  drawHand(handIds, slots)
 }
 function message(text, button = false) {
   const el = $('prompt')
@@ -574,11 +578,11 @@ function lastDraw(remaining, final, away) {
     },
   )
 }
-function submit(action, drop) {
+function submit(action) {
   const before = game
   const next = step(before, action)
   if (next === before) return
-  drag.cancel()
+  const drop = drag.take(before.turn === seat ? action.card : undefined)
   closePanel(false)
   game = next
   if (before.phase === 'set') {
@@ -588,6 +592,9 @@ function submit(action, drop) {
   const source = before.hands[seat],
     final = game.hands[seat]
   const remaining = source.filter((id) => final.includes(id))
+  // Reserve the incoming slot at the end of the row while a stroke flies.
+  // The hand closes the gap once, without re-centring on the refill.
+  const slots = action.type === 'play' ? final.length : remaining.length
   const incoming = final.length - remaining.length
   // Only the number of cards drawn by the opponent is shown.
   const spent = action.type === 'play' ? (action.winPoint ? 2 : 1) : 0
@@ -598,6 +605,7 @@ function submit(action, drop) {
   const rivalCount = game.hands[1 - seat].length - away
   const view = {
     handIds: remaining,
+    slots,
     rivalCount,
     stock: action.type === 'next' ? game.deck.length : before.deck.length,
     scores: before.scores,
@@ -607,7 +615,7 @@ function submit(action, drop) {
       landed()
       return
     }
-    setPhase('drawing', { handIds: remaining, rivalCount, scores: before.scores })
+    setPhase('drawing', { handIds: remaining, slots, rivalCount, scores: before.scores })
     cue('draw')
     if (isThirdDraw(before, action)) {
       lastDraw(remaining, final, away)
@@ -640,7 +648,7 @@ function submit(action, drop) {
   // Clear a hover preview without moving the shuttle before contact.
   court.show(before.top, before.turn, 1)
   const opponent = before.turn !== seat
-  const travel = opponent ? 410 : drop ? 365 : 540
+  const travel = opponent ? 410 : drop?.dragged ? 365 : 540
   const ms = replayCard ? 600 : travel + (game.top.winPoint ? 110 : 0)
   const place = table.place(game.top, source, remaining, opponent, drop)
   const firstContact = (1 - pairDelay) * contact
@@ -708,10 +716,10 @@ function openSet() {
   opening = startDeal(stage, game.top.id, cue, serve, next)
   schedule(opening.ms, opening.finish, opening.render)
 }
-function selectCard(id, drop) {
+function selectCard(id) {
   if (!isHuman() || modal.open || !game.hands[seat].includes(id)) return
   const face = directShot(game, id, quick)
-  if (face) submit(play(face), drop)
+  if (face) submit(play(face))
   else review(id)
 }
 function mainAction() {
@@ -724,7 +732,7 @@ function mainAction() {
 function panel(view, title, id) {
   cancelAnimationFrame(raf)
   replay?.silence()
-  drag.cancel()
+  if (view !== 'card' && view !== 'bonus') drag.cancel()
   silenceDraw()
   $('pointCards')?.remove()
   modal.dataset.view = view
@@ -742,6 +750,7 @@ function panel(view, title, id) {
 function closePanel(resume = true) {
   if (!modal.open) return
   modal.close()
+  if (resume) drag.restore()
   stopHallPreview()
   if (inMenu) syncHall()
   $('pointCards')?.remove()

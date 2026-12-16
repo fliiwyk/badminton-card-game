@@ -1,3 +1,4 @@
+import shuttleUrl from './media/shuttle-nacre.glb?url'
 import { createShuttle } from '../gymnase/shuttle'
 import { guide, place, targets } from '../gymnase/flight'
 import { pose, route, shot } from './strokes'
@@ -42,12 +43,22 @@ export function createCourt() {
   overlay.append(motion)
   model.before(overlay)
   motion.append($('guide'), $('jokerTargets'), $('goldTrail'), air, $('smashFire'), shadow, fallback)
-  shadow.setAttribute('fill', '#051b25')
+  fallback.firstElementChild.setAttribute('href', '#nacre')
+  fallback.classList.remove('whiteBird')
+  // A fixed soft edge avoids rebuilding an SVG blur on every animation frame.
+  overlay.insertAdjacentHTML('afterbegin', `<defs>
+    <radialGradient id="contactShadow">
+      <stop stop-color="#02131f"/>
+      <stop offset=".54" stop-color="#02131f" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#02131f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>`)
+  shadow.setAttribute('fill', 'url(#contactShadow)')
   let vector, projection, displayedFace, displayedReceiver
   const repaint = () => {
     if (vector) put(...vector, projection)
   }
-  const put = createShuttle(model, fallback, surface, repaint)
+  const put = createShuttle(model, fallback, surface, repaint, shuttleUrl)
 
   function paint(stroke, t) {
     displayedFace = null
@@ -76,18 +87,17 @@ export function createCourt() {
     if (shake) place(mat, sign * shake, shake * 0.55)
     // The light is high and left. The gap, size and softness of the shadow
     // are the height reference while the overhead camera stays locked.
-    place(shadow, x + 5 + altitude * 22, y + 10 + altitude * 52, angle)
-    shadow.setAttribute('rx', 25 - 4 * altitude)
-    shadow.setAttribute('ry', 10 - 1.5 * altitude)
-    shadow.setAttribute('opacity', 0.42 - 0.105 * altitude)
-    shadow.style.filter = 'blur(' + (1.15 + altitude * 2.55) + 'px)'
-    vector = [x, y, angle, altitude * 1.36, frame.roll, frame.pitch]
+    place(shadow, x + 5 + altitude * 27, y + 10 + altitude * 62, angle)
+    shadow.setAttribute('rx', 34 - 4 * altitude)
+    shadow.setAttribute('ry', 14 + 4 * altitude)
+    shadow.setAttribute('opacity', 0.55 - 0.28 * altitude)
+    vector = [x, y, angle, 0.22 + altitude * 1.32, frame.roll, frame.pitch]
     repaint()
     trace(flight, frame, false)
 
     goldTrail(flight, frame)
     flame(flight, frame)
-    if (!flight.golden && !flight.fire && flight.time <= 525 && u > 0 && u < 1) {
+    if (!flight.golden && !flight.fire && flight.height <= 0.14 && u > 0 && u < 1) {
       const wake = Math.min(1, u * 4, (1 - u) * 5)
       const length = Math.min(1, Math.hypot(x - flight.start[0], y - flight.start[1]) / 140)
       place(air, x, y, angle)

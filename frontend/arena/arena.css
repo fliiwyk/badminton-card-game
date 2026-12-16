@@ -600,6 +600,14 @@ body.still * {
 #hand .handCard:is(:hover, :focus-visible) .lift {
   transform: translateY(-42px) rotate(var(--tip, 0deg));
 }
+#stage.interactive #hand .playable:focus-visible .lift {
+  transform: translateY(-46px) scale(1.035);
+}
+@media (hover: hover) {
+  #stage.interactive #board:not(.dragging) #hand .playable:hover .lift {
+    transform: translateY(-46px) rotate(var(--tip, 0deg)) scale(1.035);
+  }
+}
 #hand .glint {
   pointer-events: none;
   opacity: 0;

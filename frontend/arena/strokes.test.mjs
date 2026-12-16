@@ -150,3 +150,29 @@ test('Le souffle du smash laisse passer la frappe et se tait à la réception', 
     assert.ok(peak(data.slice(-rate * 0.014)) < 0.02)
   }
 })
+
+test('Le freinage, le sommet et l’inclinaison distinguent le dégagé, l’amorti et le drive', () => {
+  const [clear, drop, drive] = [cards[9][0], cards[6][1], cards[14][1]].map((f) => shot(f, 1))
+  assert.ok(pose(clear, 0.4).altitude > pose(clear, 0.6).altitude)
+  assert.ok(pose(drop, 0.4).altitude < pose(drop, 0.6).altitude)
+  assert.ok(pose(clear, 0.1).pitch < 0 && pose(clear, 0.8).pitch > 0)
+  assert.ok(pose(drop, 1).pitch > 2 * pose(drive, 1).pitch)
+  for (const stroke of [clear, drop, drive]) {
+    let last = 0
+    let speed = Infinity
+    for (let i = 1; i <= 90; i++) {
+      const current = pose(stroke, i / 90).u
+      assert.ok(current > last && current - last < speed)
+      speed = current - last
+      last = current
+    }
+  }
+})
+
+test('La diagonale allonge le vol sans déplacer la cible ni modifier le bonus', () => {
+  const base = { move: 'drive', from: 'midLeft' }
+  const line = shot({ ...base, to: 'midRight' }, 1)
+  const cross = shot({ ...base, to: 'midLeft' }, 1)
+  assert.ok(cross.time > line.time)
+  checkZone(pose(cross, 1), 'midLeft', 1)
+})

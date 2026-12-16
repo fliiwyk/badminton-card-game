@@ -1,3 +1,4 @@
+import shuttleUrl from '../src/assets/render/shuttle.glb?url'
 import { mountBoard, cardName, nameOf } from './artwork'
 import { createCourt } from './flight'
 import { createCardTable } from './card-motion'
@@ -33,7 +34,7 @@ import './bird.css'
 
 const $ = (id) => document.getElementById(id)
 mountBoard($('root'))
-const court = createCourt()
+const court = createCourt(shuttleUrl)
 const table = createCardTable()
 const modal = $('modal'),
   stage = $('stage'),

@@ -44,7 +44,7 @@ export function createCardTable(motion) {
   const slide = motion?.slide ?? transform
   const hand = $('hand'),
     rival = $('rivalHand')
-  let layout, shown
+  let layout, shown, handSlots
   function configure(next) {
     layout = next
     motion?.resize(layout)
@@ -57,7 +57,7 @@ export function createCardTable(motion) {
     )
     if (shown) show(shown)
     arrangeRival()
-    arrange()
+    arrange(handSlots)
   }
   function inHand(i, n) {
     const { narrow, baseHeight, boardWidth, trayTop } = layout
@@ -148,16 +148,19 @@ export function createCardTable(motion) {
       Math.min(layout.narrow ? 48 : 32, (layout.narrow ? 830 : 345) / $('prevName').textContent.length),
     )
   }
-  function arrange() {
-    Array.from(hand.children).forEach((el, i) => transform(el, inHand(i, hand.children.length)))
+  function arrange(slots = hand.children.length) {
+    handSlots = slots
+    Array.from(hand.children).forEach((el, i) => transform(el, inHand(i, slots)))
   }
-  function slideHand(before, after, t) {
-    if (before.length === after.length) return
+  function slideHand(before, after, t, fromCount, toCount) {
     for (const node of hand.children) {
       const id = Number(node.dataset.id)
-      const from = inHand(before.indexOf(id), before.length)
-      const to = inHand(after.indexOf(id), after.length)
-      slide(node, interpolate(from, to, t))
+      const i = before.indexOf(id)
+      const j = after.indexOf(id)
+      if (fromCount === toCount && i === j) continue
+      const from = inHand(i, fromCount)
+      const to = inHand(j, toCount)
+      slide(node, motion ? motion.handPose(from, to, t, j, after.length) : interpolate(from, to, ease(t)))
     }
   }
   function clear() {
@@ -174,7 +177,7 @@ export function createCardTable(motion) {
       const shift = ease((progress - 0.18) / 0.7)
       const held = rival.children.length
       if (opponent) arrangeRival(held + cards.length, held, shift)
-      else slideHand(source, remaining, shift)
+      else slideHand(source, remaining, (progress - 0.18) / 0.7, source.length, handSlots)
       cards.forEach((paint, i) => {
         const { left } = layout
         const local = onPile(ids.length === 2, ids.length === 2 && i === 0)
@@ -184,17 +187,17 @@ export function createCardTable(motion) {
           y: left.y + local.y * left.scale,
           scale: local.scale * left.scale,
         }
-        const fromDrop = drop?.id === ids[i]
-        const start = fromDrop
+        const picked = drop?.id === ids[i]
+        const start = picked
           ? drop.pose
           : opponent
             ? rivalPose(i, held + cards.length)
             : inHand(source.indexOf(ids[i]), source.length)
-        if (!opponent && !fromDrop) start.y -= 21 * start.scale
+        if (!opponent && !picked) start.y -= 21 * start.scale
         const delay = ids.length === 2 ? pairDelay : 0
         const t = clamp((progress - delay * i) / (1 - delay))
         if (motion) {
-          const frame = motion.placement(start, end, t, opponent, fromDrop)
+          const frame = motion.placement(start, end, t, opponent, picked && drop.dragged, drop?.lift)
           paint(frame.pose, frame.lift, frame.flip)
           return
         }
@@ -219,7 +222,7 @@ export function createCardTable(motion) {
       const shift = ease(progress / 0.77)
       const total = rival.children.length + opponentCount
       if (opponentCount) arrangeRival(rival.children.length, total, shift)
-      else slideHand(source, final, shift)
+      else slideHand(source, final, progress / 0.77, handSlots, final.length)
       cards.forEach((paint, i) => {
         const { right, narrow } = layout
         const start = narrow

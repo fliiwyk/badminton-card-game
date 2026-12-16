@@ -78,11 +78,19 @@ La troisième pioche de secours marque un temps d’arrêt au-dessus du terrain.
 
 ## Cartes en mouvement
 
+La prise suit le pointeur et se relève progressivement au doigt. Une carte glissée sur le terrain attend la confirmation là où elle a été relâchée. En cas d’annulation, elle revient dans la main en 155 à 275 ms selon la distance. Une nouvelle saisie interrompt ce retour. Échap pendant le glisser, un changement de fenêtre ou un redimensionnement annulent immédiatement la saisie.
+
+Les cartes voisines réservent les emplacements des cartes de remplacement dès la pose. Elles restent fixes pendant le vol et la pioche automatique. `grip.js` calcule la prise, le retour et le léger décalage entre cartes d’une même rangée. Le moteur conserve l’ordre et la composition des deux mains.
+
 La pose dure 540 ms depuis la main, 365 ms après un glisser et 410 ms pour l’ordinateur. Une combinaison ajoute 110 ms. Le premier coin touche la pile à 79 % du mouvement de chaque carte. La carte finit de basculer puis le volant part. Les cartes de ralenti conservent leur pose de 600 ms. La dernière pioche garde son retournement lent.
 
 Dans `paper.js`, une rotation Three.js oriente le recto, le verso et les tranches. La projection de chaque surface évite que WebKit aplatisse les bords. Dans `card-stage.js`, seules les cartes en déplacement sont isolées du plateau. Les impressions SVG restent fixes et le jeu anime les transformations et l’opacité avec la même horloge que le volant. Le jeu libère les calques à la fin de chaque mouvement.
 
 ## Frappes et son
+
+La vitesse diminue selon une loi de traînée quadratique le long du tracé imprimé. La durée varie de 7,5 % au maximum selon la distance. La hauteur et la rotation sont stylisées pour la vue du dessus. L’inclinaison suit la montée puis la descente. Le smash pointe d’emblée vers le bas. Ces paramètres visuels ne déterminent jamais le résultat du coup.
+
+Le modèle de terrain `media/shuttle-nacre.glb` est généré depuis la racine du dépôt avec `blender -b --factory-startup --python-exit-code 1 -P tools/nacre-shuttle.py`. Ajouter `-- Volant-Nacre.blend` pour enregistrer la scène modifiable. Au chargement, les seize plumes, les attaches et le bouchon sont regroupés par matière pour limiter le nombre de dessins à six. Sans WebGL, le symbole vectoriel Nacre des cartes suit le même tracé.
 
 La boucle instrumentale **Courtside Cards** démarre à la première interaction avec le son activé. Dans **Réglages** ou **Temps mort**, « Son du jeu » coupe tout et « Musique d’ambiance » permet de couper uniquement la musique. Le curseur règle le volume de la musique, initialement à 45 %. Le jeu mémorise le dernier niveau non nul. La musique baisse pendant les frappes et s’efface complètement pendant le ralenti. Elle se coupe lorsque l’onglet est masqué.
 

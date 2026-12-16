@@ -1,3 +1,4 @@
+import { handPose } from './grip'
 import { sheet } from './deal'
 import { placement, projector } from './paper'
 import './card-stage.css'
@@ -61,5 +62,5 @@ export function createCardStage() {
     for (const node of copies.keys()) node.style.removeProperty('visibility')
     copies.clear()
   }
-  return { resize, slide, clear, sprite, placement }
+  return { resize, slide, clear, sprite, placement, handPose }
 }

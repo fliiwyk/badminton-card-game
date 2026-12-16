@@ -36,7 +36,7 @@ export function targets(side) {
   const dots = $('jokerTargets').children
   ;['midLeft', 'midRight'].forEach((z, i) => place(dots[i], ...point(z, side)))
 }
-export function createCourt() {
+export function createCourt(shuttleUrl) {
   const model = $('model'),
     fallback = $('shuttle'),
     shadow = $('shadow')
@@ -44,7 +44,7 @@ export function createCourt() {
   const repaint = () => {
     if (vector) put(...vector)
   }
-  const put = createShuttle(model, fallback, $('surface'), repaint)
+  const put = createShuttle(model, fallback, $('surface'), repaint, shuttleUrl)
   function show(face, receiver, t = 1, preview) {
     const visible = Boolean(face.from)
     model.style.visibility =
