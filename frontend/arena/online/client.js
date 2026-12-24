@@ -51,7 +51,7 @@ export function onlineClub(hooks) {
   dialog.setAttribute('aria-labelledby', 'clubTitle')
   dialog.innerHTML = `
     <div class="clubTop">
-      <div class="clubMark">${icon('online')}</div><h2 id="clubTitle">Jouer en ligne</h2>
+      <div class="clubMark">${icon('online')}</div><h2 id="clubTitle">Salons de test</h2>
       <button class="clubClose" aria-label="Fermer">×</button>
     </div>
     <div class="clubBody">
@@ -560,17 +560,9 @@ export function onlineClub(hooks) {
   })
   function init() {
     const link = document.getElementById('online')
+    // A standalone test must never open the live lobby.
+    if (location.protocol === 'file:') return
     link.hidden = false
-    if (location.protocol === 'file:') {
-      link.querySelector('small').textContent = 'Ouvrir les matchs sur le site'
-      link.onclick = () =>
-        window.open(
-          'https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#en-ligne',
-          '_blank',
-          'noopener',
-        )
-      return
-    }
     link.onclick = () => open()
     const invitation = clean(location.hash.split('#match=')[1] || '')
     session = read('bc-seat')
@@ -580,7 +572,7 @@ export function onlineClub(hooks) {
       find('.clubClose').hidden = false
       find('.clubTop h2').textContent = 'Reconnexion au match…'
       const back = () => {
-        find('.clubTop h2').textContent = 'Jouer en ligne'
+        find('.clubTop h2').textContent = 'Salons de test'
         find('.clubClose').onclick = close
       }
       find('.clubClose').onclick = () => {

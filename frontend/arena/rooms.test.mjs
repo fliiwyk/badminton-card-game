@@ -1,29 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { DatabaseSync } from 'node:sqlite'
-import { readFileSync } from 'node:fs'
+import { memoryRooms } from '../atelier/memory.mjs'
 import { roomApi } from './online/rooms.js'
 import { computer } from '../src/game/engine'
 
 function fixture(t) {
-  const db = new DatabaseSync(':memory:')
+  const { db, binding } = memoryRooms()
   t.after(() => db.close())
-  db.exec(readFileSync(new URL('./online/drizzle/0000_superb_warbound.sql', import.meta.url), 'utf8'))
-  db.exec(readFileSync(new URL('./online/drizzle/0001_presence_chat.sql', import.meta.url), 'utf8'))
-  // Same prepared statements as the hosted Worker, on an isolated local database.
-  const binding = {
-    prepare(sql) {
-      const stmt = db.prepare(sql)
-      return {
-        bind: (...args) => ({
-          first: () => stmt.get(...args),
-          all: () => ({ results: stmt.all(...args) }),
-          run: () => ({ meta: stmt.run(...args) }),
-        }),
-      }
-    },
-    batch: (list) => list.map((s) => s.run()),
-  }
   async function post(op, input = {}, status = 200) {
     const req = new Request('https://example.test/api/duel', {
       method: 'POST',

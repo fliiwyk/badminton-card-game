@@ -1,3 +1,4 @@
+import { localDuel } from '../atelier/duel.mjs'
 import { defineConfig } from 'vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 import { fileURLToPath } from 'node:url'
@@ -7,7 +8,12 @@ export default defineConfig(({ mode }) => {
   return {
     root: fileURLToPath(new URL('.', import.meta.url)),
     base: './',
-    server: { fs: { allow: [fileURLToPath(new URL('../../', import.meta.url))] } },
+    server: {
+      host: '127.0.0.1',
+      port: 5187,
+      strictPort: true,
+      fs: { allow: [fileURLToPath(new URL('../../', import.meta.url))] },
+    },
     build: web
       ? {
           outDir: 'web/dist',
@@ -21,18 +27,6 @@ export default defineConfig(({ mode }) => {
           },
         }
       : { outDir: 'dist', assetsInlineLimit: 4000000 },
-    plugins: web
-      ? [
-          {
-            name: 'arena-playtest',
-            transformIndexHtml(html) {
-              return html.replace(
-                '<title>BadmintonCard</title>',
-                '<meta name="robots" content="noindex, nofollow" />\n    <title>BadmintonCard Arena</title>',
-              )
-            },
-          },
-        ]
-      : [viteSingleFile()],
+    plugins: web ? [] : [localDuel(), viteSingleFile()],
   }
 })

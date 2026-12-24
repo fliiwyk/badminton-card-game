@@ -1,0 +1,67 @@
+#home .atelierLabel {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: 0.65em;
+  font-size: clamp(13px, 1.15vw, 18px);
+  font-weight: 500;
+  color: #eadfff;
+}
+.atelierLabel strong {
+  color: #d3bbff;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+  font-size: 0.84em;
+  text-transform: uppercase;
+  border-right: 1px solid #c9aaff66;
+  padding-right: 0.8em;
+}
+@media (max-width: 860px) {
+  .atelierLabel strong { display: none; }
+}
+@media (max-width: 665px) {
+  #home .topbar { flex-wrap: wrap; }
+  #home .atelierLabel {
+    order: 1;
+    flex: 0 0 100%;
+    justify-content: center;
+    margin-top: 0.6em;
+    font-size: 12px;
+  }
+}
+#home #openWorkshop {
+  position: absolute;
+  right: 4%;
+  bottom: 3dvh;
+  gap: 0.62em;
+  font-size: clamp(13px, 1.05vw, 17px);
+  color: #e7d8ff;
+}
+#openWorkshop svg { width: 1.15em; height: 1.15em; }
+#modal[data-view='workshop'] #content { display: grid; gap: 12px; }
+#modal[data-view='workshop'] p { margin: 0; line-height: 1.45; }
+#modal[data-view='workshop'] .download {
+  background: var(--shine);
+  color: white;
+  font-size: 17px;
+  font-weight: 650;
+  text-decoration: none;
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+#modal[data-view='workshop'] textarea {
+  width: 100%;
+  height: 8em;
+  font: inherit;
+  font-size: 15px;
+  padding: 10px;
+}
+@media (max-aspect-ratio: 9/10), (max-width: 665px) {
+  #home #openWorkshop {
+    position: static;
+    flex-shrink: 0;
+    margin: 0 auto max(12px, env(safe-area-inset-bottom));
+  }
+}

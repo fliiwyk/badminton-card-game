@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "atelier": "npm run arena -- --open",
+    "atelier:verifier": "npm test && npm run arena:build && npm run arena:host && node atelier/verify.mjs",
     "arena": "vite --config arena/vite.config.mjs",
     "arena:build": "vite build --config arena/vite.config.mjs",
     "arena:web": "vite build --config arena/vite.config.mjs --mode web",

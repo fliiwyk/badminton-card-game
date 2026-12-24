@@ -1,3 +1,4 @@
+import workshopPrompt from '../atelier/consigne.txt?raw'
 import { cardName, nameOf } from '../gymnase/artwork'
 import { createCardStage } from './card-stage'
 import { contact } from './paper'
@@ -1582,6 +1583,30 @@ $('duo').onclick = () => startMode('duo')
 $('training').onclick = challengeMenu
 $('collection').onclick = () => gallery(13)
 $('help').onclick = rules
+$('openWorkshop').onclick = () => {
+  panel('workshop', 'Modifier ma copie')
+  add('p', '1. Télécharge le projet et décompresse le fichier ZIP sur ton ordinateur.')
+  const download = add('a', 'Télécharger le projet')
+  download.className = 'download'
+  download.href = 'https://github.com/fliiwyk/badminton-card-game/archive/refs/heads/atelier.zip'
+  download.target = '_blank'
+  download.rel = 'noopener noreferrer'
+  add('p', '2. Ouvre le dossier dans ton assistant de programmation. Colle cette consigne, puis explique ton idée.')
+  const copy = button('Copier la consigne pour mon IA', async () => {
+    try {
+      await navigator.clipboard.writeText(workshopPrompt.trim())
+      copy.textContent = 'Consigne copiée'
+    } catch {
+      const field = add('textarea', workshopPrompt.trim())
+      field.readOnly = true
+      field.setAttribute('aria-label', 'Consigne à copier')
+      copy.replaceWith(field)
+      field.focus()
+      field.select()
+    }
+  }, 'sub')
+  add('p', 'Tes essais restent sur ton ordinateur. Le guide ATELIER.md explique comment les partager.').className = 'hint'
+}
 $('music').onclick = toggleSound
 $('resumeGame').onclick = resume
 $('prefs').onclick = () => {

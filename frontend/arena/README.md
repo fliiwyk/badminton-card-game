@@ -15,19 +15,19 @@ Avec Node.js 22 et npm, depuis le dossier `frontend` après `npm ci`.
 | `npm test` | Règles, coordonnées, parties complètes simulées et défis |
 | `npm run dev` ou `npm run offline` | Interface classique et export classique, indépendants d’Arena |
 
-Le fichier autonome contient les images, le modèle, les polices, les pistes audio et le code du jeu. Les modes locaux fonctionnent hors connexion. Le bouton Jouer en ligne de ce fichier ouvre le site public. Si le navigateur autorise le stockage local, **Reprendre** retrouve le dernier match solo, de carrière ou de duel local, même après fermeture. La sauvegarde contient les mains, le score, la pioche et le temps de jeu. Un nouveau match local utilise le même emplacement, `badminton-match-v1`. Les défis et le mode en ligne le laissent intact. En duel local, les mains restent masquées à la reprise.
+Le fichier autonome contient les images, le modèle, les polices, les pistes audio et le code du jeu. Les modes locaux fonctionnent hors connexion. Le bouton Jouer en ligne est masqué dans le fichier autonome de test. Si le navigateur autorise le stockage local, **Reprendre** retrouve le dernier match solo, de carrière ou de duel local, même après fermeture. La sauvegarde contient les mains, le score, la pioche et le temps de jeu. Un nouveau match local utilise le même emplacement, `badminton-match-v1`. Les défis et le mode en ligne le laissent intact. En duel local, les mains restent masquées à la reprise.
 
 La version web charge les ressources séparément avec des noms de fichiers versionnés. Le navigateur peut réutiliser les fichiers inchangés. Les effets audio sont demandés au premier geste avec le son activé. La musique attend que son volume soit actif. Le gymnase ne se charge qu’au premier échange ou à l’essai du curseur, si son réglage est actif. Pour tester cette version localement, exécuter `python3 -m http.server 8080 --bind 127.0.0.1 --directory arena/web/dist` depuis `frontend`, puis ouvrir [le jeu](http://127.0.0.1:8080).
 
 ## Ouvertures
 
-Le [générique Premier vol](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#intro) est proposé une fois par onglet avant le menu. **Jouer** lance les 7,7 secondes du film avec son thème original. Le jeu prépare **Courtside Cards** pendant la projection et lance cette musique au menu, puis garde la même boucle en partie. **Passer** ou Échap mène directement au menu. **Réglages → Revoir la cinématique** relance le film avec les préférences audio du jeu. Les invitations, les liens vers la carte, la reprise et le mode « Réduire les animations » évitent le générique à l’ouverture.
+Le [générique Premier vol](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/#intro) est proposé une fois par onglet avant le menu. **Jouer** lance les 7,7 secondes du film avec son thème original. Le jeu prépare **Courtside Cards** pendant la projection et lance cette musique au menu, puis garde la même boucle en partie. **Passer** ou Échap mène directement au menu. **Réglages → Revoir la cinématique** relance le film avec les préférences audio du jeu. Les invitations, les liens vers la carte, la reprise et le mode « Réduire les animations » évitent le générique à l’ouverture.
 
 L’édition cadeau propose son propre film à la place du générique public. Le bouton de l’enveloppe sur l’accueil le rejoue. Avec les animations réduites, le jeu passe directement au menu ou présente la lettre statique. Le [dossier de réalisation](../cinema/README.md) décrit le rendu et la personnalisation hors ligne.
 
 ## Jouer à distance
 
-Ouvrir [Jouer en ligne](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#en-ligne), saisir un pseudo puis choisir la visibilité et les points par set. À l’arrivée du deuxième joueur, le serveur désigne au hasard celui qui choisit la couleur du jeton. Son adversaire reçoit la face opposée. Le serveur lance le jeton une seule fois après le choix.
+Ouvrir [Jouer en ligne](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/#en-ligne), saisir un pseudo puis choisir la visibilité et les points par set. À l’arrivée du deuxième joueur, le serveur désigne au hasard celui qui choisit la couleur du jeton. Son adversaire reçoit la face opposée. Le serveur lance le jeton une seule fois après le choix.
 
 - **Privé** est le choix initial. Envoyer le lien ou le code de 12 caractères uniquement à l'invité. Toute personne disposant de cette invitation peut prendre la place libre.
 - **Public** fait apparaître le match dans la liste. Une partie en cours y reste visible avec la mention « Complet ». Les deux joueurs voient chacun leur main et le même tirage.
@@ -44,17 +44,17 @@ Ouvrir [Jouer en ligne](https://badmintoncard-arena.companionablesunflower16.cha
 
 ## Carte du monde
 
-Le **Mode carrière** ouvre directement la carte sur la prochaine étape à gagner. Le [globe](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#monde) et la liste utilisent les mêmes victoires. Les cinq villes se visitent dès le départ. Gagner le tournoi d’une ville donne accès au match suivant.
+Le **Mode carrière** ouvre directement la carte sur la prochaine étape à gagner. Le [globe](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/#monde) et la liste utilisent les mêmes victoires. Les cinq villes se visitent dès le départ. Gagner le tournoi d’une ville donne accès au match suivant.
 
 Sélectionner une ville sur le globe puis **Entrer** pour visiter sa maquette. Le bouton **Ville** et les repères du globe ouvrent aussi cette vue. Seul l’écran de la ville propose **Jouer** ou **Rejouer**. Chaque ville reste accessible même si son tournoi est verrouillé. La barre d’adresse permet de partager la visite sur le Web. Les liens ne modifient ni les titres ni le match en pause.
 
 | Ville | Repères de la miniature |
 | --- | --- |
-| [Pamiers](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#pamiers) | Clocher de Saint-Antonin, canal et Pyrénées |
-| [Toulouse](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#toulouse) | Capitole, Saint-Sernin et pont sur la Garonne |
-| [Paris](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#paris) | Tour Eiffel, façades et bateaux sur la Seine |
-| [Kuala Lumpur](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#kuala-lumpur) | Tours Petronas, passerelle, parc et tribunes |
-| [Tokyo](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#tokyo) | Pagode, cerisiers, train et mont Fuji |
+| [Pamiers](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/#pamiers) | Clocher de Saint-Antonin, canal et Pyrénées |
+| [Toulouse](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/#toulouse) | Capitole, Saint-Sernin et pont sur la Garonne |
+| [Paris](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/#paris) | Tour Eiffel, façades et bateaux sur la Seine |
+| [Kuala Lumpur](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/#kuala-lumpur) | Tours Petronas, passerelle, parc et tribunes |
+| [Tokyo](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/#tokyo) | Pagode, cerisiers, train et mont Fuji |
 
 Faire glisser la carte pour la tourner. Utiliser la molette, deux doigts ou les commandes + et − pour zoomer. Les flèches du clavier fonctionnent quand la carte a le focus. **Solo** revient au choix du mode. Annuler le tirage au sort conserve la ville choisie. La liste des étapes reste accessible sur les appareils sans 3D.
 

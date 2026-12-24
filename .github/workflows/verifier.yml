@@ -32,3 +32,12 @@ jobs:
       - run: npm test
       - name: Compiler le jeu et le serveur sans déploiement
         run: npm run arena:host
+      - name: Vérifier l’isolement de l’atelier
+        run: npm run arena:build && node atelier/verify.mjs
+      - name: Conserver le jeu de test hors ligne
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: BadmintonCard-Atelier
+          path: frontend/arena/dist/index.html
+          if-no-files-found: error
+          retention-days: 14

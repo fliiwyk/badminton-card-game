@@ -1,6 +1,8 @@
-# BadmintonCard
+# BadmintonCard · Atelier
 
-[**Jouer**](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/) · [**Ouvrir la version de test**](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/) · [**Modifier le jeu avec une IA**](https://github.com/fliiwyk/badminton-card-game/blob/atelier/ATELIER.md) · [Règlement](REGLES.md)
+**Vous êtes sur la branche de test.** Suivre [le guide de modification avec une IA](ATELIER.md). Depuis le dossier `frontend`, utiliser `npm ci` puis `npm run atelier`.
+
+[**Ouvrir la version de test**](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/) · [**Modifier le jeu avec une IA**](https://github.com/fliiwyk/badminton-card-game/blob/atelier/ATELIER.md) · [Règlement](REGLES.md)
 
 ## Choisir sa version
 
@@ -15,13 +17,13 @@
 
 ## Jouer à Arena
 
-[Jouer en ligne](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#en-ligne) dans deux navigateurs. Chaque joueur choisit un pseudo. Créer un match privé pour inviter par lien ou par code, ou choisir Public pour ouvrir une place dans la liste des matchs.
+[Jouer en ligne](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/#en-ligne) dans deux navigateurs. Chaque joueur choisit un pseudo. Créer un match privé pour inviter par lien ou par code, ou choisir Public pour ouvrir une place dans la liste des matchs.
 
 [Arena](frontend/arena/README.md) reprend le moteur et les 53 cartes du gymnase. Le menu propose aussi un match libre contre l’ordinateur, une carrière en cinq étapes du tournoi de Pamiers au championnat du monde, un duel à deux sur le même appareil et trois défis guidés.
 
-[Explorer la carte 3D](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#monde) ou [visiter Pamiers en Ariège](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#pamiers) pour lancer le premier tournoi. Les victoires débloquent les destinations suivantes.
+[Explorer la carte 3D](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/#monde) ou [visiter Pamiers en Ariège](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/#pamiers) pour lancer le premier tournoi. Les victoires débloquent les destinations suivantes.
 
-Depuis le dossier `frontend`, exécuter `npm ci`, puis `npm run arena` pour ouvrir le serveur de développement. La commande `npm run arena:build` produit le fichier autonome `frontend/arena/dist/index.html`. Il suffit de l’ouvrir dans un navigateur. Les modes locaux fonctionnent hors connexion. Le bouton Jouer en ligne ouvre le site dans un autre onglet.
+Depuis le dossier `frontend`, exécuter `npm ci`, puis `npm run arena` pour ouvrir le serveur de développement. La commande `npm run arena:build` produit le fichier autonome `frontend/arena/dist/index.html`. Il suffit de l’ouvrir dans un navigateur. Les modes locaux fonctionnent hors connexion. Le bouton Jouer en ligne est masqué dans ce fichier autonome.
 
 ## Gymnase classique
 

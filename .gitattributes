@@ -1,0 +1,4 @@
+# Distribuer l’atelier sans l’emballage cadeau ni les outils de livraison.
+frontend/cinema export-ignore
+tools/macos export-ignore
+.github export-ignore
