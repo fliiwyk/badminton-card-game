@@ -1,6 +1,19 @@
-# BadmintonCard · jeu navigateur
+# BadmintonCard
 
-## Essayer la nouvelle interface
+[**Jouer**](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/) · [**Ouvrir la version de test**](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/) · [**Modifier le jeu avec une IA**](https://github.com/fliiwyk/badminton-card-game/blob/atelier/ATELIER.md) · [Règlement](REGLES.md)
+
+## Choisir sa version
+
+| Besoin | Où commencer |
+| --- | --- |
+| Retrouver la version stable d’Arena | [Branche main](https://github.com/fliiwyk/badminton-card-game/tree/main) |
+| Tester une idée chez soi | [Télécharger l’atelier avec ses sources](https://github.com/fliiwyk/badminton-card-game/archive/refs/heads/atelier.zip) |
+| Proposer une évolution | Créer sa propre copie sur GitHub puis ouvrir une demande de fusion vers [atelier](https://github.com/fliiwyk/badminton-card-game/tree/atelier) |
+| Retrouver un ancien état | [Arena de référence](https://github.com/fliiwyk/badminton-card-game/tree/arena-reference) ou [premier prototype](https://github.com/fliiwyk/badminton-card-game/tree/archive/prototype) |
+
+`main` est la référence commune. `atelier` sert aux essais. Les anciennes branches sont conservées pour leur historique. GitHub vérifie les changements sans déployer de site. Les deux publications sont indépendantes et les salons de test sont séparés des matchs habituels.
+
+## Jouer à Arena
 
 [Jouer en ligne](https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#en-ligne) dans deux navigateurs. Chaque joueur choisit un pseudo. Créer un match privé pour inviter par lien ou par code, ou choisir Public pour ouvrir une place dans la liste des matchs.
 

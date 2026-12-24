@@ -1,0 +1,34 @@
+name: Vérifier BadmintonCard
+on:
+  push:
+    branches: [main, atelier]
+  pull_request:
+    branches: [main, atelier]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verification-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  jeu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: npm ci --no-fund --no-audit
+      - run: npm test
+      - name: Compiler le jeu et le serveur sans déploiement
+        run: npm run arena:host

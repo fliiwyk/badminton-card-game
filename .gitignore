@@ -53,3 +53,15 @@ pids
 
 # Electron or special cases
 electron-out/
+
+# Données locales, édition privée et déploiements Sites
+.openai/hosting.json
+.wrangler/
+.sites-runtime/
+*.app/
+BadmintonCard-Pour-Papa*
+BadmintonCard-Dedicace*
+cadeau.mp4
+message.json
+.env.*
+!.env.example
