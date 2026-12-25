@@ -320,7 +320,9 @@ function createOpponent(cards2, legal2) {
     return regular.length ? { face: pick(regular), bonus: turn.bonus } : { face: turn.moves[0] };
   };
 }
-const formats = [7, 15, 21];
+const formats = [5, 8, 15];
+const caps = { 5: 10, 8: 15, 15: 21 };
+const setCap = (goal) => caps[goal] ?? 21;
 const cards = {};
 for (const c of allCards) {
   const id = c.id;
@@ -380,7 +382,7 @@ function startRally(g) {
   g.history.push({ player: g.server, move: g.top.move, from: g.top.from, zone: g.top.to });
   checkBlocked(g);
 }
-function newGame(goal = 21, intro = false, server = 1) {
+function newGame(goal = 15, intro = false, server = 1) {
   const opening = intro ? [9, 15, 12, 16, 5, 46, 51] : [];
   const ids = allCards.filter((c) => c.type !== "serve").map((c) => c.id);
   const deck = shuffle(ids.filter((id) => !opening.includes(id)));
@@ -413,7 +415,7 @@ function setWins(sets) {
   return wins;
 }
 function hasWon(score, opponent, goal) {
-  return score >= goal && (score - opponent >= 2 || score >= 30);
+  return score >= goal && (score - opponent >= 2 || score >= setCap(goal));
 }
 function point(g, winner, reason) {
   g.scores[winner]++;
@@ -895,7 +897,7 @@ const worker = {
     <meta name="robots" content="noindex, nofollow" />
     <title>BadmintonCard · Atelier</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='-96%20-96%20192%20192'%3e%3crect%20x='-96'%20y='-96'%20width='192'%20height='192'%20fill='%2329184c'%20rx='40'/%3e%3cg%20transform='rotate(42)'%3e%3cpath%20d='M-62-49L-45-49L-24%2019H-33Q-39%2019-42%2014L-72-31Q-80-43-68-47ZM62-49L45-49L24%2019H33Q39%2019%2042%2014L72-31Q80-43%2068-47Z'%20fill='%23ba90ff'/%3e%3cpath%20d='M-43-63L-24-69L-12%2018H-20L-50-50Q-54-60-43-63ZM43-63L24-69L12%2018H20L50-50Q54-60%2043-63ZM-10-78Q-20-78-19-66L-7%2018H7L19-66Q20-78%2010-78ZM-31%2044H31Q30%2074%200%2074Q-29%2074-31%2044Z'%20fill='white'/%3e%3cpath%20d='M-32%2025H32V37H-32Z'%20fill='%23a87cff'/%3e%3c/g%3e%3c/svg%3e" />
-    <script type="module" crossorigin src="./assets/index-pE_g9vRt.js"><\/script>
+    <script type="module" crossorigin src="./assets/index-BbHk29LH.js"><\/script>
     <link rel="modulepreload" crossorigin href="./assets/three-BhQXMwNY.js">
     <link rel="stylesheet" crossorigin href="./assets/index-5g-YRo4F.css">
   </head>
