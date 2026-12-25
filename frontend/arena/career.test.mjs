@@ -20,7 +20,7 @@ test('Carrière · une victoire débloque la marche suivante, une défaite conse
   }
   assert.deepEqual(tour.read().records, [0, 1, 0, 1, 0])
   assert.equal(circuit.at(-1).level, 'expert')
-  assert.equal(circuit.at(-1).goal, 21)
+  assert.equal(circuit.at(-1).goal, 15)
 })
 
 test('Carrière · un stockage indisponible ne bloque pas la progression dans cet onglet', () => {

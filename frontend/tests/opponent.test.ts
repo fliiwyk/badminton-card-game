@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { cards, computer, newGame, play, step, type Game } from '../src/game/engine'
+import { cards, computer, formats, newGame, play, step, type Game } from '../src/game/engine'
 import { levels, type Difficulty } from '../src/game/opponent'
 
 const difficulties = Object.keys(levels) as Difficulty[]
@@ -95,7 +95,7 @@ test('Tous les niveaux piochent si nécessaire et répondent à un Smash gagnant
 })
 
 test('Les trois niveaux terminent des matchs de chaque format sans action illégale', () => {
-  for (const goal of [7, 15, 21]) {
+  for (const goal of formats) {
     for (const a of difficulties) {
       for (const b of difficulties) {
         let g = newGame(goal)

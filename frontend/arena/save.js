@@ -1,10 +1,10 @@
-import { cards, formats } from '../src/game/engine'
+import { cards, formats, setCap } from '../src/game/engine'
 import { levels } from '../src/game/opponent'
 import { circuit } from './career'
 
 const key = 'badminton-match-v1'
 const pair = (value) => Array.isArray(value) && value.length === 2
-const score = (value) => pair(value) && value.every((n) => Number.isInteger(n) && n >= 0 && n <= 30)
+const score = (value, cap) => pair(value) && value.every((n) => Number.isInteger(n) && n >= 0 && n <= cap)
 export function readMatch(storage) {
   try {
     const saved = JSON.parse(storage().getItem(key))
@@ -36,8 +36,8 @@ export function readMatch(storage) {
       return null
     if (
       !cards[g.top.id]?.some((face) => face.move === g.top.move) ||
-      !score(g.scores) ||
-      !g.sets.every(score) ||
+      !score(g.scores, setCap(g.goal)) ||
+      !g.sets.every((set) => score(set, setCap(g.goal))) ||
       !g.history.length ||
       !Array.isArray(g.history)
     )

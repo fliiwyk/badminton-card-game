@@ -7,10 +7,13 @@ import {
   cards,
   computer,
   drawsLeft,
+  formats,
+  hasWon,
   legal,
   newGame,
   play,
   plays,
+  setCap,
   setNumber,
   setWins,
   step,
@@ -20,7 +23,7 @@ import {
 } from '../src/game/engine'
 
 test('53 cartes, aucune face fantôme, réception du premier service', () => {
-  const g = newGame(21, true)
+  const g = newGame(15, true)
   assert.equal(Object.keys(cards).length, 53)
   assert.equal(g.deck.length, 35)
   assert.equal(g.top.to, 'longRight')
@@ -52,7 +55,7 @@ test('service, joker, contestation et défense', () => {
 test('100 matchs complets, conservation du paquet, parité, sets et fin', () => {
   const all = Array.from({ length: 53 }, (_, i) => i + 1)
   for (let n = 0; n < 100; n++) {
-    let g = newGame(21)
+    let g = newGame(15)
     let steps = 0
     while (g.phase !== 'over') {
       const after = step(g, g.phase === 'rally' ? computer(g) : { type: 'next' })
@@ -90,9 +93,9 @@ test('100 matchs complets, conservation du paquet, parité, sets et fin', () => 
     for (const scores of g.sets) {
       const high = Math.max(...scores)
       const low = Math.min(...scores)
-      assert.ok(high >= 21 && high <= 30)
-      assert.ok(high - low >= 2 || (high === 30 && low === 29))
-      if (high > 21) assert.ok(high - low <= 2)
+      assert.ok(high >= 15 && high <= 21)
+      assert.ok(high - low >= 2 || (high === 21 && low === 20))
+      if (high > 15) assert.ok(high - low <= 2)
     }
     assert.equal(step(g, { type: 'next' }), g)
   }
@@ -202,7 +205,7 @@ test('dix cartes en main, trois nouveaux essais pour répondre au service, puis 
   assert.equal(step(playable, { type: 'draw' }), playable)
   assert.deepEqual(plays(playable), [cards[5][1]])
   g.hands[0][9] = 20
-  g.goal = 7
+  g.goal = 8
   const misses = [23, 25, 26]
   g.deck = [...misses, ...remainingCards(g.hands).filter((id) => !misses.includes(id))]
   let blocked = step(g, { type: 'next' })
@@ -218,7 +221,7 @@ test('dix cartes en main, trois nouveaux essais pour répondre au service, puis 
 })
 
 test('le lob sauve le service court des deux côtés et le mi-court, sans déroger aux zones', () => {
-  const blocked = newGame(21)
+  const blocked = newGame(15)
   blocked.top = cards[3][0]
   blocked.hands[0] = [38, 34, 10, 43, 25, 33, 15, 41, 12, 8]
   assert.deepEqual(plays(blocked), [cards[34][0]])
@@ -311,7 +314,7 @@ test('Seul OUT déjà en main peut contrer un slice gagnant, même au volant de 
 })
 
 test('À égalité, le premier point donne le service et le deuxième donne la victoire', () => {
-  for (const goal of [7, 15, 21]) {
+  for (const goal of formats) {
     const g = sliceDeal(false)
     g.goal = goal
     g.scores = [goal - 1, goal - 1]
@@ -322,7 +325,7 @@ test('À égalité, le premier point donne le service et le deuxième donne la v
     assert.equal(next.phase, 'rally')
     assert.equal(next.server, 0)
     assert.equal(next.turn, 1)
-    assert.ok(next.top.to?.endsWith('Left'))
+    assert.ok(next.top.to?.endsWith(goal % 2 ? 'Left' : 'Right'))
     const win = step({ ...g, scores: lead.scores }, play(cards[5][1], 46))
     assert.deepEqual(win.scores, [goal + 1, goal - 1])
     assert.equal(win.phase, 'set')
@@ -366,18 +369,40 @@ test('À un set partout, il faut une troisième manche avec une nouvelle distrib
   assert.deepEqual(last.history.slice(0, -1), tied.history)
 })
 
-test('À 29–29, le 30e point tranche des deux côtés, y compris sur un OUT', () => {
-  for (const out of [false, true]) {
+test('Les sets se jouent en 5, 8 ou 15 points avec deux points d’écart et 10–9, 15–14 ou 21–20 au maximum', () => {
+  assert.deepEqual(
+    formats.map((goal) => [goal, setCap(goal)]),
+    [
+      [5, 10],
+      [8, 15],
+      [15, 21],
+    ],
+  )
+  for (const goal of formats) {
+    const last = setCap(goal) - 1
+    assert.equal(hasWon(goal, goal - 2, goal), true)
+    for (let low = goal - 1; low < last; low++) {
+      assert.equal(hasWon(low + 1, low, goal), false)
+      assert.equal(hasWon(low + 2, low, goal), true)
+    }
+    assert.equal(hasWon(last, last, goal), false)
+    assert.equal(hasWon(last + 1, last, goal), true)
+  }
+})
+
+test('À 9–9, 14–14 ou 20–20 selon le format, le prochain point tranche des deux côtés, y compris sur un OUT', () => {
+  for (const [goal, out] of formats.flatMap((n) => [[n, false], [n, true]] as const)) {
     const g = sliceDeal(out)
-    g.goal = 21
-    g.scores = [29, 29]
+    g.goal = goal
+    const last = setCap(goal) - 1
+    g.scores = [last, last]
     g.sets = [
-      [21, 14],
-      [10, 21],
+      [goal, 3],
+      [2, goal],
     ]
     const attack = step(g, play(cards[5][1], 46))
     const win = out ? step(attack, play(cards[49][0])) : attack
-    assert.deepEqual(win.scores, out ? [29, 30] : [30, 29])
+    assert.deepEqual(win.scores, out ? [last, last + 1] : [last + 1, last])
     assert.equal(win.phase, 'over')
     assert.equal(step(win, { type: 'next' }), win)
   }

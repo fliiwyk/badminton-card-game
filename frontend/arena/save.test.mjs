@@ -15,7 +15,7 @@ test('Sauvegarde locale · même pioche et mêmes retours après chaque coup et 
       data = null
     },
   })
-  let game = newGame(7)
+  let game = newGame(5)
   const modes = ['career', 'duo', 'solo']
   for (let n = 0; n < 2000; n++) {
     const snapshot = { mode: modes[n % 3], difficulty: 'expert', round: 0, game, elapsed: n * 10 }
@@ -33,6 +33,8 @@ test('Sauvegarde locale · même pioche et mêmes retours après chaque coup et 
     '{',
     '{"game":1}',
     JSON.stringify({ mode: 'solo', difficulty: 'beginner', elapsed: 0, game: { ...game, hands: [[], []] } }),
+    JSON.stringify({ mode: 'solo', difficulty: 'beginner', elapsed: 0, game: { ...game, goal: 21 } }),
+    JSON.stringify({ mode: 'solo', difficulty: 'beginner', elapsed: 0, game: { ...game, sets: [[12, 10]] } }),
   ]) {
     data = broken
     assert.equal(readMatch(storage), null)

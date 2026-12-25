@@ -1,6 +1,6 @@
 # BadmintonCard · gymnase
 
-Le gymnase est l’écran de jeu du mode solo. À l’ouverture, l’ordinateur sert et vous recevez à gauche. Les cartes de l’ordinateur restent face cachée en haut du terrain, les vôtres sont visibles en bas. La première main propose plusieurs retours possibles. Essayez **Lob / Amorti**, puis **Jouer · Amorti**. Le bouton de pause donne accès à la collection, à l’historique et aux formats en deux sets gagnants de 7, 15 ou 21 points.
+Le gymnase est l’écran de jeu du mode solo. À l’ouverture, l’ordinateur sert et vous recevez à gauche. Les cartes de l’ordinateur restent face cachée en haut du terrain, les vôtres sont visibles en bas. La première main propose plusieurs retours possibles. Essayez **Lob / Amorti**, puis **Jouer · Amorti**. Le bouton de pause donne accès à la collection, à l’historique et aux formats en deux sets gagnants de 5, 8 ou 15 points.
 
 Depuis le dossier `frontend`, lancer `npm ci` puis `npm run dev` pour développer. La commande `npm run offline` produit le fichier autonome `dist/offline/index.html`.
 

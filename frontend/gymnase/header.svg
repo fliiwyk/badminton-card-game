@@ -18,7 +18,7 @@
   <text x="-148" y="70">VOUS</text><text x="149" y="70" font-size="21" letter-spacing=".1">ORDINATEUR</text>
  </g>
  <path d="M-184 81H-112" stroke="#6fb29b" stroke-width="5"/><path d="M114 81H184" stroke="#d67953" stroke-width="5"/>
- <text y="71" font-size="23" letter-spacing=".5" fill="#e8b66b" id="goal">7</text>
+ <text y="71" font-size="23" letter-spacing=".5" fill="#e8b66b" id="goal">5</text>
  <g fill="#f3e7c7" font-size="19">
   <text x="-148" y="106" id="sets0"/>
   <text x="149" y="106" id="sets1"/>

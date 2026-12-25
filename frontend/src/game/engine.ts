@@ -5,7 +5,10 @@ import { createOpponent, type Difficulty } from './opponent'
 
 export type Side = 0 | 1
 export type Score = [number, number]
-export const formats = [7, 15, 21] as const
+export const formats = [5, 8, 15] as const
+// A set ends at 10–9, 15–14 or 21–20 at the latest, depending on its format.
+const caps: Record<number, number> = { 5: 10, 8: 15, 15: 21 }
+export const setCap = (goal: number) => caps[goal] ?? 21
 export type Special = 'winPoint' | 'calledOut' | 'joker' | 'serveOut' | 'winningSmash'
 export type Move = Shot | Special
 export const zones = {
@@ -118,7 +121,7 @@ function startRally(g: Game) {
   checkBlocked(g)
 }
 
-export function newGame(goal = 21, intro = false, server: Side = 1): Game {
+export function newGame(goal = 15, intro = false, server: Side = 1): Game {
   // The guided first hand lets the player try Slice + Point gagnant.
   const opening = intro ? [9, 15, 12, 16, 5, 46, 51] : []
   const ids = allCards.filter((c) => c.type !== 'serve').map((c) => c.id)
@@ -158,9 +161,9 @@ export function setNumber(g: Game) {
   return g.sets.length + (g.phase === 'over' || g.phase === 'set' ? 0 : 1)
 }
 
-// Each set needs a two-point lead, except at 29–29.
+// Each set needs a two-point lead until its format’s cap decides.
 export function hasWon(score: number, opponent: number, goal: number) {
-  return score >= goal && (score - opponent >= 2 || score >= 30)
+  return score >= goal && (score - opponent >= 2 || score >= setCap(goal))
 }
 
 function point(g: Game, winner: Side, reason: string) {
