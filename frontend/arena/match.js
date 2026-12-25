@@ -1605,7 +1605,7 @@ $('openWorkshop').onclick = () => {
       field.select()
     }
   }, 'sub')
-  add('p', 'Tes essais restent sur ton ordinateur. Le guide ATELIER.md explique comment les partager.').className = 'hint'
+  add('p', 'Tes essais restent sur ton ordinateur. Si tu es collaborateur, un envoi sur la branche atelier publie tes changements ici après les tests. Voir ATELIER.md.').className = 'hint'
 }
 $('music').onclick = toggleSound
 $('resumeGame').onclick = resume
