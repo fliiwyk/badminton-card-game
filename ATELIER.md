@@ -34,25 +34,26 @@ Dans un second terminal ouvert dans `frontend`, lancer `npm run atelier:verifier
 
 - **Envoyer une partie jouable.** Transmettre le fichier `frontend/arena/dist/index.html` après validation. Il se lance par double-clic. Il permet le solo, la carrière, le duel local et les entraînements.
 - **Partager des changements de code sans GitHub.** Demander à l’IA de préparer une archive des fichiers modifiés, avec leurs chemins et un résumé. Ne pas inclure les préférences, les secrets ou les fichiers personnels.
-- **Avec GitHub.** Créer un fork personnel contenant la branche `atelier` ou aller chercher cette branche depuis le dépôt d’origine. Travailler dans une branche de sa copie puis proposer les changements par pull request vers `fliiwyk/badminton-card-game:atelier`. Les échanges sur ce dépôt sont publics. Aucun accès en écriture au dépôt d’origine n’est nécessaire.
+- **Avec GitHub.** Pour un collaborateur ayant accepté l’invitation, utiliser directement la branche [atelier du projet](https://github.com/fliiwyk/badminton-card-game/tree/atelier). Un envoi sur cette branche publie les changements sur le site de test après les contrôles. Les fichiers envoyés sont publics.
 
-## Publier depuis ma propre copie GitHub
+## Publier avec mon IA
 
-Une seule copie à la fois peut alimenter le site de test. Un fork ne suffit pas à prendre la main.
+Dans un dossier de travail vide, demander à l’IA de cloner la branche `atelier` du dépôt `https://github.com/fliiwyk/badminton-card-game.git`. Si une copie existe déjà, lui demander de vérifier son origine et de préserver ses changements. Tester d’abord le jeu en local.
 
-1. Créer son compte sur [GitHub](https://github.com/signup), puis [créer une copie du projet](https://github.com/fliiwyk/badminton-card-game/fork). **Décocher « Copy the main branch only »** pour récupérer `atelier`.
-2. Dans sa copie, ouvrir **Actions** et activer les workflows si GitHub le demande. Transmettre au responsable du site le lien public du dépôt. Garder ses identifiants pour soi.
-3. Après le raccordement, demander à Claude Code de cloner sa propre branche `atelier` dans un dossier séparé. Si des essais existent déjà dans un ZIP, demander de comparer les dossiers et de reprendre uniquement les changements souhaités.
-4. Essayer les changements en local. Pour les publier, demander explicitement à Claude de vérifier le dépôt, la branche et les fichiers modifiés, de lancer `npm run atelier:verifier` depuis `frontend`, puis de valider et pousser uniquement les fichiers approuvés sur `atelier` dans sa copie.
-5. Contrôler le résultat dans **Actions → Vérifier BadmintonCard**. Après les deux étapes vertes, le site de test récupère la livraison au prochain contrôle horaire. Les amis peuvent ensuite actualiser [l’Atelier public](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/).
+Pour publier, dire à l’IA ce qui suit.
 
-Les fichiers envoyés sur GitHub et la version de test sont publics. Demander à Claude de lister ce qui part avant chaque publication. Écarter les coordonnées, le cadeau, les secrets et les données locales. Les fichiers non envoyés restent sur l’ordinateur.
+> Vérifie ce que nous avons changé sur la branche atelier du dépôt fliiwyk/badminton-card-game. Montre-moi les fichiers à envoyer et vérifie que personne n’a envoyé d’autres modifications entre-temps. Lance npm run atelier:verifier depuis frontend. Publie uniquement les changements approuvés sur atelier. Contrôle les résultats des tests et la version réellement en ligne. Ne touche jamais à main ni à atelier-site.
 
-## Comment fonctionne la livraison
+Un collaborateur peut envoyer directement ses modifications. Sans droit d’écriture, proposer une demande de fusion depuis sa propre copie vers la branche `atelier`. Une proposition non fusionnée et une modification locale laissent le site intact.
 
-- Une demande de fusion exécute les tests. Seul un envoi sur la branche `atelier` peut produire la livraison. Le serveur GitHub vérifie le jeu, les parties en ligne et l’isolement de la version de test. Un second travail écrit le paquet compilé dans la branche technique `atelier-site` du même dépôt.
-- Le projet Sites conserve sa propre configuration. Il vérifie l’origine, la révision, le contenu et l’intégrité des fichiers dans le paquet. [La version en ligne](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/atelier-version.json) indique dans `source` la révision de jeu servie. Une erreur laisse la dernière version en ligne. Un changement du schéma de base de données nécessite une validation séparée.
-- Pour annuler une publication, faire annuler le changement par un nouveau commit sur `atelier`, puis suivre les contrôles habituels. Ne jamais forcer un envoi.
-- Pour reprendre une idée dans le jeu principal, ouvrir une demande de fusion distincte avec les seuls changements retenus. Ni le site principal ni l’application Mac ne dépendent de ce circuit.
+## Quand la mise à jour est-elle visible ?
+
+Après chaque envoi sur `atelier`, [GitHub Actions](https://github.com/fliiwyk/badminton-card-game/actions/workflows/verifier.yml?query=branch%3Aatelier) lance les tests du jeu, prépare le paquet sur la branche technique `atelier-site`, puis transmet le jeu à l’Atelier et relit le résultat public. Quand les trois étapes sont vertes, actualiser la page du [site de test](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/). La version déjà ouverte reste jouable pendant la mise à jour.
+
+Le champ `source` de la [version publique](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/atelier-version.json) doit correspondre au commit envoyé sur `atelier`. Si les tests échouent, la version précédente reste disponible.
+
+Le client du jeu, y compris les modes locaux, est publié automatiquement. Le serveur des parties en ligne reste isolé. Si le paquet modifie aussi ce serveur, GitHub signale une mise à jour distincte à effectuer sur Sites et le champ `server` indique `review`. Une modification de la base de données bloque la publication jusqu’à sa validation.
+
+Pour revenir en arrière, demander à l’IA d’annuler le changement dans un nouveau commit sur `atelier`. Ne jamais forcer un envoi. Pour reprendre une idée dans le jeu principal, préparer une proposition distincte avec les seuls changements retenus.
 
 Les règles sont dans [REGLES.md](REGLES.md), les repères visuels dans [DIRECTION-ARTISTIQUE.md](DIRECTION-ARTISTIQUE.md) et les instructions de travail dans [AGENTS.md](AGENTS.md).

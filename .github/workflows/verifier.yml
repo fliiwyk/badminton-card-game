@@ -58,6 +58,8 @@ jobs:
   livraison:
     if: github.event_name == 'push' && github.ref == 'refs/heads/atelier' && (github.repository == 'fliiwyk/badminton-card-game' || github.event.repository.fork == true)
     needs: jeu
+    outputs:
+      built: ${{ steps.bundle.outputs.built }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -72,6 +74,7 @@ jobs:
           name: Sources-Atelier
           path: livraison
       - name: Mettre à disposition la dernière version validée
+        id: bundle
         shell: bash
         run: |
           set -euo pipefail
@@ -95,3 +98,38 @@ jobs:
           tree=$(git write-tree)
           revision=$(git commit-tree "$tree" "${parent[@]}" -m "Atelier $GITHUB_SHA")
           git push origin "$revision:refs/heads/atelier-site"
+          echo "built=$revision" >> "$GITHUB_OUTPUT"
+
+  publication:
+    if: github.event_name == 'push' && github.repository == 'fliiwyk/badminton-card-game' && github.ref == 'refs/heads/atelier' && needs.livraison.outputs.built != ''
+    needs: livraison
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: Sources-Atelier
+          path: ${{ runner.temp }}/livraison
+      - name: Publier et contrôler l’Atelier en ligne
+        env:
+          BUILT_SHA: ${{ needs.livraison.outputs.built }}
+        run: |
+          set -euo pipefail
+          refs=$(git ls-remote --heads https://github.com/fliiwyk/badminton-card-game.git atelier atelier-site)
+          if [[ "$(awk '$2=="refs/heads/atelier" {print $1}' <<<"$refs")" != "$GITHUB_SHA" ||
+                "$(awk '$2=="refs/heads/atelier-site" {print $1}' <<<"$refs")" != "$BUILT_SHA" ]]; then
+            echo "Une autre version est en cours de vérification."
+            exit 0
+          fi
+          node .github/scripts/publish-atelier.mjs

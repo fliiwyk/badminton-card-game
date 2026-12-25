@@ -1,11 +1,11 @@
-# BadmintonCard · copie de test
+# BadmintonCard · Atelier
 
-Commence par lire AGENTS.md et ATELIER.md. Travaille par défaut sur la copie locale. Conserve les modifications existantes et lance le jeu avec `npm run atelier` dans frontend.
+Lis AGENTS.md et ATELIER.md. Travaille par défaut en local. Garde les modifications existantes et lance le jeu avec `npm run atelier` dans frontend.
 
-Si le créateur demande explicitement de publier sa version sur le site de test, vérifie les points suivants.
+Pour publier sur le site de test, attendre une demande explicite du collaborateur.
 
-1. Le dossier est un clone de son propre fork GitHub et la branche courante est `atelier`. En cas de doute sur le propriétaire, demander le lien de son dépôt. Sur un ZIP, conserver le dossier et préparer un clone séparé. Ne jamais publier dans le dépôt d’origine depuis cette copie.
-2. Présenter les fichiers concernés. Inclure uniquement les changements demandés et aucun fichier personnel, secret, configuration d’hébergement ou artefact compilé.
-3. Exécuter `npm run atelier:verifier` dans frontend. En cas d’échec, arrêter la publication et expliquer la cause.
-4. Valider les fichiers sélectionnés et pousser le commit uniquement vers la branche `atelier` du fork vérifié. Ne jamais forcer, fusionner dans main, écrire directement dans atelier-site ou utiliser le compte de quelqu’un d’autre.
-5. Vérifier les deux travaux GitHub Actions et distinguer le paquet prêt du site effectivement en ligne. Les informations de version du site de test permettent de vérifier la publication.
+1. Confirmer que le dossier est un clone de `fliiwyk/badminton-card-game` et que la branche courante est `atelier`. Sur une archive ZIP, préserver le dossier et préparer un clone séparé. Sur un fork, proposer une demande de fusion vers atelier.
+2. Actualiser les références distantes, vérifier les éventuels changements d’un autre collaborateur et ne rien écraser. Montrer les fichiers concernés. Exclure les données personnelles, les identifiants, les réglages d’hébergement et les fichiers compilés.
+3. Depuis `frontend`, exécuter `npm run atelier:verifier`. Si une vérification échoue, arrêter et expliquer la cause.
+4. Valider uniquement les fichiers approuvés puis envoyer le commit sur `origin atelier` avec le compte du collaborateur. Ne jamais forcer un envoi ou écrire dans `main` ou `atelier-site`.
+5. Vérifier les trois étapes GitHub Actions et le champ `source` de la version publique. Signaler toute différence ou tout avertissement concernant le serveur des duels. Un commit local ne publie rien.

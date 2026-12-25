@@ -10,10 +10,10 @@
 | --- | --- |
 | Retrouver la version stable d’Arena | [Branche main](https://github.com/fliiwyk/badminton-card-game/tree/main) |
 | Tester une idée chez soi | [Télécharger l’atelier avec ses sources](https://github.com/fliiwyk/badminton-card-game/archive/refs/heads/atelier.zip) |
-| Proposer une évolution | Créer sa propre copie sur GitHub puis ouvrir une demande de fusion vers [atelier](https://github.com/fliiwyk/badminton-card-game/tree/atelier) |
+| Proposer une évolution | En tant que collaborateur, publier les essais validés sur [atelier](https://github.com/fliiwyk/badminton-card-game/tree/atelier) |
 | Retrouver un ancien état | [Arena de référence](https://github.com/fliiwyk/badminton-card-game/tree/arena-reference) ou [premier prototype](https://github.com/fliiwyk/badminton-card-game/tree/archive/prototype) |
 
-`main` est la référence commune. `atelier` sert aux essais. Les anciennes branches sont conservées pour leur historique. Après les contrôles, GitHub prépare le paquet de test sur `atelier-site`. Seule la copie désignée par le propriétaire de l’Atelier peut alimenter le site de test. Les deux publications sont indépendantes et les salons de test sont séparés des matchs habituels.
+`main` est la référence commune. `atelier` sert aux essais. Les anciennes branches sont conservées pour leur historique. Après les contrôles, GitHub prépare le paquet de test sur `atelier-site`. GitHub Actions publie ensuite le client sur le site de test et vérifie la version visible. Seule la branche `atelier` du dépôt `fliiwyk/badminton-card-game` peut déclencher cette livraison. Les deux publications sont indépendantes et les salons de test sont séparés des matchs habituels.
 
 ## Jouer à Arena
 

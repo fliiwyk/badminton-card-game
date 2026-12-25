@@ -25,11 +25,11 @@ for (const [i, challenge] of lessons.entries()) {
       assert.deepEqual(after.scores, [1, 0])
       assert.equal(after.phase, 'point')
     }
-    if (i === 2)
-      assert.deepEqual(
-        plays(game).map((f) => f.id),
-        [49],
-      )
+    if (i === 2) {
+      // The setup shot refills the hand. It can draw the second Challenge OUT.
+      const expected = game.hands[0].includes(50) ? [49, 50] : [49]
+      assert.deepEqual(plays(game).map((f) => f.id).sort((a, b) => a - b), expected)
+    }
   })
 }
 test('Le défi du slice exige les deux cartes et refuse un autre coup gagnant', () => {
