@@ -1,7 +1,7 @@
-import { hasWon } from '../src/game/engine'
+import { hasWon, setCap } from '../src/game/engine'
 
 // The scoreboard can lag behind the engine while a card is in the air.
-// Always use the scores actually being shown, including at 20–20.
+// Always use the scores actually being shown, including in extra points.
 export function matchPoint(scores, goal) {
   const [a, b] = scores
   if (hasWon(a, b, goal) || hasWon(b, a, goal)) return ''
@@ -17,9 +17,9 @@ export function scoreState(scores, goal) {
 }
 
 // A set can reach its opening tie only once. Later ties retain the court
-// lighting, but do not interrupt play again. At 29–29 the next point wins.
+// lighting, but do not interrupt play again. One short of the cap, the next point wins.
 export function startsMoneytime(scores, goal) {
-  return scores[0] === goal - 1 && scores[1] === goal - 1 && goal < 30
+  return scores[0] === goal - 1 && scores[1] === goal - 1 && goal < setCap(goal)
 }
 
 export function pointCaption(side, wins) {
@@ -29,10 +29,10 @@ export function pointCaption(side, wins) {
   return wins[side === 'left' ? 0 : 1] ? 'Volant de match' : 'Volant de set'
 }
 
-export function matchPointLabel(side, names, wins) {
+export function matchPointLabel(side, names, wins, goal) {
   if (!side) return ''
   if (side === 'deuce') return 'Égalité · Deux points d’écart pour gagner'
-  if (side === 'both') return 'Point décisif · Le premier à 30 gagne'
+  if (side === 'both') return 'Point décisif · Le premier à ' + setCap(goal) + ' gagne'
   const name = names[side === 'left' ? 0 : 1]
   const who =
     name === 'Vous'

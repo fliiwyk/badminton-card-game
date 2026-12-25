@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { cards, newGame, play, step, computer } from '../src/game/engine'
+import { cards, newGame, play, setCap, step, computer } from '../src/game/engine'
 import { dealLesson } from './lessons.js'
 import {
   matchClock,
@@ -19,8 +19,8 @@ test('Le bandeau présente le vainqueur en premier sans inverser le tableau des 
   const title = setResult(1, 'Ordinateur', points, 1)
   assert.equal(title.title, 'Premier set remporté par l’ordinateur')
   assert.deepEqual(title.points, [16, 14])
-  assert.equal(setResult(1, 'Vous', [7, 4], 0).title, 'Premier set remporté par vous')
-  assert.equal(setResult(2, 'Joueur 1', [30, 29], 0).title, 'Deuxième set remporté par le joueur 1')
+  assert.equal(setResult(1, 'Vous', [8, 4], 0).title, 'Premier set remporté par vous')
+  assert.equal(setResult(2, 'Joueur 1', [21, 20], 0).title, 'Deuxième set remporté par le joueur 1')
   assert.equal(setResult(2, 'Joueur 2', points, 1).title, 'Deuxième set remporté par le joueur 2')
   assert.equal(titleOpacity(-0.4), 0)
   assert.equal(titleOpacity(0.5), 1)
@@ -28,7 +28,7 @@ test('Le bandeau présente le vainqueur en premier sans inverser le tableau des 
 })
 
 test('Chaque format annonce les volants de match des deux côtés avant le point décisif', () => {
-  for (const goal of [7, 15, 21]) {
+  for (const goal of [5, 8, 15]) {
     const n = goal - 1
     assert.equal(matchPoint([n - 1, n - 1], goal), '')
     assert.equal(matchPoint([n, 0], goal), 'left')
@@ -48,11 +48,15 @@ test('Chaque format annonce les volants de match des deux côtés avant le point
   assert.equal(matchPointLabel('right', solo, [0, 1]), 'Volant de match pour l’ordinateur')
   assert.equal(matchPointLabel('right', ['Joueur 1', 'Joueur 2'], [1, 1]), 'Volant de match pour le joueur 2')
   assert.match(matchPointLabel('deuce', solo), /Égalité/)
-  assert.equal(scoreState([28, 28], 21), 'deuce')
-  assert.equal(scoreState([28, 29], 21), 'right')
-  assert.equal(scoreState([29, 29], 21), 'both')
-  assert.match(matchPointLabel('both', solo), /Point décisif/)
-  assert.equal(scoreState([30, 29], 21), '')
+  assert.equal(scoreState([19, 19], 15), 'deuce')
+  assert.equal(scoreState([19, 20], 15), 'right')
+  assert.equal(scoreState([20, 20], 15), 'both')
+  for (const [goal, cap] of [[5, 10], [8, 15], [15, 21]]) {
+    assert.equal(scoreState([cap - 1, cap - 1], goal), 'both')
+    assert.equal(matchPointLabel('both', solo, [0, 0], goal), 'Point décisif · Le premier à ' + cap + ' gagne')
+    assert.equal(scoreState([cap, cap - 1], goal), '')
+  }
+  assert.equal(scoreState([21, 20], 15), '')
 })
 
 test('Le service et le slice gagnant font deux frappes, y compris avec la carte bonus', () => {
@@ -122,7 +126,7 @@ test('Le smash spécial compte pour une frappe gagnante, les pioches et décisio
 })
 
 test('Les segments du bilan correspondent au score et à l’ordre des points d’un match complet', () => {
-  let g = newGame(21)
+  let g = newGame(15)
   const expected = []
   for (let i = 0; i < 3000 && g.phase !== 'over'; i++) {
     g = step(g, g.phase === 'rally' ? computer(g) : { type: 'next' })
@@ -163,17 +167,17 @@ test('Le volant de match atténue la musique et respecte la coupure du Challenge
   assert.equal(musicLevel(0, false, true), 0)
 })
 
-test('Moneytime tombe une seule fois à 6–6, 14–14 ou 20–20, jamais à 29–29', () => {
-  for (const goal of [7, 15, 21]) {
+test('Moneytime tombe une seule fois à 4–4, 7–7 ou 14–14, jamais au point décisif', () => {
+  for (const goal of [5, 8, 15]) {
     const n = goal - 1
     assert.equal(startsMoneytime([n, n - 1], goal), false)
     assert.equal(startsMoneytime([n + 1, n], goal), false)
-    for (let score = 0; score <= 29; score++) {
+    for (let score = 0; score < setCap(goal); score++) {
       const pair = [score, score]
       assert.equal(startsMoneytime(pair, goal), score === n)
       if (startsMoneytime(pair, goal)) assert.equal(scoreState(pair, goal), 'deuce')
     }
-    assert.equal(scoreState([29, 29], goal), 'both')
+    assert.equal(scoreState([setCap(goal) - 1, setCap(goal) - 1], goal), 'both')
   }
   assert.equal(hallLevel(0, 'moneytime'), 0)
   assert.ok(hallLevel(20, 'moneytime') > hallLevel(20, 'play'))

@@ -31,13 +31,13 @@ Ce prototype permet de jouer en simple contre l’ordinateur, sans compte ni ser
 
 ## Jouer
 
-Ouvrir `BadmintonCard.html` dans un navigateur récent pour lancer un match en deux sets gagnants de 7 points contre l’ordinateur. Le fichier fonctionne hors ligne. WebGL 2 anime le volant en 3D. Si le navigateur ne peut pas créer le contexte graphique, un rendu transparent du volant suit la même trajectoire.
+Ouvrir `BadmintonCard.html` dans un navigateur récent pour lancer un match en deux sets gagnants de 5 points contre l’ordinateur. Le fichier fonctionne hors ligne. WebGL 2 anime le volant en 3D. Si le navigateur ne peut pas créer le contexte graphique, un rendu transparent du volant suit la même trajectoire.
 
 1. Un service long arrive au fond à droite. Survoler la quatrième carte, **Lob / Amorti** (page 19 du jeu imprimé). Les pointillés indiquent le retour vers le filet. Sélectionner la carte puis **Jouer · Amorti**.
 2. Sur chaque carte, suivre les pointillés du pion de départ jusqu’au volant blanc. Le bleu correspond à un départ à gauche, le rouge à un départ à droite. Le terrain principal montre la même action vue de haut, après un quart de tour dans le sens horaire. Vous jouez à gauche de l’écran.
 3. Une bordure dorée indique qu’au moins un coup est possible. Sur écran tactile, toucher une carte pour l’agrandir et voir ses options. Sans retour possible, piocher jusqu’à pouvoir répondre ou perdre le point.
 4. **Aide** présente les règles et le tableau des retours. Cliquer sur **Dernier coup** pour consulter les détails du coup et l’historique.
-5. Ouvrir **Pause** pour accéder à la collection des 53 cartes dans l’ordre du PDF, jouer en un clic ou réduire les animations. **Nouvelle partie** propose les niveaux Débutant, Intermédiaire et Expert ainsi que les formats en 7, 15 ou 21 points par set.
+5. Ouvrir **Pause** pour accéder à la collection des 53 cartes dans l’ordre du PDF, jouer en un clic ou réduire les animations. **Nouvelle partie** propose les niveaux Débutant, Intermédiaire et Expert ainsi que les formats en 5, 8 ou 15 points par set.
 
 Les touches 1 à 9 puis 0 correspondent à l’ordre des cartes. Échap ouvre la pause ou ferme la fenêtre active. La première main est préparée pour essayer **Slice + Point gagnant**. Sélectionner la cinquième carte, cocher **Ajouter « Point gagnant »**, puis choisir **Jouer · Slice gagnant**. On peut aussi sélectionner la sixième carte pour voir les coups auxquels l’associer. **Nouvelle partie** et **Rejouer** mélangent toute la main.
 
@@ -53,7 +53,7 @@ npm run dev -- --host 127.0.0.1
 
 | Commande depuis frontend | Résultat |
 | --- | --- |
-| `npm test` | Contrôle des 53 cartes, des coordonnées et du moteur, dont 100 matchs simulés en 21 points |
+| `npm test` | Contrôle des 53 cartes, des coordonnées et du moteur, dont 100 matchs simulés en 15 points |
 | `npm run build` | Version web dans `dist/`, à servir via HTTP |
 | `npm run offline` | Fichier autonome `dist/offline/index.html`, à ouvrir par double-clic |
 

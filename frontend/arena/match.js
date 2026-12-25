@@ -138,7 +138,7 @@ function savePrefs() {
 function savedVolume(value, fallback) {
   return Number.isFinite(value) ? Math.max(1, Math.min(100, value)) : fallback
 }
-let game = newGame(7, true),
+let game = newGame(5, true),
   difficulty = Object.hasOwn(levels, prefs.difficulty) ? prefs.difficulty : 'intermediate',
   sound = prefs.sound ?? true,
   music = prefs.music ?? true,
@@ -348,7 +348,7 @@ function updateBoard({
   const progress = training() ? '' : 'Set ' + (index + 1) + '. Sets gagnés ' + wins.join(' à ') + '.'
   $('board').setAttribute(
     'aria-label',
-    `${player[0]} ${scores[0]}, ${player[1]} ${scores[1]}. ${caption()}. ${progress} ${matchPointLabel(side, player, wins)}`.trim(),
+    `${player[0]} ${scores[0]}, ${player[1]} ${scores[1]}. ${caption()}. ${progress} ${matchPointLabel(side, player, wins, game.goal)}`.trim(),
   )
   scores.forEach((value, i) => {
     const name = $('name' + i)
@@ -931,7 +931,7 @@ function showPoint(animate = false) {
     const side = scoreState(game.scores, game.goal)
     const line = add('div', '')
     line.className = 'nextServe'
-    if (side) add('strong', matchPointLabel(side, player, wins), line)
+    if (side) add('strong', matchPointLabel(side, player, wins, game.goal), line)
     const server = local()
       ? player[game.server] + ' sert'
       : won
@@ -1088,7 +1088,7 @@ function rules() {
   )
   add(
     'p',
-    'Gagnez deux sets de 7, 15 ou 21 points. Il faut deux points d’avance, sauf à 29–29 où le prochain point décide du set. Le vainqueur du set sert en premier après une nouvelle distribution.',
+    'Gagnez deux sets de 5, 8 ou 15 points. Il faut deux points d’avance. Le score maximum est de 10–9 en 5 points, 15–14 en 8 points et 21–20 en 15 points. Le vainqueur du set sert en premier après une nouvelle distribution.',
   )
   add(
     'p',
@@ -1487,8 +1487,10 @@ function startMode(kind) {
     add('span', n + ' points', pick)
   }
   if (kind === 'solo')
-    add('p', 'Premier service au tirage au sort. Deux points d’écart pour gagner, sauf à 29–29.').className =
-      'hint'
+    add(
+      'p',
+      'Premier service au tirage au sort. Deux points d’écart pour gagner. Score maximum 10–9, 15–14 ou 21–20 selon le format.',
+    ).className = 'hint'
   if (suspended || saved) add('p', 'Un nouveau match remplacera la partie en pause.').className = 'hint'
   if (kind === 'solo') button('Retour', soloMenu, 'sub soloBack')
 }
@@ -1498,7 +1500,8 @@ function handoff(service = false, scores = game.scores) {
   message('')
   panel('handoff', player[seat])
   if (stage.dataset.match)
-    add('strong', matchPointLabel(stage.dataset.match, player, setWins(game.sets))).className = 'modeNote'
+    add('strong', matchPointLabel(stage.dataset.match, player, setWins(game.sets), game.goal)).className =
+      'modeNote'
   add('p', 'Passez l’écran au joueur ' + (seat + 1) + '. Votre camp est à ' + (seat ? 'droite.' : 'gauche.'))
   button('Voir ma main', () => {
     closePanel(false)

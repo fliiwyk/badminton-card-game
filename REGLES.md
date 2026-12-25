@@ -1,10 +1,10 @@
 # BadmintonCard · Règles de référence
 
-Ce document rassemble les règles officielles de Badminton Card V3 (édition 2024), les cartes physiques et les choix confirmés pour le jeu numérique. Le format intermédiaire passe à 15 points et le rush reste interdit sur un slice.
+Ce document rassemble les règles officielles de Badminton Card V3 (édition 2024), les cartes physiques et les choix confirmés pour le jeu numérique. Les sets se jouent en 5, 8 ou 15 points et le rush reste interdit sur un slice.
 
 ## But du jeu et service
 
-Le premier joueur à gagner **deux sets** remporte le match. Choisissez des sets de **7, 15 ou 21 points**. Pour gagner un set, atteignez le score choisi avec deux points d’avance. À 6–6, 14–14 ou 20–20, le set continue. À 29–29, le premier à 30 gagne le set.
+Le premier joueur à gagner **deux sets** remporte le match. Choisissez des sets de **5, 8 ou 15 points**. Pour gagner un set, atteignez le score choisi avec deux points d’avance. À 4–4, 7–7 ou 14–14 selon le format, le set continue. Le score maximum est de 10–9 pour un set en 5 points, 15–14 en 8 points et 21–20 en 15 points. À 9–9, 14–14 ou 20–20 selon le format, le prochain point gagne le set.
 
 Chaque échange rapporte un point. Le joueur qui le remporte sert à l’échange suivant. Au début du set suivant, le vainqueur du précédent sert à 0–0 après une nouvelle distribution. Les résultats des sets terminés restent au tableau.
 

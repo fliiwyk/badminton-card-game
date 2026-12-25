@@ -130,7 +130,7 @@ export function mount() {
     `<g font-family="Outfit" font-variant-numeric="tabular-nums">
       <g font-size="17" font-weight="650" fill="#ddd5eb">
         <text id="setsLabel" x="70" y="18">SETS</text>
-        <text x="141" y="18"><tspan id="goal">7</tspan><tspan> PTS</tspan></text>
+        <text x="141" y="18"><tspan id="goal">5</tspan><tspan> PTS</tspan></text>
       </g>
       ${[0, 1]
         .map(

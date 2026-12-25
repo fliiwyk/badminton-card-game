@@ -37,7 +37,7 @@ async function post(rooms, op, args = {}) {
 }
 try {
   assert.equal(await (await worker.fetch(new Request('https://atelier.invalid/'), {})).text(), publicPage)
-  const { code } = await post(a, 'create', { name: 'Lou', token: 'a'.repeat(64), private: false, goal: 7 })
+  const { code } = await post(a, 'create', { name: 'Lou', token: 'a'.repeat(64), private: false, goal: 5 })
   assert.equal((await post(a, 'list')).matches[0].code, code)
   assert.deepEqual((await post(b, 'list')).matches, [])
   const { seat } = await post(a, 'join', { name: 'Noé', token: 'b'.repeat(64), code })

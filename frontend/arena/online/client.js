@@ -1,5 +1,6 @@
 import { matchChat } from './chat'
 import { icon } from '../home'
+import { formats } from '../../src/game/engine'
 import './lobby.css'
 
 const group = (code) => code.match(/.{1,4}/g).join(' ')
@@ -71,7 +72,7 @@ export function onlineClub(hooks) {
           </div></fieldset>
           <p class="visibilityNote"></p>
           <fieldset><legend>Points par set</legend><div class="options">
-            ${[7, 15, 21].map((n) => '<label><input type="radio" name="goal" value="' + n + '" ' + (n === 7 ? 'checked' : '') + '><span>' + n + '</span></label>').join('')}
+            ${formats.map((n) => '<label><input type="radio" name="goal" value="' + n + '" ' + (n === formats[0] ? 'checked' : '') + '><span>' + n + '</span></label>').join('')}
           </div></fieldset>
           <button type="submit" class="clubPrimary" id="createRoom">Créer le match ${icon('next')}</button>
         </div>

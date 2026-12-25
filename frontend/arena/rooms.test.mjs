@@ -26,7 +26,7 @@ function fixture(t) {
     }
     return result
   }
-  const host = { token: 'a'.repeat(64), name: 'Lou', goal: 7, private: false }
+  const host = { token: 'a'.repeat(64), name: 'Lou', goal: 5, private: false }
   const guest = { token: 'b'.repeat(64), name: 'Noé' }
   return { db, post, host, guest }
 }
@@ -49,7 +49,7 @@ test('Un salon privé reste invisible et les invitations ne donnent aucun accès
 test('Un seul invité obtient la dernière place, puis le match public apparaît complet', async (t) => {
   const { post, host, guest } = fixture(t)
   await post('create', { ...host, protocol: 1 }, 409)
-  await post('create', { ...host, goal: 8 }, 400)
+  for (const goal of [7, 21]) await post('create', { ...host, goal }, 400)
   await post('create', { ...host, name: '<test>' }, 400)
   const { code } = await post('create', host)
   assert.equal((await post('create', host)).code, code)
@@ -60,7 +60,7 @@ test('Un seul invité obtient la dernière place, puis le match public apparaît
   assert.equal(result.filter((r) => r.status === 'fulfilled').length, 1)
   assert.match(result.find((r) => r.status === 'rejected').reason.message, /complet/)
   assert.deepEqual((await post('list')).matches, [
-    { host: host.name, guest: guest.name, goal: 7, status: 'live', code: null },
+    { host: host.name, guest: guest.name, goal: 5, status: 'live', code: null },
   ])
   await post('join', { code, ...guest, token: 'e'.repeat(64) }, 409)
   await post('leave', { code, ...host })
@@ -70,7 +70,7 @@ test('Un seul invité obtient la dernière place, puis le match public apparaît
 
 test('Les deux écrans voient chaque action une seule fois du toss au dernier set', async (t) => {
   const { post, host, guest } = fixture(t)
-  for (const goal of [7, 15, 21]) {
+  for (const goal of [5, 8, 15]) {
     const { code } = await post('create', { ...host, goal, token: String(goal).padStart(64, '0') })
     const seats = [
       { code, token: String(goal).padStart(64, '0') },
@@ -118,7 +118,7 @@ test('Les deux écrans voient chaque action une seule fois du toss au dernier se
     assert.ok(views[1].game.sets.length >= 2)
     assert.equal(views[0].rematch, 'available')
     const again = (side) => post('rematch', { ...seats[side], since: revision })
-    if (goal === 7) {
+    if (goal === 5) {
       await post('leave', seats[0])
       assert.equal((await again(1)).rematch, 'closed')
       assert.equal((await post('watch', seats[1])).game.phase, 'over')

@@ -112,7 +112,8 @@ function Rules({ top }: { top: Face }) {
       <p>
         Le gagnant du point sert. Le service est automatique, à droite si son score est pair, à gauche s’il
         est impair. Chacun garde sa main entre les échanges. Le jeu la complète uniquement si elle passe sous
-        sept cartes. Gagnez deux sets avec deux points d’avance. À 29–29, le prochain point décide du set.
+        sept cartes. Gagnez deux sets avec deux points d’avance. Le score
+        maximum est de 10–9 en 5 points, 15–14 en 8 points et 21–20 en 15 points.
       </p>
       <details>
         <summary>Les cinq cartes spéciales</summary>
@@ -322,7 +323,7 @@ function Collection() {
 
 function App() {
   const [hovered, setHovered] = useState<number | null>(null)
-  const [game, setGame] = useState(() => newGame(21, true))
+  const [game, setGame] = useState(() => newGame(15, true))
   const [panel, setPanel] = useState<Panel | null>(null)
   const [goal, setGoal] = useState(game.goal)
   const [sound, setSound] = useState(true)

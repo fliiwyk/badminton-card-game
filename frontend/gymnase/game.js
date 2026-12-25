@@ -15,6 +15,7 @@ import {
   options,
   play,
   plays,
+  setCap,
   setWins,
   setNumber,
   step,
@@ -41,7 +42,7 @@ const modal = $('modal'),
   hand = $('hand'),
   content = $('content')
 const player = ['Vous', 'Ordinateur']
-let game = newGame(7, true),
+let game = newGame(5, true),
   difficulty = 'intermediate',
   sound = true,
   quick = false,
@@ -603,7 +604,9 @@ function rules() {
     'p',
     'Sans retour possible, piochez jusqu’à trois fois. Si vous restez bloqué, votre adversaire marque. Pour gagner, remportez deux sets de ' +
       game.goal +
-      ' points avec deux points d’avance. À 29–29, le prochain point décide du set.',
+      ' points avec deux points d’avance. Le premier à ' +
+      setCap(game.goal) +
+      ' gagne le set, même avec un seul point d’avance.',
   )
   add(
     'p',
