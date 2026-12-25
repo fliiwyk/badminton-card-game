@@ -41,3 +41,55 @@ jobs:
           path: frontend/arena/dist/index.html
           if-no-files-found: error
           retention-days: 14
+      - name: Préparer le client, le serveur et le schéma validés
+        if: github.event_name == 'push' && github.ref == 'refs/heads/atelier' && github.repository == 'fliiwyk/badminton-card-game'
+        run: node atelier/pack.mjs "$RUNNER_TEMP/livraison" "$GITHUB_SHA"
+      - name: Transmettre uniquement le paquet de test
+        if: github.event_name == 'push' && github.ref == 'refs/heads/atelier' && github.repository == 'fliiwyk/badminton-card-game'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: Sources-Atelier
+          path: ${{ runner.temp }}/livraison/
+          if-no-files-found: error
+          retention-days: 7
+
+  livraison:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/atelier' && github.repository == 'fliiwyk/badminton-card-game'
+    needs: jeu
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      # No npm install, tests or application scripts run with write access.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          path: depot
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: Sources-Atelier
+          path: livraison
+      - name: Mettre à disposition la dernière version validée
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd depot
+          test "$(jq -r .revision ../livraison/atelier.json)" = "$GITHUB_SHA"
+          test -z "$(find ../livraison -type l -print -quit)"
+          if [[ "$(git ls-remote origin refs/heads/atelier | cut -f1)" != "$GITHUB_SHA" ]]; then
+            echo 'Un envoi plus récent a remplacé cette version.'
+            exit 0
+          fi
+          parent=()
+          if git ls-remote --exit-code origin refs/heads/atelier-site; then
+            git fetch --no-tags --depth=1 origin refs/heads/atelier-site
+            parent=(-p "$(git rev-parse FETCH_HEAD)")
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/index-livraison"
+          git read-tree --empty
+          git --work-tree="$GITHUB_WORKSPACE/livraison" add -f -- atelier.json client server/index.js drizzle
+          tree=$(git write-tree)
+          revision=$(git commit-tree "$tree" "${parent[@]}" -m "Atelier $GITHUB_SHA")
+          git push origin "$revision:refs/heads/atelier-site"
