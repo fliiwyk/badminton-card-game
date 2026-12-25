@@ -13,7 +13,7 @@
 | Proposer une évolution | Créer sa propre copie sur GitHub puis ouvrir une demande de fusion vers [atelier](https://github.com/fliiwyk/badminton-card-game/tree/atelier) |
 | Retrouver un ancien état | [Arena de référence](https://github.com/fliiwyk/badminton-card-game/tree/arena-reference) ou [premier prototype](https://github.com/fliiwyk/badminton-card-game/tree/archive/prototype) |
 
-`main` est la référence commune. `atelier` sert aux essais. Les anciennes branches sont conservées pour leur historique. GitHub vérifie les changements sans déployer de site. Les deux publications sont indépendantes et les salons de test sont séparés des matchs habituels.
+`main` est la référence commune. `atelier` sert aux essais. Les anciennes branches sont conservées pour leur historique. Après les contrôles, GitHub prépare le paquet de test sur `atelier-site`. Seule la copie désignée par le propriétaire de l’Atelier peut alimenter le site de test. Les deux publications sont indépendantes et les salons de test sont séparés des matchs habituels.
 
 ## Jouer à Arena
 

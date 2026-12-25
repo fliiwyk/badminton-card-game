@@ -42,10 +42,10 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Préparer le client, le serveur et le schéma validés
-        if: github.event_name == 'push' && github.ref == 'refs/heads/atelier' && github.repository == 'fliiwyk/badminton-card-game'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/atelier' && (github.repository == 'fliiwyk/badminton-card-game' || github.event.repository.fork == true)
         run: node atelier/pack.mjs "$RUNNER_TEMP/livraison" "$GITHUB_SHA"
       - name: Transmettre uniquement le paquet de test
-        if: github.event_name == 'push' && github.ref == 'refs/heads/atelier' && github.repository == 'fliiwyk/badminton-card-game'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/atelier' && (github.repository == 'fliiwyk/badminton-card-game' || github.event.repository.fork == true)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: Sources-Atelier
@@ -53,8 +53,10 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # In a fork, the automatic token is for that fork only. The Site owner
+  # independently selects one publisher. No fork can select itself.
   livraison:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/atelier' && github.repository == 'fliiwyk/badminton-card-game'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/atelier' && (github.repository == 'fliiwyk/badminton-card-game' || github.event.repository.fork == true)
     needs: jeu
     runs-on: ubuntu-latest
     timeout-minutes: 5

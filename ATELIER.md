@@ -36,11 +36,23 @@ Dans un second terminal ouvert dans `frontend`, lancer `npm run atelier:verifier
 - **Partager des changements de code sans GitHub.** Demander à l’IA de préparer une archive des fichiers modifiés, avec leurs chemins et un résumé. Ne pas inclure les préférences, les secrets ou les fichiers personnels.
 - **Avec GitHub.** Créer un fork personnel contenant la branche `atelier` ou aller chercher cette branche depuis le dépôt d’origine. Travailler dans une branche de sa copie puis proposer les changements par pull request vers `fliiwyk/badminton-card-game:atelier`. Les échanges sur ce dépôt sont publics. Aucun accès en écriture au dépôt d’origine n’est nécessaire.
 
-## Pour la personne qui publie
+## Publier depuis ma propre copie GitHub
 
-- Vérifier le changement et les tests. Les contrôles GitHub sont en lecture seule et ne déploient rien.
-- Pour une mise à jour de l’atelier, compiler la branche `atelier` avec `npm run atelier:verifier`. Publier uniquement dans le projet Sites **BadmintonCard · Atelier**. Garder son propre manifeste et sa liaison D1 `DB`. Le dossier `arena/hosted/dist` contient le client, le Worker et les migrations. Le fichier Wrangler est réservé aux essais locaux.
-- Pour retenir une idée dans le jeu principal, reprendre uniquement les changements validés sur une branche issue de `main`, puis les faire relire. Éviter la fusion intégrale de l’atelier qui contient sa propre interface et ses branchements de test.
-- Les deux sites et l’application Mac ont chacun leur propre publication. Un commit GitHub ne les met pas à jour.
+Une seule copie à la fois peut alimenter le site de test. Un fork ne suffit pas à prendre la main.
+
+1. Créer son compte sur [GitHub](https://github.com/signup), puis [créer une copie du projet](https://github.com/fliiwyk/badminton-card-game/fork). **Décocher « Copy the main branch only »** pour récupérer `atelier`.
+2. Dans sa copie, ouvrir **Actions** et activer les workflows si GitHub le demande. Transmettre au responsable du site le lien public du dépôt. Garder ses identifiants pour soi.
+3. Après le raccordement, demander à Claude Code de cloner sa propre branche `atelier` dans un dossier séparé. Si des essais existent déjà dans un ZIP, demander de comparer les dossiers et de reprendre uniquement les changements souhaités.
+4. Essayer les changements en local. Pour les publier, demander explicitement à Claude de vérifier le dépôt, la branche et les fichiers modifiés, de lancer `npm run atelier:verifier` depuis `frontend`, puis de valider et pousser uniquement les fichiers approuvés sur `atelier` dans sa copie.
+5. Contrôler le résultat dans **Actions → Vérifier BadmintonCard**. Après les deux étapes vertes, le site de test récupère la livraison au prochain contrôle horaire. Les amis peuvent ensuite actualiser [l’Atelier public](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/).
+
+Les fichiers envoyés sur GitHub et la version de test sont publics. Demander à Claude de lister ce qui part avant chaque publication. Écarter les coordonnées, le cadeau, les secrets et les données locales. Les fichiers non envoyés restent sur l’ordinateur.
+
+## Comment fonctionne la livraison
+
+- Une demande de fusion exécute les tests. Seul un envoi sur la branche `atelier` peut produire la livraison. Le serveur GitHub vérifie le jeu, les parties en ligne et l’isolement de la version de test. Un second travail écrit le paquet compilé dans la branche technique `atelier-site` du même dépôt.
+- Le projet Sites conserve sa propre configuration. Il vérifie l’origine, la révision, le contenu et l’intégrité des fichiers dans le paquet. [La version en ligne](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/atelier-version.json) indique dans `source` la révision de jeu servie. Une erreur laisse la dernière version en ligne. Un changement du schéma de base de données nécessite une validation séparée.
+- Pour annuler une publication, faire annuler le changement par un nouveau commit sur `atelier`, puis suivre les contrôles habituels. Ne jamais forcer un envoi.
+- Pour reprendre une idée dans le jeu principal, ouvrir une demande de fusion distincte avec les seuls changements retenus. Ni le site principal ni l’application Mac ne dépendent de ce circuit.
 
 Les règles sont dans [REGLES.md](REGLES.md), les repères visuels dans [DIRECTION-ARTISTIQUE.md](DIRECTION-ARTISTIQUE.md) et les instructions de travail dans [AGENTS.md](AGENTS.md).
