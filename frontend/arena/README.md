@@ -21,13 +21,13 @@ La version web charge les ressources séparément avec des noms de fichiers vers
 
 ## Ouvertures
 
-Le [générique Premier vol](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/#intro) est proposé une fois par onglet avant le menu. **Jouer** lance les 7,7 secondes du film avec son thème original. Le jeu prépare **Courtside Cards** pendant la projection et lance cette musique au menu, puis garde la même boucle en partie. **Passer** ou Échap mène directement au menu. **Réglages → Revoir la cinématique** relance le film avec les préférences audio du jeu. Les invitations, les liens vers la carte, la reprise et le mode « Réduire les animations » évitent le générique à l’ouverture.
+Le [générique Premier vol](https://badmintoncard-atelier.thomas1298.workers.dev/#intro) est proposé une fois par onglet avant le menu. **Jouer** lance les 7,7 secondes du film avec son thème original. Le jeu prépare **Courtside Cards** pendant la projection et lance cette musique au menu, puis garde la même boucle en partie. **Passer** ou Échap mène directement au menu. **Réglages → Revoir la cinématique** relance le film avec les préférences audio du jeu. Les invitations, les liens vers la carte, la reprise et le mode « Réduire les animations » évitent le générique à l’ouverture.
 
 L’édition cadeau propose son propre film à la place du générique public. Le bouton de l’enveloppe sur l’accueil le rejoue. Avec les animations réduites, le jeu passe directement au menu ou présente la lettre statique. Le [dossier de réalisation](../cinema/README.md) décrit le rendu et la personnalisation hors ligne.
 
 ## Jouer à distance
 
-Ouvrir [Jouer en ligne](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/#en-ligne), saisir un pseudo puis choisir la visibilité et les points par set. À l’arrivée du deuxième joueur, le serveur désigne au hasard celui qui choisit la couleur du jeton. Son adversaire reçoit la face opposée. Le serveur lance le jeton une seule fois après le choix.
+Ouvrir [Jouer en ligne](https://badmintoncard-atelier.thomas1298.workers.dev/#en-ligne), saisir un pseudo puis choisir la visibilité et les points par set. À l’arrivée du deuxième joueur, le serveur désigne au hasard celui qui choisit la couleur du jeton. Son adversaire reçoit la face opposée. Le serveur lance le jeton une seule fois après le choix.
 
 - **Privé** est le choix initial. Envoyer le lien ou le code de 12 caractères uniquement à l'invité. Toute personne disposant de cette invitation peut prendre la place libre.
 - **Public** fait apparaître le match dans la liste. Une partie en cours y reste visible avec la mention « Complet ». Les deux joueurs voient chacun leur main et le même tirage.
@@ -44,17 +44,17 @@ Ouvrir [Jouer en ligne](https://badmintoncard-atelier.companionablesunflower16.c
 
 ## Carte du monde
 
-Le **Mode carrière** ouvre directement la carte sur la prochaine étape à gagner. Le [globe](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/#monde) et la liste utilisent les mêmes victoires. Les cinq villes se visitent dès le départ. Gagner le tournoi d’une ville donne accès au match suivant.
+Le **Mode carrière** ouvre directement la carte sur la prochaine étape à gagner. Le [globe](https://badmintoncard-atelier.thomas1298.workers.dev/#monde) et la liste utilisent les mêmes victoires. Les cinq villes se visitent dès le départ. Gagner le tournoi d’une ville donne accès au match suivant.
 
 Sélectionner une ville sur le globe puis **Entrer** pour visiter sa maquette. Le bouton **Ville** et les repères du globe ouvrent aussi cette vue. Seul l’écran de la ville propose **Jouer** ou **Rejouer**. Chaque ville reste accessible même si son tournoi est verrouillé. La barre d’adresse permet de partager la visite sur le Web. Les liens ne modifient ni les titres ni le match en pause.
 
 | Ville | Repères de la miniature |
 | --- | --- |
-| [Pamiers](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/#pamiers) | Clocher de Saint-Antonin, canal et Pyrénées |
-| [Toulouse](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/#toulouse) | Capitole, Saint-Sernin et pont sur la Garonne |
-| [Paris](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/#paris) | Tour Eiffel, façades et bateaux sur la Seine |
-| [Kuala Lumpur](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/#kuala-lumpur) | Tours Petronas, passerelle, parc et tribunes |
-| [Tokyo](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/#tokyo) | Pagode, cerisiers, train et mont Fuji |
+| [Pamiers](https://badmintoncard-atelier.thomas1298.workers.dev/#pamiers) | Clocher de Saint-Antonin, canal et Pyrénées |
+| [Toulouse](https://badmintoncard-atelier.thomas1298.workers.dev/#toulouse) | Capitole, Saint-Sernin et pont sur la Garonne |
+| [Paris](https://badmintoncard-atelier.thomas1298.workers.dev/#paris) | Tour Eiffel, façades et bateaux sur la Seine |
+| [Kuala Lumpur](https://badmintoncard-atelier.thomas1298.workers.dev/#kuala-lumpur) | Tours Petronas, passerelle, parc et tribunes |
+| [Tokyo](https://badmintoncard-atelier.thomas1298.workers.dev/#tokyo) | Pagode, cerisiers, train et mont Fuji |
 
 Faire glisser la carte pour la tourner. Utiliser la molette, deux doigts ou les commandes + et − pour zoomer. Les flèches du clavier fonctionnent quand la carte a le focus. **Solo** revient au choix du mode. Annuler le tirage au sort conserve la ville choisie. La liste des étapes reste accessible sur les appareils sans 3D.
 
@@ -183,6 +183,10 @@ Pour refaire les extraits avec FFmpeg et les deux slices avec Python 3 et NumPy,
 - Les notices de Three.js et des polices figurent dans les règles du jeu. La police Outfit est distribuée sous [licence SIL OFL](media/Outfit-LICENSE.txt).
 
 ## Serveur du duel
+
+Sur `atelier`, Workers Builds exécute `npm run atelier:cloudflare` depuis `frontend`. Après les tests, cette commande prépare `arena/hosted/dist/server/wrangler.atelier.json` avec la révision de la branche et la liaison D1 de test. L’identifiant `ATELIER_D1_ID` reste dans les variables de compilation Cloudflare. Les aperçus des autres branches sont désactivés.
+
+Les deux migrations initiales ont été appliquées à la création de la base de test. Pour une évolution SQL, vérifier la compatibilité avec les parties existantes, tester la migration sur une copie locale puis la faire appliquer uniquement à la base de test. Vérifier le résultat avant de mettre à jour l’empreinte des fichiers SQL dans `atelier/cloudflare.mjs` et le test correspondant. La publication courante ne lance aucune requête de migration.
 
 `npm run arena:host` reconstruit les fichiers publics dans `arena/hosted/dist/client` et le Worker ES dans `arena/hosted/dist/server/index.js`. Le serveur traite `POST /api/duel`. Il faut associer une base D1 à la liaison `DB` et appliquer les migrations de `arena/online/drizzle/`. La configuration Wrangler générée utilise un identifiant fictif pour les essais locaux.
 

@@ -2,7 +2,7 @@
 
 **Vous êtes sur la branche de test.** Suivre [le guide de modification avec une IA](ATELIER.md). Depuis le dossier `frontend`, utiliser `npm ci` puis `npm run atelier`.
 
-[**Ouvrir la version de test**](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/) · [**Modifier le jeu avec une IA**](https://github.com/fliiwyk/badminton-card-game/blob/atelier/ATELIER.md) · [Règlement](REGLES.md)
+[**Ouvrir la version de test**](https://badmintoncard-atelier.thomas1298.workers.dev/) · [**Modifier le jeu avec une IA**](https://github.com/fliiwyk/badminton-card-game/blob/atelier/ATELIER.md) · [Règlement](REGLES.md)
 
 ## Choisir sa version
 
@@ -13,15 +13,15 @@
 | Proposer une évolution | En tant que collaborateur, publier les essais validés sur [atelier](https://github.com/fliiwyk/badminton-card-game/tree/atelier) |
 | Retrouver un ancien état | [Arena de référence](https://github.com/fliiwyk/badminton-card-game/tree/arena-reference) ou [premier prototype](https://github.com/fliiwyk/badminton-card-game/tree/archive/prototype) |
 
-`main` est la référence commune. `atelier` sert aux essais. Les anciennes branches sont conservées pour leur historique. Après les contrôles, GitHub prépare le paquet de test sur `atelier-site`. GitHub Actions publie ensuite le client sur le site de test et vérifie la version visible. Seule la branche `atelier` du dépôt `fliiwyk/badminton-card-game` peut déclencher cette livraison. Les deux publications sont indépendantes et les salons de test sont séparés des matchs habituels.
+`main` est la référence commune. Après chaque envoi sur `atelier`, Cloudflare teste et publie le jeu et le serveur des duels ensemble. GitHub Actions conserve une copie du paquet dans `atelier-site` et vérifie la [version en ligne](https://badmintoncard-atelier.thomas1298.workers.dev/atelier-version.json). Les salons de test sont séparés des matchs habituels.
 
 ## Jouer à Arena
 
-[Jouer en ligne](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/#en-ligne) dans deux navigateurs. Chaque joueur choisit un pseudo. Créer un match privé pour inviter par lien ou par code, ou choisir Public pour ouvrir une place dans la liste des matchs.
+[Jouer en ligne](https://badmintoncard-atelier.thomas1298.workers.dev/#en-ligne) dans deux navigateurs. Chaque joueur choisit un pseudo. Créer un match privé pour inviter par lien ou par code, ou choisir Public pour ouvrir une place dans la liste des matchs.
 
 [Arena](frontend/arena/README.md) reprend le moteur et les 53 cartes du gymnase. Le menu propose aussi un match libre contre l’ordinateur, une carrière en cinq étapes du tournoi de Pamiers au championnat du monde, un duel à deux sur le même appareil et trois défis guidés.
 
-[Explorer la carte 3D](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/#monde) ou [visiter Pamiers en Ariège](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/#pamiers) pour lancer le premier tournoi. Les victoires débloquent les destinations suivantes.
+[Explorer la carte 3D](https://badmintoncard-atelier.thomas1298.workers.dev/#monde) ou [visiter Pamiers en Ariège](https://badmintoncard-atelier.thomas1298.workers.dev/#pamiers) pour lancer le premier tournoi. Les victoires débloquent les destinations suivantes.
 
 Depuis le dossier `frontend`, exécuter `npm ci`, puis `npm run arena` pour ouvrir le serveur de développement. La commande `npm run arena:build` produit le fichier autonome `frontend/arena/dist/index.html`. Il suffit de l’ouvrir dans un navigateur. Les modes locaux fonctionnent hors connexion. Le bouton Jouer en ligne est masqué dans ce fichier autonome.
 

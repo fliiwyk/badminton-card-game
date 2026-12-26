@@ -1,6 +1,6 @@
 # BadmintonCard · Mon atelier
 
-**[Jouer sur le site de test](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/)** · **[Télécharger les fichiers modifiables](https://github.com/fliiwyk/badminton-card-game/archive/refs/heads/atelier.zip)**
+**[Jouer sur le site de test](https://badmintoncard-atelier.thomas1298.workers.dev/)** · **[Télécharger les fichiers modifiables](https://github.com/fliiwyk/badminton-card-game/archive/refs/heads/atelier.zip)**
 
 ## Essayer une idée avec mon IA
 
@@ -48,11 +48,11 @@ Un collaborateur peut envoyer directement ses modifications. Sans droit d’écr
 
 ## Quand la mise à jour est-elle visible ?
 
-Après chaque envoi sur `atelier`, [GitHub Actions](https://github.com/fliiwyk/badminton-card-game/actions/workflows/verifier.yml?query=branch%3Aatelier) lance les tests du jeu, prépare le paquet sur la branche technique `atelier-site`, puis transmet le jeu à l’Atelier et relit le résultat public. Quand les trois étapes sont vertes, actualiser la page du [site de test](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/). La version déjà ouverte reste jouable pendant la mise à jour.
+Après chaque envoi sur `atelier`, Cloudflare lance les tests, puis publie le jeu et le serveur des duels ensemble sur le [nouvel Atelier](https://badmintoncard-atelier.thomas1298.workers.dev/). Il suffit d’avoir accès à GitHub. L’ancienne adresse en `chatgpt.site` ne reçoit plus ces mises à jour. Pour jouer ensemble, ouvrez tous les deux le nouveau lien et créez un nouveau salon. Les sauvegardes locales restent liées à leur adresse d’origine.
 
-Le champ `source` de la [version publique](https://badmintoncard-atelier.companionablesunflower16.chatgpt.site/atelier-version.json) doit correspondre au commit envoyé sur `atelier`. Si les tests échouent, la version précédente reste disponible.
+[GitHub Actions](https://github.com/fliiwyk/badminton-card-game/actions/workflows/verifier.yml?query=branch%3Aatelier) teste le jeu, archive la version compilée dans `atelier-site` et contrôle le site public. Attendre la fin de la vérification, puis actualiser le jeu. Dans la [version en ligne](https://badmintoncard-atelier.thomas1298.workers.dev/atelier-version.json), `source` doit correspondre au dernier commit sur `atelier` et `server` doit indiquer `current`.
 
-Le client du jeu, y compris les modes locaux, est publié automatiquement. Le serveur des parties en ligne reste isolé. Si le paquet modifie aussi ce serveur, GitHub signale une mise à jour distincte à effectuer sur Sites et le champ `server` indique `review`. Une modification de la base de données bloque la publication jusqu’à sa validation.
+Si la compilation Cloudflare échoue, la version précédente reste jouable. Si seul le contrôle public échoue, vérifier la révision en ligne avant de relancer. Les modifications de la structure de la base nécessitent une migration distincte. Un changement de règle ordinaire ne demande aucune manipulation sur Cloudflare.
 
 Pour revenir en arrière, demander à l’IA d’annuler le changement dans un nouveau commit sur `atelier`. Ne jamais forcer un envoi. Pour reprendre une idée dans le jeu principal, préparer une proposition distincte avec les seuls changements retenus.
 

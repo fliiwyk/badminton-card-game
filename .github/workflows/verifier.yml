@@ -53,8 +53,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # In a fork, the automatic token is for that fork only. The Site owner
-  # independently selects one publisher. No fork can select itself.
+  # The archive stays in this repository. Only Cloudflare publishes the game.
   livraison:
     if: github.event_name == 'push' && github.ref == 'refs/heads/atelier' && (github.repository == 'fliiwyk/badminton-card-game' || github.event.repository.fork == true)
     needs: jeu
@@ -107,7 +106,6 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      id-token: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -117,19 +115,5 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: Sources-Atelier
-          path: ${{ runner.temp }}/livraison
-      - name: Publier et contrôler l’Atelier en ligne
-        env:
-          BUILT_SHA: ${{ needs.livraison.outputs.built }}
-        run: |
-          set -euo pipefail
-          refs=$(git ls-remote --heads https://github.com/fliiwyk/badminton-card-game.git atelier atelier-site)
-          if [[ "$(awk '$2=="refs/heads/atelier" {print $1}' <<<"$refs")" != "$GITHUB_SHA" ||
-                "$(awk '$2=="refs/heads/atelier-site" {print $1}' <<<"$refs")" != "$BUILT_SHA" ]]; then
-            echo "Une autre version est en cours de vérification."
-            exit 0
-          fi
-          node .github/scripts/publish-atelier.mjs
+      - name: Vérifier le jeu et le serveur déployés par Cloudflare
+        run: node .github/scripts/check-atelier.mjs
