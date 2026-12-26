@@ -9,6 +9,8 @@
     "arena:build": "vite build --config arena/vite.config.mjs",
     "arena:web": "vite build --config arena/vite.config.mjs --mode web",
     "arena:host": "npm run arena:web && node arena/online/build.mjs",
+    "release:check": "npm test && npm run arena:host && node --test release/pages.test.mjs",
+    "release:pages": "npm run release:check && node release/pages.mjs",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",

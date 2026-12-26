@@ -566,7 +566,7 @@ export function onlineClub(hooks) {
       link.querySelector('small').textContent = 'Ouvrir les matchs sur le site'
       link.onclick = () =>
         window.open(
-          'https://badmintoncard-arena.companionablesunflower16.chatgpt.site/#en-ligne',
+          'https://badmintoncard.pages.dev/#en-ligne',
           '_blank',
           'noopener',
         )

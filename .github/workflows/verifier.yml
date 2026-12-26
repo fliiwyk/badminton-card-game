@@ -1,9 +1,9 @@
 name: Vérifier BadmintonCard
 on:
   push:
-    branches: [main, atelier]
+    branches: [main, atelier, production]
   pull_request:
-    branches: [main, atelier]
+    branches: [main, atelier, production]
   workflow_dispatch:
 
 permissions:
@@ -29,6 +29,8 @@ jobs:
           node-version: '22'
           package-manager-cache: false
       - run: npm ci --no-fund --no-audit
-      - run: npm test
-      - name: Compiler le jeu et le serveur sans déploiement
-        run: npm run arena:host
+      - name: Tester le jeu et le paquet Pages sans publication
+        run: npm run release:check
+      - name: Vérifier la révision en ligne après fusion sur production
+        if: github.event_name == 'push' && github.ref == 'refs/heads/production' && github.repository == 'fliiwyk/badminton-card-game'
+        run: node release/check-live.mjs
