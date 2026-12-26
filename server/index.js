@@ -30,14 +30,16 @@ class Card {
 const replies = {
   short_serv: ["drive", "block", "lob", "attack"],
   long_serv: ["clear", "drop", "slice", "smash"],
-  drop: ["netDrop", "lift", "rush", "drive"],
-  netDrop: ["netDrop", "lift", "rush"],
+  drop: ["netDrop", "spin", "lift", "rush", "drive"],
+  netDrop: ["netDrop", "spin", "lift", "rush", "drive"],
+  // A spinning shuttle stays too close to the net for a flat drive.
+  spin: ["netDrop", "spin", "lift", "rush"],
   lift: ["clear", "drop", "slice", "smash"],
   lob: ["clear", "drop", "slice", "smash"],
   drive: ["drive", "block", "lob", "attack", "defense", "drop"],
-  block: ["netDrop", "lift", "rush"],
+  block: ["netDrop", "spin", "lift", "rush"],
   clear: ["clear", "slice", "smash", "drop"],
-  slice: ["netDrop", "lift", "drive"],
+  slice: ["netDrop", "spin", "lift", "drive"],
   smash: ["defense", "block", "lob", "lift"],
   rush: ["block", "lob", "lift", "defense", "drive"],
   attack: ["block", "lob", "lift", "defense", "drive"],
@@ -171,7 +173,7 @@ const allCards = [
   new TechnicalShot(4, "serve", false, "midLeft", "midRight", "longLeft", "midRight", "long_serv", "short_serv"),
   new TechnicalShot(5, "technical", false, "longLeft", "longRight", "shortLeft", "shortRight", "slice", "slice"),
   new TechnicalShot(6, "technical", false, "longLeft", "longRight", "longLeft", "shortLeft", "clear", "drop"),
-  new TechnicalShot(7, "technical", false, "shortLeft", "midRight", "shortRight", "midLeft", "netDrop", "attack"),
+  new TechnicalShot(7, "technical", false, "shortLeft", "midRight", "shortRight", "midLeft", "spin", "attack"),
   new TechnicalShot(8, "technical", false, "shortRight", "midRight", "shortRight", "midLeft", "netDrop", "drop"),
   new TechnicalShot(9, "technical", false, "longLeft", "longRight", "longLeft", "longRight", "clear", "clear"),
   new TechnicalShot(10, "technical", false, "shortLeft", "shortRight", "longLeft", "longRight", "lift", "lift"),
@@ -189,14 +191,14 @@ const allCards = [
   new TechnicalShot(22, "technical", false, "midLeft", "shortRight", "midRight", "shortLeft", "attack", "netDrop"),
   new TechnicalShot(23, "technical", false, "midLeft", "shortRight", "shortLeft", "midLeft", "block", "drive"),
   new TechnicalShot(24, "technical", false, "longLeft", "longRight", "longRight", "shortLeft", "clear", "drop"),
-  new TechnicalShot(25, "technical", false, "longLeft", "shortRight", "midRight", "shortRight", "drop", "netDrop"),
+  new TechnicalShot(25, "technical", false, "longLeft", "shortRight", "midRight", "shortRight", "drop", "spin"),
   new TechnicalShot(26, "technical", false, "longLeft", "midRight", "midLeft", "shortRight", "slice", "block"),
   new TechnicalShot(27, "technical", false, "shortLeft", "longRight", "midRight", "midLeft", "drive", "drop"),
   new TechnicalShot(28, "technical", false, "longLeft", "longRight", "longRight", "midLeft", "defense", "defense"),
   new TechnicalShot(29, "technical", false, "longLeft", "longRight", "shortRight", "longLeft", "drop", "clear"),
   new TechnicalShot(30, "technical", false, "midLeft", "midRight", "shortRight", "shortLeft", "drop", "drop"),
   new TechnicalShot(31, "technical", false, "midLeft", "shortRight", "midLeft", "longLeft", "drive", "lift"),
-  new TechnicalShot(32, "technical", false, "shortLeft", "shortRight", "midLeft", "shortLeft", "rush", "netDrop"),
+  new TechnicalShot(32, "technical", false, "shortLeft", "shortRight", "midLeft", "shortLeft", "rush", "spin"),
   new TechnicalShot(33, "technical", false, "shortLeft", "shortRight", "longRight", "midLeft", "lift", "drive"),
   new TechnicalShot(34, "technical", false, "midLeft", "midRight", "longLeft", "longRight", "lob", "lob"),
   new TechnicalShot(35, "technical", false, "shortLeft", "shortRight", "midLeft", "longRight", "rush", "lift"),
@@ -207,7 +209,7 @@ const allCards = [
   new TechnicalShot(40, "technical", false, "longLeft", "shortRight", "longRight", "midRight", "clear", "drive"),
   new TechnicalShot(41, "technical", false, "shortLeft", "shortRight", "longRight", "longLeft", "rush", "lift"),
   new TechnicalShot(42, "technical", false, "midLeft", "midRight", "midRight", "shortLeft", "defense", "block"),
-  new TechnicalShot(43, "technical", false, "shortLeft", "longLeft", "shortLeft", "midLeft", "netDrop", "slice"),
+  new TechnicalShot(43, "technical", false, "shortLeft", "longLeft", "shortLeft", "midLeft", "spin", "slice"),
   new TechnicalShot(44, "technical", false, "longRight", "midRight", "longRight", "midLeft", "clear", "drive"),
   new TechnicalShot(45, "technical", false, "shortLeft", "midLeft", "shortRight", "shortLeft", "netDrop", "block"),
   // special cards
@@ -225,6 +227,7 @@ const label = {
   long_serv: "Service long",
   drop: "Amorti",
   netDrop: "Contre-amorti",
+  spin: "Spin",
   clear: "Dégagé",
   lob: "Lob",
   lift: "Lift",
@@ -917,7 +920,7 @@ const worker = {
     <meta name="robots" content="noindex, nofollow" />
     <title>BadmintonCard · Atelier</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='-96%20-96%20192%20192'%3e%3crect%20x='-96'%20y='-96'%20width='192'%20height='192'%20fill='%2329184c'%20rx='40'/%3e%3cg%20transform='rotate(42)'%3e%3cpath%20d='M-62-49L-45-49L-24%2019H-33Q-39%2019-42%2014L-72-31Q-80-43-68-47ZM62-49L45-49L24%2019H33Q39%2019%2042%2014L72-31Q80-43%2068-47Z'%20fill='%23ba90ff'/%3e%3cpath%20d='M-43-63L-24-69L-12%2018H-20L-50-50Q-54-60-43-63ZM43-63L24-69L12%2018H20L50-50Q54-60%2043-63ZM-10-78Q-20-78-19-66L-7%2018H7L19-66Q20-78%2010-78ZM-31%2044H31Q30%2074%200%2074Q-29%2074-31%2044Z'%20fill='white'/%3e%3cpath%20d='M-32%2025H32V37H-32Z'%20fill='%23a87cff'/%3e%3c/g%3e%3c/svg%3e" />
-    <script type="module" crossorigin src="./assets/index-C025HP9z.js"><\/script>
+    <script type="module" crossorigin src="./assets/index-BfKsrkNu.js"><\/script>
     <link rel="modulepreload" crossorigin href="./assets/three-BhQXMwNY.js">
     <link rel="stylesheet" crossorigin href="./assets/index-_UPKGzgj.css">
   </head>
