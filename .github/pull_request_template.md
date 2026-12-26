@@ -11,4 +11,4 @@ Indiquer le mode et les étapes pour voir le résultat.
 - [ ] Les éventuelles différences avec le règlement sont expliquées.
 - [ ] Aucun secret ni fichier personnel dans les changements.
 
-Pour un essai, choisir la branche de destination `atelier`. Une fusion ne publie aucun site.
+Une fusion vers `atelier` publie sur le site de test. Une fusion vers `main` prépare la prochaine version. Une fusion vers `production` déclenche la mise en ligne officielle après les tests. Voir [la procédure de validation](https://github.com/fliiwyk/badminton-card-game/blob/main/PUBLICATION.md).
