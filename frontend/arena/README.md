@@ -70,6 +70,8 @@ Avant la distribution, choisissez **Violet** (volant) ou **Orange** (raquette). 
 
 La touche Échap permet de revenir au choix du format avant de lancer le jeton. Après le lancer, la face et le serveur restent affichés pendant 1,8 seconde. « Réduire les animations » affiche directement ce résultat.
 
+La couleur choisie identifie le joueur pendant tout le match, à la base des trajectoires, sur le score, au Moneytime et dans le bilan. L’adversaire prend l’autre couleur. Le violet suit le thème du club. La reprise conserve ces couleurs. Les entraînements utilisent le violet à gauche. Les teintes sont définies dans `players.css`.
+
 La distribution d’ouverture dure 1,96 seconde. Entre les sets, le jeu affiche le dernier point et sa carte décisive pendant 3,2 secondes, puis annonce automatiquement le vainqueur et le score du set dans un bandeau central. Les cartes se regroupent au filet, se séparent en deux paquets, se mélangent puis rejoignent les deux mains en 1,92 seconde. Le titre **Deuxième set** ou **Set décisif** apparaît avant le service. Espace ou Échap permet de passer le bandeau ou la distribution. Avec « Réduire les animations », le bandeau reste fixe deux secondes et le mélange est omis. Les défis, la reprise et les échanges suivants démarrent directement.
 
 Le bouton Collection ouvre le Smash de la page 14. Les flèches permettent ensuite de parcourir les 53 cartes. Pendant un échange, cliquer sur le dernier coup donne accès aux réponses possibles et à l’historique.
@@ -94,9 +96,9 @@ L’écran de fin d’échange annonce **Volant de set** ou **Volant de match** 
 
 À la première égalité décisive de chaque set (4–4, 7–7 ou 14–14), **Moneytime** affiche le score et rappelle les deux points d’écart avant le récapitulatif du point. L’annonce dure 2,54 secondes, ou 1,8 seconde sans mouvement si les animations sont réduites. Espace ou Échap permet de la passer. Le temps de jeu reprend au service. Les rangées de lumières violettes et orange restent aux deux extrémités du terrain pendant la prolongation. Au point décisif (9–9, 14–14 ou 20–20 selon le format), seul le rappel du point décisif s’applique.
 
-Le bilan conserve les cartes décisives et compare les deux joueurs. Chaque segment sous le score représente un point dans l’ordre du match, dans la couleur du thème pour le camp gauche ou en orange pour le camp droit. Survolez un segment pour retrouver le score à cet instant. Sélectionnez Match ou un set pour comparer les statistiques et isoler les points de la période. Les smashs décisifs comprennent les smashs non retournés, même sans carte bonus. Les fautes de service sont comptées du côté du serveur.
+Le bilan conserve les cartes décisives et compare les deux joueurs. Chaque segment sous le score représente un point dans l’ordre du match, dans la couleur du joueur. Survolez un segment pour retrouver le score à cet instant. Sélectionnez Match ou un set pour comparer les statistiques et isoler les points de la période. Les smashs décisifs comprennent les smashs non retournés, même sans carte bonus. Les fautes de service sont comptées du côté du serveur.
 
-- Les coups comprennent les services, les frappes techniques et le Smash gagnant. Le plus long échange se mesure en coups. Les pioches, le Joker et les décisions d’arbitrage ne sont pas des frappes.
+- Les coups comprennent les services, les frappes techniques et le Smash gagnant. Le plus long échange se mesure en coups. Les pioches, le Joker et les décisions d’arbitrage ne sont pas des frappes. Les coups d’un échange rejoué après un Let sont comptés, sans ajouter de segment à la bande des points.
 - Une combinaison avec Point gagnant compte pour un seul coup. Le bilan crédite un point gagnant si la combinaison ou le Smash gagnant aboutissent. Un Challenge OUT réussi crédite uniquement le joueur qui a contesté le coup.
 - Le chrono cumule les échanges du service au résultat, choix des cartes inclus. Il s’arrête pendant les pauses, les consultations hors du choix de carte, le passage de main en duel, les intervalles entre points et lorsque l’onglet est masqué.
 
@@ -112,6 +114,8 @@ Avec **Point gagnant** en main, sélectionnez ou glissez votre carte technique. 
 
 Dans un même set, chaque joueur conserve toutes ses cartes d’un échange à l’autre. Le jeu complète uniquement les mains de moins de sept cartes. Sans retour possible, vous pouvez piocher jusqu’à trois fois, même avec dix cartes ou plus. Les cartes s’adaptent à l’espace disponible.
 
+Chaque joueur dispose d’un **Let** par set. Au premier blocage après les pioches, l’échange est rejoué sans point et le même joueur sert de nouveau. Le bouton de la dernière pioche indique « Dernier essai avant Let » tant qu’il est disponible. Hors du choix d’une pioche de secours, cliquer sur la pioche affiche les Let restants. L’historique garde la trace des échanges rejoués. Une partie enregistrée avant cette règle reprend avec un Let par joueur.
+
 Le lob permet de renvoyer un service court depuis le bon mi-court. Après un Joker, le joueur choisit un coup technique depuis le mi-court gauche ou droit. Seuls Point gagnant et Smash gagnant ouvrent la possibilité de jouer un Challenge OUT déjà en main. Voir les [règles détaillées](../../REGLES.md).
 
 La troisième pioche de secours marque un temps d’arrêt au-dessus du terrain. Après un battement de cœur, votre carte se retourne en 0,90 s et reste visible de face pendant 0,32 s avant de rejoindre la main. La séquence dure 2,16 s au total. Celle de l’ordinateur reste face cachée. Le score reste inchangé à l’écran jusqu’à la fin de la pioche. Les deux premières pioches et les cartes de remplacement gardent leur rythme habituel. Le mode « Réduire les animations » supprime cette attente.
@@ -122,13 +126,17 @@ La prise suit le pointeur et se relève progressivement au doigt. Une carte glis
 
 Les cartes voisines réservent les emplacements des cartes de remplacement dès la pose. Elles restent fixes pendant le vol et la pioche automatique. `grip.js` calcule la prise, le retour et le léger décalage entre cartes d’une même rangée. Le moteur conserve l’ordre et la composition des deux mains.
 
-La pose dure 540 ms depuis la main, 365 ms après un glisser et 410 ms pour l’ordinateur. Une combinaison ajoute 110 ms. Le premier coin touche la pile à 79 % du mouvement de chaque carte. La carte finit de basculer puis le volant part. Les cartes de ralenti conservent leur pose de 600 ms. La dernière pioche garde son retournement lent.
+La pose dure 540 ms depuis la main, 365 ms après un glisser et 620 ms pour l’adversaire. Sa carte reste ensuite lisible 0,70 s, avec le nom du coup et sa cible, avant le départ du volant. Une combinaison ajoute 110 ms. Le premier coin touche la pile à 79 % du mouvement de chaque carte. La carte finit de basculer puis le volant part. Les cartes de ralenti conservent leur pose de 600 ms. La dernière pioche garde son retournement lent.
 
 Dans `paper.js`, une rotation Three.js oriente le recto, le verso et les tranches. La projection de chaque surface évite que WebKit aplatisse les bords. Dans `card-stage.js`, seules les cartes en déplacement sont isolées du plateau. Les impressions SVG restent fixes et le jeu anime les transformations et l’opacité avec la même horloge que le volant. Le jeu libère les calques à la fin de chaque mouvement.
 
 ## Frappes et son
 
+`pace.js` regroupe le rythme des échanges. Le service est annoncé pendant 0,95 s avant la frappe. L’ordinateur attend 1,25 s avant de répondre et 0,80 s entre deux pioches de secours. Avec « Réduire les animations », il attend 0,90 s. Tous les vols sont allongés de 25 % par rapport aux durées de référence de `strokes.js`.
+
 La vitesse diminue selon une loi de traînée quadratique le long du tracé imprimé. La durée varie de 7,5 % au maximum selon la distance. La hauteur et la rotation sont stylisées pour la vue du dessus. L’inclinaison suit la montée puis la descente. Le smash pointe d’emblée vers le bas. Ces paramètres visuels ne déterminent jamais le résultat du coup.
+
+Les zones de la carte fixent le départ et l’arrivée. Au fond du court, le volant va un peu plus loin que sur le dessin imprimé pour que le bouchon tombe dans le couloir arrière. Les rectos ne changent pas.
 
 Le modèle de terrain `media/shuttle-nacre.glb` est généré depuis la racine du dépôt avec `blender -b --factory-startup --python-exit-code 1 -P tools/nacre-shuttle.py`. Ajouter `-- Volant-Nacre.blend` pour enregistrer la scène modifiable. Au chargement, les seize plumes, les attaches et le bouchon sont regroupés par matière pour limiter le nombre de dessins à six. Sans WebGL, le symbole vectoriel Nacre des cartes suit le même tracé.
 

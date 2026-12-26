@@ -1,7 +1,8 @@
 import { position } from '../src/game/layout'
 import { canChallenge } from '../src/game/engine'
+import { flightPace } from './pace.js'
 
-// Times are in milliseconds. The heights are visual cues for the overhead
+// Relative times in milliseconds, before the common flight pace. The heights are visual cues for the overhead
 // camera. The two zones on the printed card always determine the endpoints.
 const strokes = {
   short_serv: { time: 690, height: 0.19, drag: 1.15, spin: 0.85 },
@@ -20,9 +21,14 @@ const strokes = {
   winningSmash: { time: 385, height: 0.13, drag: 1.25, spin: 2.6 },
   slice: { time: 800, height: 0.32, drag: 1.84, spin: 4.75 },
 }
+// The printed card keeps its own drawing. On the court, the centre of a deep
+// shuttle rests here so that its cork, about 28 units ahead, lands inside the
+// back alley (0 to 64 units from the baseline).
+const deep = 44
 function point(zone, side) {
   const { x, y } = position(zone, side)
-  return [260 + x * 1080, 150 + y * 454]
+  const along = zone.startsWith('long') ? (side ? 1080 - deep : deep) : x * 1080
+  return [260 + along, 150 + y * 454]
 }
 export function shot(face, receiver, previous) {
   const kind = face.move
@@ -52,8 +58,8 @@ export function shot(face, receiver, previous) {
   // little more travel time. The smash audio uses this same duration.
   const length = Math.hypot(end[0] - start[0], end[1] - start[1])
   const stretch = Math.max(-1, Math.min(1, (length - 570) / 310))
-  const time = Math.round(profile.time * (1 + 0.075 * stretch))
-  return { kind, ...profile, time, start, end, curve, impact, fire, golden, ms: time + impact }
+  const time = Math.round(flightPace * profile.time * (1 + 0.075 * stretch))
+  return { kind, ...profile, player: 1 - receiver, time, start, end, curve, impact, fire, golden, ms: time + impact }
 }
 
 // Quadratic Bézier, truncated at u using de Casteljau. The guide, the preview,

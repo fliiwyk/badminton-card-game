@@ -7,7 +7,10 @@ import { setTable } from '../gymnase/sets'
 export function describePoint(game, names) {
   const { top, server, history } = game
   const subject = (name) => (name === 'Ordinateur' ? 'L’ordinateur' : name)
-  const loser = subject(names[1 - server])
+  // On a Let, the blocked player still has the turn and may be the server.
+  const again = game.phase === 'let'
+  const side = again ? game.turn : 1 - server
+  const loser = subject(names[side])
   const you = loser === 'Vous'
   const previous = history.slice(0, -2).findLast((e) => e.move !== 'draw' && e.move !== 'point')
   const previousName = previous && shotName(previous.move, previous.from, previous.winPoint)
@@ -38,9 +41,13 @@ export function describePoint(game, names) {
           ' carte spéciale remporte le point en l’absence de Challenge OUT.',
       )
     default:
-      if (game.draws === 3)
-        return single(loser + (you ? ' n’avez' : ' n’a') + ' trouvé aucun retour en trois pioches.')
-      if (!game.deck.length) return single('La pioche est vide et aucun retour n’est possible.')
+      if (game.draws === 3 || !game.deck.length)
+        return single(
+          (game.draws === 3
+            ? loser + (you ? ' n’avez' : ' n’a') + ' trouvé aucun retour en trois pioches.'
+            : 'La pioche est vide et aucun retour n’est possible.') +
+            (again ? (you ? ' Votre' : ' Son') + ' Let du set est utilisé et personne ne marque.' : ''),
+        )
       return single(game.pointReason)
   }
 }
@@ -203,7 +210,8 @@ export function revealPoint(modal, summary, names, scores, winner, animate, stat
         duration: 530,
       })
   }
-  result.querySelector('.winner strong').animate(
+  // A Let has no winner to highlight.
+  result.querySelector('.winner strong')?.animate(
     [
       { transform: 'translateY(10px) scale(.8)', opacity: 0 },
       { transform: 'scale(1.14)', opacity: 1, offset: 0.6 },

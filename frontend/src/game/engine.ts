@@ -9,6 +9,8 @@ export const formats = [5, 8, 15] as const
 // A set ends at 10–9, 15–14 or 21–20 at the latest, depending on its format.
 const caps: Record<number, number> = { 5: 10, 8: 15, 15: 21 }
 export const setCap = (goal: number) => caps[goal] ?? 21
+// Rallies each player may have replayed in a set when no draw gives a return.
+export const letsPerSet = 1
 export type Special = 'winPoint' | 'calledOut' | 'joker' | 'serveOut' | 'winningSmash'
 export type Move = Shot | Special
 export const zones = {
@@ -28,7 +30,7 @@ export type Action =
   | { type: 'draw' | 'next' }
 export type Entry = {
   player: Side
-  move: Move | 'draw' | 'point'
+  move: Move | 'draw' | 'point' | 'let'
   from?: Zone
   zone?: Zone
   score?: string
@@ -47,8 +49,10 @@ export interface Game {
   turn: Side
   top: PlayedFace
   draws: number
+  // Remaining Lets for each player in the current set.
+  lets: Score
   server: Side
-  phase: 'rally' | 'point' | 'set' | 'over'
+  phase: 'rally' | 'let' | 'point' | 'set' | 'over'
   pointReason: string
   history: Entry[]
 }
@@ -138,6 +142,7 @@ export function newGame(goal = 15, intro = false, server: Side = 1): Game {
     turn: 0,
     top: cards[2][1],
     draws: 0,
+    lets: [letsPerSet, letsPerSet],
     server,
     phase: 'rally',
     pointReason: '',
@@ -183,12 +188,27 @@ function point(g: Game, winner: Side, reason: string) {
     g.phase = setWins(g.sets)[winner] === 2 ? 'over' : 'set'
   }
 }
+// The blocked player spends a Let. The score and the server stay the same.
+function replayRally(g: Game, reason: string) {
+  g.lets[g.turn]--
+  g.pointReason = reason + ' · Let'
+  g.history.push({
+    player: g.turn,
+    move: 'let',
+    score: g.scores.join(' – '),
+    set: g.sets.length + 1,
+    played: g.pile,
+  })
+  g.phase = 'let'
+}
 function checkBlocked(g: Game) {
   if (plays(g).length) return
   if (canChallenge(g.top)) {
     point(g, other(g.turn), shotName(g.top.move, g.top.from, g.top.winPoint) + ' · Aucun Challenge OUT')
   } else if (drawsLeft(g) === 0) {
-    point(g, other(g.turn), g.draws === 3 ? 'Trois pioches sans réponse' : 'Pioche épuisée')
+    const reason = g.draws === 3 ? 'Trois pioches sans réponse' : 'Pioche épuisée'
+    if (g.lets[g.turn] > 0) replayRally(g, reason)
+    else point(g, other(g.turn), reason)
   }
 }
 
@@ -211,9 +231,11 @@ export function step(game: Game, action: Action): Game {
     services: [...game.services],
     pile: [...game.pile],
     history: [...game.history],
+    // A match started before this rule gets its Lets when it resumes.
+    lets: [...(game.lets ?? [letsPerSet, letsPerSet])],
   }
   if (action.type === 'next') {
-    if (g.phase !== 'point') return game
+    if (g.phase !== 'point' && g.phase !== 'let') return game
     // Recycle only when a rally has ended, with played cards at the back.
     g.deck.push(...shuffle(g.pile))
     g.pile = []

@@ -110,6 +110,7 @@ test('Les deux écrans voient chaque action une seule fois du toss au dernier se
       const [a, b] = views.map((v) => v.game)
       assert.deepEqual(a.top, b.top)
       assert.deepEqual(a.scores, b.scores.slice().reverse())
+      assert.deepEqual(a.lets, b.lets.slice().reverse())
       assert.equal(a.turn, 1 - b.turn)
       assert.equal(a.phase, b.phase)
       assert.equal(a.hands[0].length, b.hands[1].length)

@@ -136,7 +136,7 @@ export function mount() {
         .map(
           (i) => `<g transform="translate(0 ${25 + 53 * i})">
         <path d="M-168 0H105V51H-168Q-176 51 -176 43V8Q-176 0 -168 0" fill="#f3f1fa"/>
-        <path d="M-168 0H-163V51H-168Q-176 51 -176 43V8Q-176 0 -168 0" fill="${i ? '#ff994a' : '#9d6af2'}"/>
+        <path d="M-168 0H-163V51H-168Q-176 51 -176 43V8Q-176 0 -168 0" style="fill:var(--player${i})"/>
         <text id="name${i}" x="-147" y="35" text-anchor="start" font-size="27" font-weight="680" fill="#19132b"/>
         <g class="setTotal">
           <path d="M43 0H105V51H43Z" fill="#373049"/>

@@ -4,6 +4,8 @@ import { createCardStage } from './card-stage'
 import { contact } from './paper'
 import { startDeal } from './deal'
 import { firstService } from './toss'
+import { ownColor } from './toss-scene'
+import { pace } from './pace'
 import { moneytimeBanner, setBanner, setResult } from './interval'
 import { prepareReview, startReview } from './review'
 import { mount } from './skin'
@@ -58,6 +60,7 @@ import trophy from './media/trophy.webp'
 import './arena.css'
 import './career.css'
 import './result.css'
+import './players.css'
 import { setTheme, themePicker } from './themes'
 
 const $ = (id) => document.getElementById(id)
@@ -73,6 +76,7 @@ const home = $('home')
 let player = ['Vous', 'Ordinateur'],
   mode = 'solo',
   seat = 0,
+  color = 0,
   lesson = 0,
   inMenu = true,
   suspended = false
@@ -83,7 +87,7 @@ const storage = () => localStorage
 let saved = readMatch(storage)
 function checkpoint(finishing = false) {
   if (inMenu || online() || training() || (game.phase === 'over' && finishing !== true)) return
-  saved = { mode, difficulty, game, round, elapsed: timer.elapsed() }
+  saved = { mode, difficulty, game, round, color, elapsed: timer.elapsed() }
   updateMatch(storage, saved)
 }
 window.addEventListener('pagehide', checkpoint)
@@ -385,7 +389,8 @@ function message(text, button = false) {
   } else {
     for (const attr of ['role', 'tabindex', 'aria-label']) el.removeAttribute(attr)
   }
-  $('announce').textContent = text
+  // Repeating a caption must not make a screen reader say it twice.
+  if ($('announce').textContent !== text) $('announce').textContent = text
 }
 function highlight() {
   if (!isHuman() || modal.open) return
@@ -394,7 +399,8 @@ function highlight() {
   if (canDraw()) {
     const n = drawsLeft(game)
     const count = n + (n === 1 ? ' essai restant' : ' essais restants')
-    message(game.draws === 2 ? 'Piocher · Dernière chance' : 'Piocher · ' + count, true)
+    const last = game.lets?.[seat] ? 'Dernier essai avant Let' : 'Dernière chance'
+    message('Piocher · ' + (game.draws === 2 ? last : count), true)
   } else if (canChallenge(game.top)) {
     message(nameOf(game.top) + ' · Jouez Challenge OUT')
   } else if (game.top.move === 'joker' && hovered === null) {
@@ -501,6 +507,13 @@ function landed(pointSignalled = false) {
     schedule(reduced ? 30 : 350, () => lessonResult(ok))
     return
   }
+  if (game.phase === 'let') {
+    setPhase('point')
+    message('Let · On rejoue l’échange')
+    cue('click')
+    schedule(reduced ? 50 : 680, () => showPoint(true))
+    return
+  }
   if (game.phase !== 'rally') {
     setPhase('point')
     message(
@@ -530,7 +543,7 @@ function landed(pointSignalled = false) {
   } else if (!local() && game.turn === 1) {
     setPhase('opponent')
     message(game.draws ? 'L’ordinateur pioche…' : 'Au tour de l’ordinateur')
-    schedule(reduced ? 240 : game.draws ? 520 : 770, () =>
+    schedule(game.draws ? pace.draw : reduced ? pace.still : pace.think, () =>
       submit(computer(game, career() ? circuit[round].level : difficulty)),
     )
   } else {
@@ -553,6 +566,13 @@ function skipReview() {
   finish()
 }
 
+// Name the author and the target of a stroke that the player has to read.
+function strokeText(f) {
+  const hitter = 1 - game.turn
+  const service = f.move === 'short_serv' || f.move === 'long_serv'
+  if (hitter === seat && !service) return f.winPoint !== undefined ? nameOf(f) : ''
+  return player[hitter] + ' · ' + nameOf(f) + (f.to ? ' → ' + zones[f.to] : '')
+}
 function receive(done = landed, view, previousShot) {
   setPhase('flight', view)
   const f = game.top
@@ -579,16 +599,25 @@ function receive(done = landed, view, previousShot) {
       return
     }
   }
-  if (stroke.start) cue('racket', stroke)
-  else if (!review) cue('click')
+  const hit = () => {
+    if (stroke.start) cue('racket', stroke)
+    else if (!review) cue('click')
+  }
   if (!stroke.ms || reduced) {
+    hit()
     draw(1)
     done()
     return
   }
-  message(f.winPoint !== undefined ? nameOf(f) : '')
+  message(strokeText(f))
   draw(0)
-  schedule(stroke.ms, done, draw)
+  const fly = () => {
+    hit()
+    schedule(stroke.ms, done, draw)
+  }
+  // Leave time to see who serves, and where, before the first stroke.
+  if (f.move === 'short_serv' || f.move === 'long_serv') schedule(pace.serve, fly)
+  else fly()
 }
 
 // Card motion shares the match clock with the shuttle. The engine is stepped
@@ -681,7 +710,7 @@ function applyMove(action, next) {
       return
     }
     message(away ? (online() ? player[1] : 'L’ordinateur') + ' pioche…' : '')
-    const duration = (away ? 310 : action.type === 'draw' ? 550 : 425) + (incoming + away - 1) * 130
+    const duration = (action.type === 'draw' ? 550 : away ? 310 : 425) + (incoming + away - 1) * 130
     moveCards(duration, table.deal(remaining, final, away), () => landed(pointSignalled))
   }
   if (local() && action.type === 'next' && game.turn !== seat) {
@@ -707,7 +736,7 @@ function applyMove(action, next) {
   // Clear a hover preview without moving the shuttle before contact.
   court.show(before.top, before.turn, 1)
   const opponent = before.turn !== seat
-  const travel = opponent ? 410 : drop?.dragged ? 365 : 540
+  const travel = opponent ? pace.place : drop?.dragged ? 365 : 540
   const ms = replayCard ? 600 : travel + (game.top.winPoint ? 110 : 0)
   const place = table.place(game.top, source, remaining, opponent, drop)
   const firstContact = (1 - pairDelay) * contact
@@ -723,6 +752,13 @@ function applyMove(action, next) {
       }
     },
     () => {
+      if (!replayCard && opponent) {
+        // Show the card and its target before the shuttle leaves.
+        setPhase('flight', view)
+        message(strokeText(game.top))
+        schedule(pace.read, strike)
+        return
+      }
       if (!replayCard || reduced) return strike()
       // The flip is over. Keep the actual discard face, pre-point score and
       // previous trajectory readable before the replay wipes over the table.
@@ -734,17 +770,17 @@ function applyMove(action, next) {
 }
 function fresh(goal, nextMode = mode, index = 0, level = difficulty, closeMap) {
   if (nextMode === 'training') return startGame(dealLesson(index), nextMode, index)
-  firstService({ duo: nextMode === 'duo', reduced, cue }, (server) => {
+  firstService({ duo: nextMode === 'duo', reduced, cue }, (server, _, picked) => {
     closeMap?.()
     if (nextMode === 'career') round = index
     else {
       difficulty = level
       savePrefs()
     }
-    startGame(newGame(goal, false, server), nextMode, 0)
+    startGame(newGame(goal, false, server), nextMode, 0, undefined, false, 0, picked)
   })
 }
-function startGame(next, nextMode, index, room, reconnect = false, elapsed = 0) {
+function startGame(next, nextMode, index, room, reconnect = false, elapsed = 0, picked = 0) {
   finishReview()
   waiting = null
   cancelAnimationFrame(raf)
@@ -753,6 +789,8 @@ function startGame(next, nextMode, index, room, reconnect = false, elapsed = 0) 
   mode = nextMode
   lesson = index
   seat = 0
+  color = picked === 1 ? 1 : 0
+  document.documentElement.dataset.colors = color ? 'orange' : 'violet'
   player = local() ? ['Joueur 1', 'Joueur 2'] : ['Vous', 'Ordinateur']
   if (room) player[1] = room.seat ? room.host : room.guest
   game = next
@@ -906,6 +944,7 @@ function showPoint(animate = false) {
   const won = game.server === 0,
     over = game.phase === 'over',
     endSet = game.phase === 'set',
+    again = game.phase === 'let',
     wins = setWins(game.sets)
   let title = won ? 'Point pour vous !' : 'Point pour ' + rivalName()
   if (over && !online() && !training()) {
@@ -925,6 +964,7 @@ function showPoint(animate = false) {
   }
   const result = endSet && setResult(game.sets.length, player[game.server], game.scores, game.server)
   if (endSet) title = won && !local() ? 'Point gagné !' : 'Point gagné par ' + result.who
+  if (again) title = 'Let · On rejoue'
   panel('point', title)
 
   if (!over) {
@@ -937,7 +977,9 @@ function showPoint(animate = false) {
       : won
         ? 'Vous servez'
         : (online() ? player[1] : 'L’ordinateur') + ' sert'
-    line.append(server + (endSet ? ' au début du prochain set.' : ' au prochain échange.'))
+    line.append(
+      server + (again ? ' de nouveau.' : endSet ? ' au début du prochain set.' : ' au prochain échange.'),
+    )
   }
   const proceed = () => {
     opening = null
@@ -949,7 +991,7 @@ function showPoint(animate = false) {
     worldMap()
   }
   if (!endSet) {
-    if (!over) next = button('Échange suivant', proceed)
+    if (!over) next = button(again ? 'Rejouer l’échange' : 'Échange suivant', proceed)
     else if (online()) {
       next = button('Revanche', club.rematch)
       next.setAttribute('aria-live', 'polite')
@@ -974,7 +1016,7 @@ function showPoint(animate = false) {
     describePoint(game, player),
     player,
     over ? wins : game.scores,
-    game.server,
+    again ? undefined : game.server,
     animate === true && !reduced,
     over
       ? {
@@ -1028,6 +1070,8 @@ function pile() {
     'p',
     'Vous pouvez piocher quand aucune carte de votre main ne permet de répondre. Vous avez alors jusqu’à trois essais.',
   )
+  if (game.lets && !training())
+    add('p', 'Let restant dans ce set · ' + player.map((name, i) => name + ' ' + game.lets[i]).join(' · '))
   button('Retour au match', () => closePanel())
 }
 function historyPanel() {
@@ -1040,7 +1084,9 @@ function historyPanel() {
         ? 'Set ' + entry.set + ' · ' + entry.score
         : entry.move === 'draw'
           ? 'Pioche'
-          : shotName(entry.move, entry.from, entry.winPoint) + (entry.zone ? ' · ' + zones[entry.zone] : '')
+          : entry.move === 'let'
+            ? 'Let · échange rejoué'
+            : shotName(entry.move, entry.from, entry.winPoint) + (entry.zone ? ' · ' + zones[entry.zone] : '')
     const line = add('li', '', list)
     add('b', player[entry.player], line)
     add('span', text, line)
@@ -1084,7 +1130,7 @@ function rules() {
   )
   add(
     'p',
-    'Sans retour possible, piochez jusqu’à trois fois. Si vous restez bloqué, votre adversaire marque.',
+    'Sans retour possible, piochez jusqu’à trois fois. Si vous restez bloqué, votre Let annule l’échange et on le rejoue sans marquer de point. Vous avez un seul Let par set. Ensuite, votre adversaire marque.',
   )
   add(
     'p',
@@ -1406,7 +1452,7 @@ function resume() {
   if (!suspended && saved) {
     difficulty = saved.difficulty
     round = saved.round
-    return startGame(saved.game, saved.mode, 0, null, true, saved.elapsed)
+    return startGame(saved.game, saved.mode, 0, null, true, saved.elapsed, saved.color)
   }
   showStage()
   if (local() && phase === 'ready') handoff()
@@ -1559,7 +1605,7 @@ const club = onlineClub({
     return firstService({ online: room, reduced, cue, choose, leave }, (_, result) => done(result))
   },
   begin(room, reconnect) {
-    startGame(room.game, 'online', 0, room, reconnect)
+    startGame(room.game, 'online', 0, room, reconnect, 0, ownColor(room))
   },
   canSync: () =>
     !inMenu && online() && !modal.open && !opening && ['ready', 'opponent', 'between'].includes(phase),

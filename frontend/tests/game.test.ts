@@ -19,6 +19,7 @@ import {
   step,
   winningOptions,
   zones,
+  type Game,
   type Zone,
 } from '../src/game/engine'
 
@@ -67,6 +68,7 @@ test('100 matchs complets, conservation du paquet, parité, sets et fin', () => 
       )
       if (g.phase === 'set') {
         assert.deepEqual(after.scores, [0, 0])
+        assert.deepEqual(after.lets, [1, 1])
         assert.deepEqual(
           after.hands.map((h) => h.length),
           [7, 7],
@@ -78,7 +80,7 @@ test('100 matchs complets, conservation du paquet, parité, sets et fin', () => 
         assert.deepEqual(after.sets, g.sets)
         assert.equal(after.history.length, g.history.length + 1)
       }
-      if (g.phase === 'point') {
+      if (g.phase === 'point' || g.phase === 'let') {
         assert.equal(after.turn, 1 - g.server)
         assert.equal(after.top.to?.endsWith('Right'), g.scores[g.server] % 2 === 0)
         for (const [side, hand] of g.hands.entries()) {
@@ -113,8 +115,114 @@ test('une troisième pioche peut encore sauver le volant', () => {
   assert.equal(step(g, play(cards[5][1])).turn, 1)
 })
 
-test('après trois pioches blanches, un seul point puis le gagnant sert', () => {
+// The seven cards in hand and the four in the deck cannot return this service.
+function blockedDeal(lets: [number, number] = [1, 1]) {
+  const g = newGame(5, true)
+  g.hands[0] = [7, 8, 10, 11, 12, 14, 15]
+  g.deck = [17, 18, 20, 22]
+  g.lets = lets
+  return g
+}
+const drawThree = (g: Game) => [1, 2, 3].reduce((state) => step(state, { type: 'draw' }), g)
+
+test('Let · le premier blocage du set annule l’échange, garde le score, le service et les cartes', () => {
+  const start = blockedDeal()
+  start.scores = [2, 2]
+  const g = drawThree(start)
+  assert.equal(g.phase, 'let')
+  assert.deepEqual(g.scores, [2, 2])
+  assert.equal(g.server, 1)
+  assert.deepEqual(g.lets, [0, 1])
+  assert.deepEqual(start.lets, [1, 1])
+  assert.match(g.pointReason, /Trois pioches.*Let/)
+  assert.equal(step(g, { type: 'draw' }), g)
+  assert.equal(step(g, play(cards[7][0])), g)
+  assert.equal(setNumber(g), 1)
+  const next = step(g, { type: 'next' })
+  assert.equal(next.phase, 'rally')
+  assert.equal(next.server, 1)
+  assert.equal(next.turn, 0)
+  assert.equal(next.draws, 0)
+  assert.ok(next.top.to?.endsWith('Right'))
+  assert.notEqual(next.top.id, g.top.id)
+  assert.deepEqual(next.hands[0], [7, 8, 10, 11, 12, 14, 15, 17, 18, 20])
+  assert.deepEqual(next.hands[1], g.hands[1])
+  assert.deepEqual(next.lets, [0, 1])
+})
+
+test('Let · un seul par joueur, valable au volant de match, rendu à chaque nouveau set', () => {
+  const last = blockedDeal([1, 0])
+  last.scores = [2, 4]
+  last.sets = [[1, 5]]
+  assert.equal(drawThree(last).phase, 'let')
+  const spent = blockedDeal([0, 1])
+  spent.scores = [2, 4]
+  spent.sets = [[1, 5]]
+  const over = drawThree(spent)
+  assert.equal(over.phase, 'over')
+  assert.deepEqual(over.scores, [2, 5])
+  spent.sets = []
+  const set = drawThree(spent)
+  assert.equal(set.phase, 'set')
+  assert.deepEqual(step(set, { type: 'next' }).lets, [1, 1])
+})
+
+test('Let · le serveur bloqué utilise le sien, garde le service et la pioche vide compte aussi', () => {
+  const g = newGame(5, true)
+  g.server = 0
+  g.turn = 1
+  g.hands = [
+    [46, 47, 48],
+    [5, 7, 8],
+  ]
+  g.deck = []
+  const blocked = step(g, play(cards[5][1]))
+  assert.equal(blocked.phase, 'let')
+  assert.match(blocked.pointReason, /Pioche épuisée.*Let/)
+  assert.deepEqual(blocked.scores, [0, 0])
+  assert.deepEqual(blocked.lets, [0, 1])
+  assert.equal(blocked.server, 0)
+  assert.deepEqual(blocked.history.at(-1)?.played, [5])
+  assert.equal(step(blocked, { type: 'next' }).server, 0)
+})
+
+test('Let · aucun secours contre Point gagnant, Smash gagnant ou Faute de service', () => {
+  for (const action of [play(cards[5][1], 46), play(cards[53][0])]) {
+    const g = step(sliceDeal(false), action)
+    assert.equal(g.phase, 'point')
+    assert.deepEqual(g.scores, [1, 0])
+    assert.deepEqual(g.lets, [1, 1])
+  }
+  const fault = sliceDeal(false)
+  const g = step(fault, play(cards[52][0]))
+  assert.deepEqual([g.phase, g.scores, g.lets], ['point', [1, 0], [1, 1]])
+})
+
+test('Let · jamais plus d’un par joueur et par set, une partie d’avant la règle reçoit les siens', () => {
+  let total = 0
+  for (const goal of formats) {
+    for (let n = 0; n < 20; n++) {
+      let g = newGame(goal)
+      while (g.phase !== 'over') g = step(g, g.phase === 'rally' ? computer(g) : { type: 'next' })
+      for (let set = 1; set <= g.sets.length; set++) {
+        const used = g.history.filter((entry) => entry.move === 'let' && entry.set === set)
+        assert.ok(used.length <= 2)
+        assert.equal(new Set(used.map((entry) => entry.player)).size, used.length)
+        total += used.length
+      }
+    }
+  }
+  assert.ok(total > 0)
+  const { lets, ...old } = blockedDeal()
+  assert.deepEqual(lets, [1, 1])
+  const g = drawThree(old as Game)
+  assert.equal(g.phase, 'let')
+  assert.deepEqual(g.lets, [0, 1])
+})
+
+test('sans Let, après trois pioches blanches, un seul point puis le gagnant sert', () => {
   let g = newGame(5, true)
+  g.lets = [0, 1]
   g.hands[0] = [7, 8, 10, 11, 12, 14, 15]
   g.deck = [17, 18, 20, 22]
   for (let i = 0; i < 3; i++) g = step(g, { type: 'draw' })
@@ -189,6 +297,7 @@ test('au service suivant, seule la main incomplète pioche après recyclage des 
 test('dix cartes en main, trois nouveaux essais pour répondre au service, puis treize cartes conservées', () => {
   const g = newGame(5, true)
   g.phase = 'point'
+  g.lets = [0, 0]
   g.scores = [1, 4]
   g.services = [2, 1, 3, 4]
   g.hands[0] = [7, 8, 10, 11, 12, 14, 15, 17, 18]

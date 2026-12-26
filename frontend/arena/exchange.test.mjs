@@ -61,10 +61,15 @@ test('Le jeu rapide accepte uniquement le retour technique unique sans combinais
 })
 
 test('Seule la troisième pioche ralentit, quel que soit le résultat du tirage', () => {
-  for (const last of [37, 11]) {
+  for (const [last, lets, phase] of [
+    [37, 1, 'rally'],
+    [11, 1, 'let'],
+    [11, 0, 'point'],
+  ]) {
     let g = newGame(5, true)
     g.hands[0] = [43, 17, 35, 23, 31, 42, 39]
     g.deck = [7, 25, last]
+    g.lets = [lets, lets]
     const draw = { type: 'draw' }
     for (let i = 0; i < 3; i++) {
       assert.equal(plays(g).length, 0)
@@ -72,7 +77,7 @@ test('Seule la troisième pioche ralentit, quel que soit le résultat du tirage'
       assert.equal(isThirdDraw(g, { type: 'play' }), false)
       g = step(g, draw)
     }
-    assert.equal(g.phase, last === 37 ? 'rally' : 'point')
+    assert.equal(g.phase, phase)
   }
 })
 

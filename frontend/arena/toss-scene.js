@@ -14,6 +14,8 @@ export function drawFace(choice, byte = crypto.getRandomValues(new Uint8Array(1)
   const face = byte & 1
   return { face, server: face === choice ? 0 : 1 }
 }
+// The colour of the player on this screen, once either side has picked.
+export const ownColor = ({ picker, seat, choice }) => (picker === seat ? choice : 1 - choice)
 
 // Orthographic close-up in metres. The selected token lifts off its slot,
 // tumbles around the horizontal axis, then rocks to rest on its bevel.

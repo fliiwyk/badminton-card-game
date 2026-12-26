@@ -1,6 +1,6 @@
 # BadmintonCard · Règles de référence
 
-Ce document rassemble les règles officielles de Badminton Card V3 (édition 2024), les cartes physiques et les choix confirmés pour le jeu numérique. Les sets se jouent en 5, 8 ou 15 points et le rush reste interdit sur un slice.
+Ce document rassemble les règles officielles de Badminton Card V3 (édition 2024), les cartes physiques et les choix confirmés pour le jeu numérique. Les sets se jouent en 5, 8 ou 15 points, chaque joueur dispose d’un Let par set et le rush reste interdit sur un slice.
 
 ## But du jeu et service
 
@@ -55,8 +55,14 @@ Le **smash ordinaire** appelle une réponse technique ou un Joker. Le smash acco
 
 - Après avoir joué, complétez votre main jusqu’à sept cartes si nécessaire. Avec sept cartes ou plus, vous ne piochez pas de remplacement.
 - Sans réponse possible, piochez une carte à la fois, jusqu’à trois fois, même si vous avez déjà dix cartes ou plus. La seule limite de taille est le nombre de cartes disponibles. Dès qu’une réponse est possible, jouez. La troisième pioche peut encore sauver l’échange.
-- Si aucune réponse n’est possible et que vous ne pouvez plus piocher, votre adversaire gagne le point.
+- Si aucune réponse n’est possible et que vous ne pouvez plus piocher, votre **Let** annule l’échange. Si vous l’avez déjà utilisé dans ce set, votre adversaire gagne le point.
 - À la fin de l’échange, la carte de service retourne sous sa pioche et les cartes jouées rejoignent le bas du paquet principal.
+
+### Let
+
+**Chaque joueur dispose d’un Let par set.** Il s’applique automatiquement la première fois que le joueur reste bloqué après ses pioches, même sur un volant de set ou de match. Personne ne marque et le même joueur sert de nouveau, du même côté, avec la carte de service suivante. Chacun garde ses cartes, y compris celles qui viennent d’être piochées. Un Let non utilisé ne se reporte pas au set suivant.
+
+Le Let ne protège ni d’un Point gagnant, ni d’un Smash gagnant, ni d’une Faute de service, ni d’un Challenge OUT. Il ne demande aucune carte supplémentaire.
 
 **Entre deux échanges, chaque joueur garde toutes ses cartes en main.** Si vous terminez avec neuf cartes, vous reprenez avec ces mêmes neuf cartes. Après deux coups d’une carte chacun, il vous en reste sept. Au coup suivant, vous passez à six et piochez une carte pour revenir à sept.
 

@@ -79,6 +79,12 @@ test('Expert tient compte d’un OUT remis sous la pioche et oublie le set préc
   assert.deepEqual(computer(g, 'expert'), original)
 })
 
+test('Expert mémorise aussi les cartes d’un échange rejoué après un Let', () => {
+  const g = onServe()
+  g.history.unshift({ player: 1, move: 'let', set: 1, played: [53, 49] })
+  assert.deepEqual(computer(g, 'expert'), play(cards[26][1], 46))
+})
+
 test('Tous les niveaux piochent si nécessaire et répondent à un Smash gagnant uniquement avec OUT', () => {
   const g = onServe([53, 46, 47, 48, 14, 15, 11], 2)
   g.hands[1][0] = 49

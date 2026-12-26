@@ -110,6 +110,7 @@ test('Le smash spécial compte pour une frappe gagnante, les pioches et décisio
   const next = newGame(5, true)
   next.hands[0] = [7, 8, 10, 11, 12, 14, 15]
   next.deck = [17, 18, 20, 22]
+  next.lets = [0, 0]
   const last = [1, 2, 3].reduce((state) => step(state, { type: 'draw' }), next)
   const log = [...first.history, ...last.history]
   const copy = structuredClone(log)
@@ -125,12 +126,30 @@ test('Le smash spécial compte pour une frappe gagnante, les pioches et décisio
   assert.deepEqual(log, copy)
 })
 
+test('Un échange rejoué compte ses coups et sa longueur, sans point ni segment', () => {
+  const stats = matchStats([
+    { player: 1, move: 'long_serv', from: 'midLeft' },
+    { player: 0, move: 'clear', from: 'longLeft' },
+    { player: 1, move: 'smash', from: 'longLeft' },
+    { player: 0, move: 'draw' },
+    { player: 0, move: 'let', set: 1 },
+    { player: 1, move: 'short_serv', from: 'midLeft' },
+    { player: 0, move: 'serveOut' },
+    { player: 0, move: 'point', set: 1 },
+  ])
+  assert.deepEqual(stats.hits, [1, 3])
+  assert.equal(stats.longest, 3)
+  assert.deepEqual(stats.points, [0])
+  assert.deepEqual(stats.smashes, [0, 0])
+  assert.deepEqual(stats.faults, [0, 1])
+})
+
 test('Les segments du bilan correspondent au score et à l’ordre des points d’un match complet', () => {
   let g = newGame(15)
   const expected = []
   for (let i = 0; i < 3000 && g.phase !== 'over'; i++) {
     g = step(g, g.phase === 'rally' ? computer(g) : { type: 'next' })
-    if (g.phase !== 'rally') expected.push(g.server)
+    if (!['rally', 'let'].includes(g.phase)) expected.push(g.server)
   }
   assert.equal(g.phase, 'over')
   const { points, hits, winners, outs, longest } = matchStats(g.history)

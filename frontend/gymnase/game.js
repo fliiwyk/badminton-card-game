@@ -280,6 +280,13 @@ function tick(now) {
   }
 }
 function landed() {
+  if (game.phase === 'let') {
+    setPhase('point')
+    message('Let · On rejoue l’échange')
+    cue('click')
+    schedule(reduced ? 80 : 490, showPoint)
+    return
+  }
   if (game.phase !== 'rally') {
     setPhase('point')
     message(game.server === 0 ? 'Point pour vous' : 'Point pour l’ordinateur')
@@ -490,6 +497,7 @@ function showPoint() {
   const won = game.server === 0,
     over = game.phase === 'over'
   const endSet = game.phase === 'set'
+  const again = game.phase === 'let'
   panel(
     'point',
     over
@@ -500,15 +508,18 @@ function showPoint() {
         ? won
           ? 'Set gagné !'
           : 'Set perdu'
-        : won
-          ? 'Point pour vous !'
-          : 'Point pour l’ordinateur',
+        : again
+          ? 'Let · On rejoue'
+          : won
+            ? 'Point pour vous !'
+            : 'Point pour l’ordinateur',
   )
   add('div', (over || endSet ? setWins(game.sets) : game.scores).join(' – ')).className = 'bigScore'
   if (over || endSet) content.append(setTable(player, game.sets))
   add('p', game.pointReason)
-  if (!over) add('p', won ? 'Vous servez au prochain échange.' : 'L’ordinateur sert au prochain échange.')
-  button(over ? 'Rejouer' : endSet ? 'Set suivant' : 'Échange suivant', () =>
+  if (!over)
+    add('p', (won ? 'Vous servez' : 'L’ordinateur sert') + (again ? ' de nouveau.' : ' au prochain échange.'))
+  button(over ? 'Rejouer' : endSet ? 'Set suivant' : again ? 'Rejouer l’échange' : 'Échange suivant', () =>
     over ? fresh(game.goal) : submit({ type: 'next' }),
   ).focus({ preventScroll: true })
   if (over) button('Changer de format', () => formats(true), 'sub')
@@ -558,7 +569,9 @@ function historyPanel() {
         ? 'Set ' + entry.set + ' · ' + entry.score
         : entry.move === 'draw'
           ? 'Pioche'
-          : shotName(entry.move, entry.from, entry.winPoint) + (entry.zone ? ' · ' + zones[entry.zone] : '')
+          : entry.move === 'let'
+            ? 'Let · échange rejoué'
+            : shotName(entry.move, entry.from, entry.winPoint) + (entry.zone ? ' · ' + zones[entry.zone] : '')
     const line = add('li', '', list)
     add('b', player[entry.player], line)
     add('span', text, line)
@@ -602,7 +615,7 @@ function rules() {
   )
   add(
     'p',
-    'Sans retour possible, piochez jusqu’à trois fois. Si vous restez bloqué, votre adversaire marque. Pour gagner, remportez deux sets de ' +
+    'Sans retour possible, piochez jusqu’à trois fois. Si vous restez bloqué, votre Let annule l’échange et on le rejoue sans marquer de point. Vous avez un seul Let par set. Ensuite, votre adversaire marque. Pour gagner, remportez deux sets de ' +
       game.goal +
       ' points avec deux points d’avance. Le premier à ' +
       setCap(game.goal) +

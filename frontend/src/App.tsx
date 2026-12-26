@@ -105,7 +105,8 @@ function Rules({ top }: { top: Face }) {
       <h3>Remporter le point</h3>
       <p>
         Sans réponse, piochez une carte à la fois, jusqu’à trois fois, même au-delà de dix cartes. Si aucun
-        retour ne convient, le point va à l’adversaire. Certaines cartes spéciales permettent aussi de
+        retour ne convient, votre Let annule l’échange et on le rejoue sans marquer de point. Vous avez un
+        seul Let par set. Ensuite, le point va à l’adversaire. Certaines cartes spéciales permettent aussi de
         conclure l’échange.
       </p>
       <h3>Servir</h3>
@@ -360,7 +361,7 @@ function App() {
     const timer = setTimeout(
       () => {
         setShowPoint(true)
-        if (sound) chime(game.server === 0 ? 'win' : 'lose')
+        if (sound) chime(phase === 'let' ? 'click' : game.server === 0 ? 'win' : 'lose')
       },
       reduced ? 30 : 620,
     )
@@ -385,7 +386,7 @@ function App() {
       if (
         e.key === ' ' &&
         (showPoint || !(e.target instanceof HTMLButtonElement)) &&
-        (draw || (showPoint && (phase === 'point' || phase === 'set')))
+        (draw || (showPoint && (phase === 'let' || phase === 'point' || phase === 'set')))
       ) {
         e.preventDefault()
         submit({ type: draw ? 'draw' : 'next' })
@@ -579,7 +580,9 @@ function App() {
                     ? 'Point marqué'
                     : entry.move === 'draw'
                       ? 'Pioche'
-                      : shotName(entry.move, entry.from)}
+                      : entry.move === 'let'
+                        ? 'Let · échange rejoué'
+                        : shotName(entry.move, entry.from)}
                 </span>
                 <span>{entry.score ?? (entry.zone ? zones[entry.zone] : '')}</span>
               </li>
@@ -688,9 +691,11 @@ function App() {
                 ? game.server === 0
                   ? 'Set gagné !'
                   : 'Set perdu'
-                : game.server === 0
-                  ? 'Point pour vous !'
-                  : 'Point pour l’IA'
+                : phase === 'let'
+                  ? 'Let · On rejoue'
+                  : game.server === 0
+                    ? 'Point pour vous !'
+                    : 'Point pour l’IA'
           }
         >
           <div className="result">
@@ -701,12 +706,26 @@ function App() {
                 Sets {setWins(game.sets).join(' – ')} · {game.sets.map((s) => s.join(' – ')).join(' / ')}
               </p>
             )}
-            {phase !== 'over' && <p>{game.server === 0 ? 'À vous de servir.' : 'L’IA prend le service.'}</p>}
+            {phase !== 'over' && (
+              <p>
+                {game.server === 0
+                  ? 'À vous de servir.'
+                  : phase === 'let'
+                    ? 'L’IA garde le service.'
+                    : 'L’IA prend le service.'}
+              </p>
+            )}
             <button
               className="primary"
               onClick={() => (phase === 'over' ? restart() : submit({ type: 'next' }))}
             >
-              {phase === 'over' ? 'Rejouer' : phase === 'set' ? 'Set suivant' : 'Échange suivant'}
+              {phase === 'over'
+                ? 'Rejouer'
+                : phase === 'set'
+                  ? 'Set suivant'
+                  : phase === 'let'
+                    ? 'Rejouer l’échange'
+                    : 'Échange suivant'}
             </button>
           </div>
         </Modal>

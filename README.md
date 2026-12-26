@@ -35,7 +35,7 @@ Ouvrir `BadmintonCard.html` dans un navigateur récent pour lancer un match en d
 
 1. Un service long arrive au fond à droite. Survoler la quatrième carte, **Lob / Amorti** (page 19 du jeu imprimé). Les pointillés indiquent le retour vers le filet. Sélectionner la carte puis **Jouer · Amorti**.
 2. Sur chaque carte, suivre les pointillés du pion de départ jusqu’au volant blanc. Le bleu correspond à un départ à gauche, le rouge à un départ à droite. Le terrain principal montre la même action vue de haut, après un quart de tour dans le sens horaire. Vous jouez à gauche de l’écran.
-3. Une bordure dorée indique qu’au moins un coup est possible. Sur écran tactile, toucher une carte pour l’agrandir et voir ses options. Sans retour possible, piocher jusqu’à pouvoir répondre ou perdre le point.
+3. Une bordure dorée indique qu’au moins un coup est possible. Sur écran tactile, toucher une carte pour l’agrandir et voir ses options. Sans retour possible, piocher jusqu’à pouvoir répondre. Au premier blocage du set, le Let fait rejouer l’échange. Aux suivants, l’adversaire marque.
 4. **Aide** présente les règles et le tableau des retours. Cliquer sur **Dernier coup** pour consulter les détails du coup et l’historique.
 5. Ouvrir **Pause** pour accéder à la collection des 53 cartes dans l’ordre du PDF, jouer en un clic ou réduire les animations. **Nouvelle partie** propose les niveaux Débutant, Intermédiaire et Expert ainsi que les formats en 5, 8 ou 15 points par set.
 

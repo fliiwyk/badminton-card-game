@@ -51,8 +51,7 @@
   background-color: var(--accent);
 }
 :root:not([data-theme='violet']) #home .action:not(.primary) i:first-child,
-:root:not([data-theme='violet']) #club :is(.clubMark, .shareCode),
-:root:not([data-theme='violet']) #modal .setTable tbody tr:first-child :is(th, .leading) {
+:root:not([data-theme='violet']) #club :is(.clubMark, .shareCode) {
   color: var(--lilac);
 }
 :root:not([data-theme='violet']) #home .primary,
@@ -64,9 +63,6 @@
     inset 0 1px 0 #fff8,
     0 4px 0 hsl(var(--h) 70% 20%),
     0 7px 18px #0004;
-}
-:root:not([data-theme='violet']) #modal[data-final] section {
-  --side-a: var(--lilac);
 }
 :root:not([data-theme='violet']) #modal :is(.sub, select, .finalActions .sub),
 :root:not([data-theme='violet']) #club button:not(.clubPrimary, .clubClose),
@@ -131,9 +127,6 @@
 }
 :root:not([data-theme='violet']) #score path[fill='#7345c4'] {
   fill: var(--accent);
-}
-:root:not([data-theme='violet']) #score path[fill='#9d6af2'] {
-  fill: var(--light);
 }
 :root:not([data-theme='violet']) #score path[fill='#373049'] {
   fill: var(--inset);

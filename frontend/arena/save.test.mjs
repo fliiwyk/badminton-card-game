@@ -26,6 +26,9 @@ test('Sauvegarde locale · même pioche et mêmes retours après chaque coup et 
     game = step(restored.game, game.phase === 'rally' ? computer(restored.game) : { type: 'next' })
   }
   assert.equal(game.phase, 'over')
+  const { lets, ...old } = newGame(8)
+  updateMatch(storage, { mode: 'solo', difficulty: 'expert', game: old, elapsed: 0 })
+  assert.deepEqual(readMatch(storage).game, { ...JSON.parse(JSON.stringify(old)), lets })
   updateMatch(storage, null)
   assert.equal(readMatch(storage), null)
   for (const broken of [
@@ -35,6 +38,7 @@ test('Sauvegarde locale · même pioche et mêmes retours après chaque coup et 
     JSON.stringify({ mode: 'solo', difficulty: 'beginner', elapsed: 0, game: { ...game, hands: [[], []] } }),
     JSON.stringify({ mode: 'solo', difficulty: 'beginner', elapsed: 0, game: { ...game, goal: 21 } }),
     JSON.stringify({ mode: 'solo', difficulty: 'beginner', elapsed: 0, game: { ...game, sets: [[12, 10]] } }),
+    JSON.stringify({ mode: 'solo', difficulty: 'beginner', elapsed: 0, game: { ...game, lets: [2, 0] } }),
   ]) {
     data = broken
     assert.equal(readMatch(storage), null)

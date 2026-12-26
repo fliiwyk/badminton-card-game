@@ -48,7 +48,7 @@ function command(value) {
 // A player may draw up to three times before playing. Keep these transitions
 // so a slower screen can animate every draw, without duplicating the full log.
 function snapshot(game, revision, action) {
-  const { top, goal, turn, server, hands, scores, sets, phase, pointReason, draws } = game
+  const { top, goal, turn, server, hands, scores, sets, phase, pointReason, draws, lets } = game
   return {
     revision,
     action,
@@ -62,6 +62,7 @@ function snapshot(game, revision, action) {
     phase,
     pointReason,
     draws,
+    lets,
     stock: game.deck.length,
     entries: game.history.length,
   }
@@ -120,6 +121,7 @@ function view(row, seat, since) {
       phase: frame.phase,
       pointReason: frame.pointReason,
       draws: frame.draws,
+      lets: frame.lets && sides(frame.lets),
     },
   }
 }
@@ -332,7 +334,7 @@ async function handle(db, input, now) {
     const { game } = data
     const action = command(input.action)
     if (action.type === 'next') {
-      if (!['point', 'set'].includes(game.phase)) fail(409, 'L’échange est encore en cours.')
+      if (!['let', 'point', 'set'].includes(game.phase)) fail(409, 'L’échange est encore en cours.')
       if (row.ready === seat + 1) return view(row, seat, since)
       if (!row.ready) {
         const result = await query(

@@ -24,8 +24,25 @@ test('Un OUT met en avant la carte de contestation et nomme le coup contré', ()
   assert.match(summary.detail, /Lift gagnant/)
 })
 
+test('Un Let nomme le joueur bloqué, même s’il servait, et précise que personne ne marque', () => {
+  let match = newGame(5, true)
+  match.hands[0] = [7, 8, 10, 11, 12, 14, 15]
+  match.deck = [17, 18, 20, 22]
+  for (let i = 0; i < 3; i++) match = step(match, { type: 'draw' })
+  assert.equal(match.phase, 'let')
+  const summary = describePoint(match, solo)
+  assert.deepEqual(summary.ids, [2])
+  assert.equal(summary.title, 'Service long')
+  assert.match(summary.detail, /Vous n’avez trouvé aucun retour.*Votre Let.*personne ne marque/)
+  const served = describePoint({ ...match, server: 0 }, solo)
+  assert.equal(served.detail, summary.detail)
+  const rival = describePoint({ ...match, turn: 1 }, solo)
+  assert.match(rival.detail, /L’ordinateur n’a trouvé.*Son Let/)
+})
+
 test('La troisième pioche perdante laisse le service décisif visible', () => {
   let match = newGame(5, true)
+  match.lets = [0, 0]
   match.hands[0] = [7, 8, 10, 11, 12, 14, 15]
   match.deck = [17, 18, 20, 22]
   for (let i = 0; i < 3; i++) match = step(match, { type: 'draw' })

@@ -117,8 +117,8 @@
   font-size: clamp(20px, 2.9dvh, 30px);
 }
 #modal[data-final] section {
-  --side-a: #cfb3ff;
-  --side-b: #ffba78;
+  --side-a: var(--player0-soft);
+  --side-b: var(--player1-soft);
   --columns: minmax(0, 1fr) clamp(112px, 38%, 158px) minmax(0, 1fr);
   width: min(44vw, 560px);
   padding: clamp(20px, 3.5dvh, 38px) clamp(22px, 2.5vw, 41px);
@@ -192,10 +192,10 @@
   margin-right: 6px;
 }
 #modal .setTable tbody tr:first-child :is(th, .leading) {
-  color: #d3baff;
+  color: var(--player0-soft);
 }
 #modal .setTable tbody tr:last-child :is(th, .leading) {
-  color: #ffbe7a;
+  color: var(--player1-soft);
 }
 #modal[data-final] #content {
   gap: clamp(5px, 1.15dvh, 14px);

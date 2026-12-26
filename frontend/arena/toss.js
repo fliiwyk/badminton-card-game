@@ -1,4 +1,4 @@
-import { contact, diameter, drawFace, launch, settled, tossPose } from './toss-scene.js'
+import { contact, diameter, drawFace, launch, ownColor, settled, tossPose } from './toss-scene.js'
 import { mint, paintToken } from './token.js'
 import './toss.css'
 
@@ -98,11 +98,11 @@ export function firstService({ duo, reduced, cue, online, choose, leave }, begin
     const shadow = picked.querySelector('i')
     label.textContent = online
       ? 'Vous · ' +
-        colors[online.picker === online.seat ? choice : 1 - choice] +
+        colors[ownColor(online)] +
         '   /   ' +
         (online.seat ? online.host : online.guest) +
         ' · ' +
-        colors[online.picker === online.seat ? 1 - choice : choice]
+        colors[1 - ownColor(online)]
       : (duo ? 'Joueur 1' : 'Votre choix') + ' · ' + colors[choice]
     let elapsed = reduced ? settled : 0
     let previous = performance.now()
@@ -151,7 +151,7 @@ export function firstService({ duo, reduced, cue, online, choose, leave }, begin
       if (elapsed < settled + 1.8) requestAnimationFrame(frame)
       else {
         close()
-        begin(server, online)
+        begin(server, online, choice)
       }
     }
     frame(previous)

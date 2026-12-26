@@ -11,6 +11,17 @@ function trace(stroke, frame, preview) {
   const color = preview ? (preview.from.endsWith('Left') ? '#1949ce' : '#c73335') : ink
   const arrow = stroke.curve ? route(stroke, 0.67) : null
   guide(stroke.start, stroke.end, frame.u, color, Boolean(preview), frame.path, arrow)
+  // The base of the path carries the colour of the player who hits the shuttle.
+  // A preview keeps the printed red or blue dashes, with only the round base.
+  // Only the dashes fade during the flight, so the colour stays clear.
+  $('guide').style.opacity = '1'
+  $('under').style.opacity = $('flight').style.opacity = frame.u < 1 ? '.7' : '1'
+  const tint = 'var(--player' + stroke.player + ')'
+  place($('origin'), ...stroke.start)
+  $('origin').style.fill = tint
+  $('departure').style.display = preview ? 'none' : ''
+  $('departure').style.stroke = tint
+  $('departure').setAttribute('d', route(stroke, Math.min(frame.u, 0.3)).path)
 }
 
 export function createCourt() {
@@ -29,6 +40,14 @@ export function createCourt() {
     `
     <g id="slipstream" style="display:none" fill="#e1fff6" pointer-events="none">
       <path d="M-23 -9L-133 -5L-28 -2Z"/><path d="M-24 4L-98 9L-23 10Z"/>
+    </g>`,
+  )
+  $('guide').insertAdjacentHTML(
+    'beforeend',
+    `<path id="departure" fill="none" stroke-width="7.5" stroke-linecap="round" stroke-dasharray="11 17"/>
+    <g id="origin">
+      <circle r="17" cx="2" cy="4" fill="#02131f" fill-opacity=".4"/>
+      <circle r="15" stroke="#fff7dd" stroke-width="4"/>
     </g>`,
   )
   const air = $('slipstream')

@@ -1,4 +1,4 @@
-import { cards, formats, setCap } from '../src/game/engine'
+import { cards, formats, letsPerSet, setCap } from '../src/game/engine'
 import { levels } from '../src/game/opponent'
 import { circuit } from './career'
 
@@ -14,7 +14,7 @@ export function readMatch(storage) {
     if (!Number.isFinite(elapsed) || elapsed < 0 || !formats.includes(g.goal)) return null
     if (saved.mode === 'career' && (!Number.isInteger(round) || circuit[round]?.goal !== g.goal)) return null
     if (
-      !['rally', 'point', 'set', 'over'].includes(g.phase) ||
+      !['rally', 'let', 'point', 'set', 'over'].includes(g.phase) ||
       ![0, 1].includes(g.server) ||
       ![0, 1].includes(g.turn)
     )
@@ -27,6 +27,9 @@ export function readMatch(storage) {
       !Array.isArray(g.services)
     )
       return null
+    // Matches saved before the Let rule keep their score and hands.
+    g.lets ??= [letsPerSet, letsPerSet]
+    if (!score(g.lets, letsPerSet)) return null
     const ids = g.hands.flat().concat(g.deck, g.pile, g.services)
     if (
       ids.length !== 53 ||

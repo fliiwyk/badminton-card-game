@@ -28,7 +28,7 @@ function unseenCards(turn: Turn, ids: number[]) {
   let remaining = turn.stock
   for (let i = turn.history.length - 1; i >= 0; i--) {
     const entry = turn.history[i]
-    if (entry.move !== 'point') continue
+    if (entry.move !== 'point' && entry.move !== 'let') continue
     if (entry.set !== turn.set || !entry.played || entry.played.length > remaining) break
     for (const id of entry.played) seen.add(id)
     remaining -= entry.played.length

@@ -74,6 +74,13 @@ export function matchStats(history) {
       last = undefined
       continue
     }
+    // A Let awards no point, but its strokes still count.
+    if (move === 'let') {
+      longest = Math.max(longest, length)
+      length = 0
+      last = undefined
+      continue
+    }
     if (entry.from || move === 'winningSmash') {
       hits[player]++
       length++

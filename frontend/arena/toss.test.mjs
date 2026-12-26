@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { drawFace, launch, contact, settled, tossPose } from './toss-scene.js'
+import { drawFace, ownColor, launch, contact, settled, tossPose } from './toss-scene.js'
 import { newGame } from '../src/game/engine.ts'
 
 test('Chaque choix gagne sur 128 octets sur 256 et sert uniquement sur sa couleur', () => {
@@ -53,4 +53,13 @@ test('Le jeton tourne et rejoint la même pose quel que soit le sens de lecture'
       assert.equal(crossings, face === choice ? 8 : 9)
     }
   }
+})
+
+test('En ligne, les deux écrans donnent à chacun sa couleur, quel que soit celui qui choisit', () => {
+  for (const picker of [0, 1])
+    for (const choice of [0, 1]) {
+      const [host, guest] = [0, 1].map((seat) => ownColor({ picker, seat, choice }))
+      assert.equal(host, 1 - guest)
+      assert.equal([host, guest][picker], choice)
+    }
 })

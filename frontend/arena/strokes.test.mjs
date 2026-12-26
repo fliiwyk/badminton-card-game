@@ -9,7 +9,9 @@ import { fillSmashAir } from './mix.js'
 
 function checkZone(frame, zone, side) {
   const pos = position(zone, side)
-  assert.ok(Math.abs((frame.x - 260) / 1080 - pos.x) < 1e-10)
+  // Deep shuttles go past the printed spot, into the back alley.
+  const x = zone.startsWith('long') ? (side ? 1296 : 304) : 260 + pos.x * 1080
+  assert.ok(Math.abs(frame.x - x) < 1e-9)
   assert.ok(Math.abs((frame.y - 150) / 454 - pos.y) < 1e-10)
   assert.equal(frame.altitude, 0)
   assert.equal(Math.abs(frame.shake), 0)
@@ -36,6 +38,21 @@ test('Les 90 tracés restent dans les limites et rejoignent la zone imprimée da
         last = frame.u
       }
       assert.equal(pose(stroke, 1).path, route(stroke, 1).path)
+    }
+})
+
+test('Au fond du court, le bouchon tombe dans le couloir arrière sans sortir du terrain', () => {
+  const deep = Object.values(cards)
+    .flat()
+    .filter((f) => f.to?.startsWith('long'))
+  assert.ok(deep.length > 0)
+  for (const f of deep)
+    for (const side of [0, 1]) {
+      const { x, angle } = pose(shot(f, side), 1)
+      const tip = x + 28 * Math.cos(angle)
+      const fromBaseline = side ? 1340 - tip : tip - 260
+      // The alley is 64 units deep. Keep the 16-unit cork clear of both lines.
+      assert.ok(fromBaseline > 5 && fromBaseline + 16 < 61, f.move + ' ' + fromBaseline)
     }
 })
 
@@ -166,6 +183,15 @@ test('Le freinage, le sommet et l’inclinaison distinguent le dégagé, l’amo
       speed = current - last
       last = current
     }
+  }
+})
+
+test('Chaque tracé connaît le joueur qui frappe, y compris un coup contesté ou un service manqué', () => {
+  for (const side of [0, 1]) {
+    assert.equal(shot(cards[9][0], side).player, 1 - side)
+    assert.equal(shot(cards[53][0], side, cards[10][0]).player, 1 - side)
+    assert.equal(shot(cards[49][0], side, { ...cards[10][1], winPoint: 46 }).challenged.player, side)
+    assert.equal(shot(cards[52][0], side, cards[2][1]).failedService.player, side)
   }
 })
 
