@@ -910,6 +910,10 @@ const worker = {
     var _a;
     const { pathname } = new URL(request.url);
     if (pathname === "/api/duel") return roomApi(request, env.DB);
+    if (pathname === "/atelier-version.json" && env.ATELIER_SOURCE)
+      return Response.json({ source: env.ATELIER_SOURCE, server: "current" }, {
+        headers: { "Cache-Control": "no-store" }
+      });
     if (pathname === "/" || pathname === "/index.html")
       return new Response(`<!doctype html>
 <html lang="fr">
@@ -992,7 +996,11 @@ const worker = {
   </body>
 </html>
 `, {
-        headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" }
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-cache",
+          ...env.ATELIER_SOURCE && { "X-Atelier-Source": env.ATELIER_SOURCE }
+        }
       });
     return ((_a = env.ASSETS) == null ? void 0 : _a.fetch(request)) ?? new Response("Introuvable", { status: 404 });
   }
