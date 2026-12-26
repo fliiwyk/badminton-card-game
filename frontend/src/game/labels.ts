@@ -4,6 +4,7 @@ export const label = {
   long_serv: 'Service long',
   drop: 'Amorti',
   netDrop: 'Contre-amorti',
+  spin: 'Spin',
   clear: 'Dégagé',
   lob: 'Lob',
   lift: 'Lift',

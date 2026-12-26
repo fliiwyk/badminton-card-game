@@ -30,6 +30,9 @@ export function readMatch(storage) {
     // Matches saved before the Let rule keep their score and hands.
     g.lets ??= [letsPerSet, letsPerSet]
     if (!score(g.lets, letsPerSet)) return null
+    // Four former net drops are now spins. Resume on the renamed stroke.
+    if (g.top.move === 'netDrop' && cards[g.top.id]?.some((f) => f.move === 'spin' && f.from === g.top.from))
+      g.top.move = 'spin'
     const ids = g.hands.flat().concat(g.deck, g.pile, g.services)
     if (
       ids.length !== 53 ||

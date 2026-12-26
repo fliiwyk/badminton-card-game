@@ -8,7 +8,7 @@ test('La marque apparaît exactement au contact du bouchon, avant le verdict', (
   const { scene, at } = build()
   const { mark, hit } = scene.getObjectByName('Tapis').material.uniforms
   assert.ok(verdict > impact && verdict + 0.8 < duration)
-  for (const kind of ['lift', 'slice', 'smash', 'netDrop']) {
+  for (const kind of ['lift', 'slice', 'smash', 'netDrop', 'spin']) {
     assert.ok(motion(0, kind).descent > 0.95)
     assert.ok(motion(0.17, kind).descent > 0.8)
     const centre = motion(impact, kind)

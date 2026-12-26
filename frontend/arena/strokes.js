@@ -13,6 +13,7 @@ const strokes = {
   defense: { time: 865, height: 0.74, drag: 1.35, spin: 1.75 },
   drop: { time: 845, height: 0.32, drag: 2.5, spin: 1.05 },
   netDrop: { time: 620, height: 0.21, drag: 2.15, spin: 0.7 },
+  spin: { time: 620, height: 0.21, drag: 2.15, spin: 5 },
   block: { time: 610, height: 0.16, drag: 1.66, spin: 0.8 },
   drive: { time: 525, height: 0.07, drag: 0.48, spin: 1.6 },
   attack: { time: 495, height: 0.14, drag: 0.85, spin: 1.55 },
@@ -89,7 +90,7 @@ export function pose(stroke, progress) {
   const horizontal = speed * Math.hypot(dx, dy)
   // High clears rise early, drops hold their height a little longer.
   // The receiving zone is a racket contact, not a bounce on the floor.
-  const soft = kind === 'drop' || kind === 'netDrop'
+  const soft = kind === 'drop' || kind === 'netDrop' || kind === 'spin'
   const skew = impact ? 0.5 : soft ? -0.28 : height * 0.29
   const arc = 4 * t * (1 - t)
   const taper = 1 + skew * (1 - 2 * t)
@@ -102,7 +103,9 @@ export function pose(stroke, progress) {
   const pitch = flightPitch + (restPitch - flightPitch) * receive * receive * (3 - 2 * receive)
   // The feathers keep spinning as the cork brakes. Much more visible on a slice.
   const roll = (0.66 * u + 0.34 * t) * Math.PI * 2 * spin * (stroke.curve < 0 ? -1 : 1)
+  // Only a Spin tumbles. The cork sways around the path and settles on arrival.
+  const tumble = kind === 'spin' ? 0.62 * Math.sin(t * Math.PI * 5) * (1 - t) : 0
   const hit = impact ? Math.max(0, (progress * ms - time) / impact) : 0
   const shake = Math.sin(hit * Math.PI * 4) * (1 - hit) ** 2 * (kind === 'winningSmash' ? 4.8 : 3.4)
-  return { ...frame, u, altitude, pitch, roll, shake }
+  return { ...frame, u, altitude, pitch, roll, tumble, shake }
 }

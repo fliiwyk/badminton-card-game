@@ -20,18 +20,23 @@ Chaque tracé part d’un pion et se termine au volant blanc. Pour jouer une car
 | --- | --- |
 | Service court | Mi-court, bloc, lob, attaque |
 | Service long | Dégagé, amorti, slice, smash |
-| Amorti | Contre-amorti, lift, rush, mi-court |
-| Contre-amorti | Contre-amorti, lift, rush |
+| Amorti | Contre-amorti, spin, lift, rush, mi-court |
+| Contre-amorti | Contre-amorti, spin, lift, rush, mi-court |
+| Spin | Contre-amorti, spin, lift, rush |
 | Lift ou lob | Dégagé, amorti, slice, smash |
 | Mi-court | Mi-court, bloc, lob, attaque, défense, amorti |
-| Bloc | Contre-amorti, lift, rush |
+| Bloc | Contre-amorti, spin, lift, rush |
 | Dégagé | Dégagé, slice, smash, amorti |
-| Slice | Contre-amorti, lift, mi-court |
+| Slice | Contre-amorti, spin, lift, mi-court |
 | Smash | Défense, bloc, lob, lift |
 | Rush ou attaque | Bloc, lob, lift, défense, mi-court |
 | Défense | Dégagé, amorti, slice, smash |
 
-Sur les cartes, le **lob** part du mi-court, le **lift** du filet et le **dégagé** du fond. Le contre-amorti part du filet. La zone doit toujours correspondre à la réception.
+Sur les cartes, le **lob** part du mi-court, le **lift** du filet et le **dégagé** du fond. Le contre-amorti et le **spin** partent du filet. La zone doit toujours correspondre à la réception.
+
+### Spin
+
+**Le spin est un contre-amorti plus difficile à renvoyer : le mi-court est interdit dessus.** Il se joue dans les mêmes situations qu’un contre-amorti. Quatre cartes le portent, une pour chaque trajectoire au filet : Spin / Attaque, Amorti / Spin (amorti depuis le fond gauche), Rush / Spin et Spin / Slice. Sur les cartes physiques de l’édition 2024, ces quatre coups portent encore le nom « Contre-amorti ».
 
 ## Point gagnant et Challenge OUT
 

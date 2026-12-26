@@ -136,6 +136,8 @@ Dans `paper.js`, une rotation Three.js oriente le recto, le verso et les tranche
 
 La vitesse diminue selon une loi de traînée quadratique le long du tracé imprimé. La durée varie de 7,5 % au maximum selon la distance. La hauteur et la rotation sont stylisées pour la vue du dessus. L’inclinaison suit la montée puis la descente. Le smash pointe d’emblée vers le bas. Ces paramètres visuels ne déterminent jamais le résultat du coup.
 
+Le Spin suit le même tracé et dure aussi longtemps qu’un contre-amorti. Le volant tourne cinq fois sur lui-même et oscille avant de se stabiliser. `swirl.js` dessine les deux fils enroulés derrière les plumes. L’effet s’arrête à l’arrivée et n’apparaît pas avec « Réduire les animations ».
+
 Les zones de la carte fixent le départ et l’arrivée. Au fond du court, le volant va un peu plus loin que sur le dessin imprimé pour que le bouchon tombe dans le couloir arrière. Les rectos ne changent pas.
 
 Le modèle de terrain `media/shuttle-nacre.glb` est généré depuis la racine du dépôt avec `blender -b --factory-startup --python-exit-code 1 -P tools/nacre-shuttle.py`. Ajouter `-- Volant-Nacre.blend` pour enregistrer la scène modifiable. Au chargement, les seize plumes, les attaches et le bouchon sont regroupés par matière pour limiter le nombre de dessins à six. Sans WebGL, le symbole vectoriel Nacre des cartes suit le même tracé.

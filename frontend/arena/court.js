@@ -4,6 +4,7 @@ import { guide, place, targets } from '../gymnase/flight'
 import { pose, route, shot } from './strokes'
 import { createFlame } from './flame'
 import { createGoldTrail } from './gold-trail'
+import { createSwirl } from './swirl'
 
 const $ = (id) => document.getElementById(id)
 function trace(stroke, frame, preview) {
@@ -52,6 +53,7 @@ export function createCourt() {
   )
   const air = $('slipstream')
   const goldTrail = createGoldTrail(air)
+  const swirl = createSwirl(air)
   const flame = createFlame(shadow)
   // Keep the animated strokes on a separate surface. Repainting the guide
   // must not repaint the parquet, the net and every printed card on WebKit.
@@ -61,7 +63,7 @@ export function createCourt() {
   overlay.setAttribute('aria-hidden', 'true')
   overlay.append(motion)
   model.before(overlay)
-  motion.append($('guide'), $('jokerTargets'), $('goldTrail'), air, $('smashFire'), shadow, fallback)
+  motion.append($('guide'), $('jokerTargets'), $('goldTrail'), $('spinSwirl'), air, $('smashFire'), shadow, fallback)
   fallback.firstElementChild.setAttribute('href', '#nacre')
   fallback.classList.remove('whiteBird')
   // A fixed soft edge avoids rebuilding an SVG blur on every animation frame.
@@ -93,6 +95,7 @@ export function createCourt() {
     mat.removeAttribute('transform')
     if (!visible) {
       goldTrail(flight)
+      swirl(flight)
       flame(flight)
       vector = null
       $('guide').style.display = 'none'
@@ -101,7 +104,8 @@ export function createCourt() {
     }
 
     const frame = pose(flight, out ? 1 : t)
-    const { x, y, angle, altitude, shake, u } = frame
+    const { x, y, altitude, shake, u } = frame
+    const angle = frame.angle + frame.tumble
     const sign = Math.sign(flight.end[0] - flight.start[0])
     if (shake) place(mat, sign * shake, shake * 0.55)
     // The light is high and left. The gap, size and softness of the shadow
@@ -115,6 +119,7 @@ export function createCourt() {
     trace(flight, frame, false)
 
     goldTrail(flight, frame)
+    swirl(flight, frame)
     flame(flight, frame)
     if (!flight.golden && !flight.fire && flight.height <= 0.14 && u > 0 && u < 1) {
       const wake = Math.min(1, u * 4, (1 - u) * 5)

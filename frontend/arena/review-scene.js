@@ -21,7 +21,7 @@ export function motion(t, kind) {
   const remaining = Math.max(0, 1 - t / impact) * 2.32
   const before = remaining * (1 + 0.12 * remaining ** 2)
   const a = Math.max(0, t - impact) / 1.24
-  const steep = ['lift', 'clear', 'lob', 'netDrop', 'drop', 'defense'].includes(kind)
+  const steep = ['lift', 'clear', 'lob', 'netDrop', 'spin', 'drop', 'defense'].includes(kind)
   const speed = steep ? 0.051 : kind === 'smash' ? 0.12 : 0.087
   const vx = speed * (1 + 0.32 * before)
   const vy = 0.157 + 0.029 * before
@@ -35,7 +35,7 @@ export function motion(t, kind) {
   const z = -0.024 * before - 0.017 * hop - 0.004 * roll
   const incline = Math.atan2(speed * (1 + 0.64 * before), 0.157 + 0.058 * before)
   const tilt = mix(incline, -1.295, ease(a, 0, 0.72)) + 0.064 * second
-  const spin = (kind === 'slice' ? 8.6 : 4.7) * (-before + 0.35 * hop)
+  const spin = (kind === 'slice' || kind === 'spin' ? 8.6 : 4.7) * (-before + 0.35 * hop)
   return { x, y, z, tilt, spin, descent: vy * before }
 }
 

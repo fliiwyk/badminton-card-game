@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { computer, newGame, step } from '../src/game/engine'
+import { cards, computer, newGame, step } from '../src/game/engine'
 import { readMatch, updateMatch } from './save'
 import { matchClock } from './result'
 
@@ -49,6 +49,36 @@ test('Sauvegarde locale · même pioche et mêmes retours après chaque coup et 
     }),
     null,
   )
+})
+test('Une partie arrêtée sur un ancien contre-amorti devenu Spin reprend avec la même main', () => {
+  for (const [id, move] of [
+    [7, 'spin'],
+    [25, 'spin'],
+    [32, 'spin'],
+    [43, 'spin'],
+    [8, 'netDrop'],
+  ]) {
+    const game = newGame(5)
+    const from = [game.deck, ...game.hands].find((cards) => cards.includes(id))
+    const swap = game.deck.find((n) => n !== id)
+    // Put the card on the pile, as if it had just been played.
+    if (from !== game.deck) {
+      from[from.indexOf(id)] = swap
+      game.deck[game.deck.indexOf(swap)] = id
+    }
+    game.deck = game.deck.filter((n) => n !== id)
+    game.pile = [id]
+    const face = cards[id].find((f) => f.move === move)
+    const saved = JSON.stringify({
+      mode: 'solo',
+      difficulty: 'expert',
+      elapsed: 0,
+      game: { ...game, top: { ...face, move: 'netDrop' } },
+    })
+    const restored = readMatch(() => ({ getItem: () => saved })).game
+    assert.deepEqual(restored.top, face)
+    assert.deepEqual(restored.hands, game.hands)
+  }
 })
 test('Le temps de fermeture du navigateur ne s’ajoute pas au chronomètre', () => {
   const clock = matchClock(5000)

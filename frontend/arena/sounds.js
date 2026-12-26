@@ -97,6 +97,7 @@ const recordings = {
   slice: [0.53, 'slice-a', 'slice-b'],
   drop: [0.38, 'net', 'touch'],
   netDrop: [0.26, 'touch', 'net'],
+  spin: [0.26, 'touch', 'net'],
   block: [0.43, 'touch', 'flat'],
 }
 const strikeNames = new Set(Object.values(recordings).flatMap(([, ...clips]) => clips))

@@ -5,6 +5,7 @@ import { position } from '../src/game/layout'
 import { pose, route, shot } from './strokes.js'
 import { flamePose } from './flame.js'
 import { goldPose } from './gold-trail.js'
+import { swirlPose } from './swirl.js'
 import { fillSmashAir } from './mix.js'
 
 function checkZone(frame, zone, side) {
@@ -155,6 +156,49 @@ test('Flammes uniquement en vol, dans les deux sens, plus grandes pour les deux 
       assert.equal(flamePose(other, pose(other, 0.4)), null)
     }
   }
+})
+
+test('Seul le Spin fait tournoyer le volant, sur le tracé et dans le temps d’un contre-amorti', () => {
+  const faces = Object.values(cards)
+    .flat()
+    .filter((f) => f.from)
+  for (const face of faces)
+    for (const side of [0, 1]) {
+      const stroke = shot(face, side)
+      const plain = shot({ ...face, move: 'netDrop' }, side)
+      if (face.move === 'spin') {
+        assert.equal(stroke.ms, plain.ms)
+        assert.ok(pose(stroke, 1).roll > 5 * pose(plain, 1).roll)
+      }
+      for (const t of [0, 1]) {
+        assert.ok(Math.abs(pose(stroke, t).tumble) < 1e-9)
+        assert.equal(swirlPose(stroke, pose(stroke, t)), null)
+      }
+      let sway = 0
+      for (const t of [0.02, 0.1, 0.3, 0.5, 0.7, 0.9, 0.99]) {
+        const frame = pose(stroke, t)
+        const threads = swirlPose(stroke, frame)
+        sway = Math.max(sway, Math.abs(frame.tumble))
+        if (face.move !== 'spin') {
+          assert.equal(threads, null)
+          assert.equal(frame.tumble, 0)
+          continue
+        }
+        const { x, y, u, altitude, path } = pose(plain, t)
+        assert.deepEqual([frame.x, frame.y, frame.u, frame.altitude, frame.path], [x, y, u, altitude, path])
+        // The threads stay around the part of the path already covered.
+        const [dx, dy] = [stroke.end[0] - stroke.start[0], stroke.end[1] - stroke.start[1]]
+        const length = Math.hypot(dx, dy)
+        for (const [px, py] of threads.flat()) {
+          const [ax, ay] = [px - stroke.start[0], py - stroke.start[1]]
+          const along = (ax * dx + ay * dy) / length ** 2
+          assert.ok(along > -1e-9 && along <= frame.u + 1e-9)
+          assert.ok(Math.abs(ax * dy - ay * dx) / length < 17.01)
+        }
+      }
+      // The cork sways clearly, yet always leads the shuttle.
+      if (face.move === 'spin') assert.ok(sway > 0.4 && sway < 0.7)
+    }
 })
 
 test('Le souffle du smash laisse passer la frappe et se tait à la réception', () => {

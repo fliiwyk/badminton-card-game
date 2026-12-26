@@ -19,6 +19,7 @@ import {
   step,
   winningOptions,
   zones,
+  type Face,
   type Game,
   type Zone,
 } from '../src/game/engine'
@@ -557,6 +558,27 @@ test('Le complément de main respecte les cartes en surplus après un coup gagna
     assert.equal(g.deck.length - after.deck.length, Math.max(0, 9 - n))
     assert.deepEqual(step(after, { type: 'next' }).hands, after.hands)
   }
+})
+
+test('Quatre Spin, un par trajectoire au filet, refusent le mi-court que les cinq contre-amortis acceptent', () => {
+  const faces = Object.values(cards).flat()
+  const of = (move: string) => faces.filter((f) => f.move === move)
+  const path = (f: Face) => f.from + ' ' + f.to
+  assert.deepEqual(of('spin').map((f) => f.id), [7, 25, 32, 43])
+  assert.deepEqual(of('netDrop').map((f) => f.id), [8, 13, 19, 22, 45])
+  assert.equal(new Set(of('spin').map(path)).size, 4)
+  assert.deepEqual(new Set(of('netDrop').map(path)), new Set(of('spin').map(path)))
+  assert.equal(shotName('spin'), 'Spin')
+  assert.equal(shotName('spin', 'shortLeft', 46), 'Spin gagnant')
+  const near = (move: string) => of(move).filter((f) => f.from!.startsWith('short'))
+  for (const top of [...of('spin'), ...of('netDrop')]) {
+    for (const face of near('drive')) assert.equal(legal(top, face), top.move === 'netDrop' && face.from === top.to)
+    for (const move of ['spin', 'netDrop', 'lift', 'rush'])
+      for (const face of near(move)) assert.equal(legal(top, face), face.from === top.to)
+  }
+  // A spin answers exactly the strokes that a net drop answers.
+  for (const top of faces.filter((f) => f.to))
+    for (const face of of('spin')) assert.equal(legal(top, face), legal(top, { ...face, move: 'netDrop' }))
 })
 
 test('les pages imprimées présentent chaque carte une fois, dans le bon ordre', () => {
