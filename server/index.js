@@ -251,7 +251,7 @@ function unseenCards(turn, ids) {
   let remaining = turn.stock;
   for (let i = turn.history.length - 1; i >= 0; i--) {
     const entry = turn.history[i];
-    if (entry.move !== "point") continue;
+    if (entry.move !== "point" && entry.move !== "let") continue;
     if (entry.set !== turn.set || !entry.played || entry.played.length > remaining) break;
     for (const id of entry.played) seen.add(id);
     remaining -= entry.played.length;
@@ -323,6 +323,7 @@ function createOpponent(cards2, legal2) {
 const formats = [5, 8, 15];
 const caps = { 5: 10, 8: 15, 15: 21 };
 const setCap = (goal) => caps[goal] ?? 21;
+const letsPerSet = 1;
 const cards = {};
 for (const c of allCards) {
   const id = c.id;
@@ -398,6 +399,7 @@ function newGame(goal = 15, intro = false, server = 1) {
     turn: 0,
     top: cards[2][1],
     draws: 0,
+    lets: [letsPerSet, letsPerSet],
     server,
     phase: "rally",
     pointReason: "",
@@ -434,12 +436,26 @@ function point(g, winner, reason) {
     g.phase = setWins(g.sets)[winner] === 2 ? "over" : "set";
   }
 }
+function replayRally(g, reason) {
+  g.lets[g.turn]--;
+  g.pointReason = reason + " · Let";
+  g.history.push({
+    player: g.turn,
+    move: "let",
+    score: g.scores.join(" – "),
+    set: g.sets.length + 1,
+    played: g.pile
+  });
+  g.phase = "let";
+}
 function checkBlocked(g) {
   if (plays(g).length) return;
   if (canChallenge(g.top)) {
     point(g, other(g.turn), shotName(g.top.move, g.top.from, g.top.winPoint) + " · Aucun Challenge OUT");
   } else if (drawsLeft(g) === 0) {
-    point(g, other(g.turn), g.draws === 3 ? "Trois pioches sans réponse" : "Pioche épuisée");
+    const reason = g.draws === 3 ? "Trois pioches sans réponse" : "Pioche épuisée";
+    if (g.lets[g.turn] > 0) replayRally(g, reason);
+    else point(g, other(g.turn), reason);
   }
 }
 function refill(hand, deck) {
@@ -458,10 +474,12 @@ function step(game, action) {
     deck: [...game.deck],
     services: [...game.services],
     pile: [...game.pile],
-    history: [...game.history]
+    history: [...game.history],
+    // A match started before this rule gets its Lets when it resumes.
+    lets: [...game.lets ?? [letsPerSet, letsPerSet]]
   };
   if (action.type === "next") {
-    if (g.phase !== "point") return game;
+    if (g.phase !== "point" && g.phase !== "let") return game;
     g.deck.push(...shuffle(g.pile));
     g.pile = [];
     for (const hand2 of g.hands) refill(hand2, g.deck);
@@ -542,7 +560,7 @@ function command(value) {
   return { type: "play", card: value.card, face: value.face, winPoint: value.winPoint };
 }
 function snapshot(game, revision, action) {
-  const { top, goal, turn, server, hands, scores, sets, phase, pointReason, draws } = game;
+  const { top, goal, turn, server, hands, scores, sets, phase, pointReason, draws, lets } = game;
   return {
     revision,
     action,
@@ -556,6 +574,7 @@ function snapshot(game, revision, action) {
     phase,
     pointReason,
     draws,
+    lets,
     stock: game.deck.length,
     entries: game.history.length
   };
@@ -610,7 +629,8 @@ function view(row, seat, since) {
       top: frame.top,
       phase: frame.phase,
       pointReason: frame.pointReason,
-      draws: frame.draws
+      draws: frame.draws,
+      lets: frame.lets && sides(frame.lets)
     }
   };
 }
@@ -816,7 +836,7 @@ async function handle(db, input, now) {
     const { game } = data;
     const action = command(input.action);
     if (action.type === "next") {
-      if (!["point", "set"].includes(game.phase)) fail(409, "L’échange est encore en cours.");
+      if (!["let", "point", "set"].includes(game.phase)) fail(409, "L’échange est encore en cours.");
       if (row.ready === seat + 1) return view(row, seat, since);
       if (!row.ready) {
         const result2 = await query(
@@ -897,9 +917,9 @@ const worker = {
     <meta name="robots" content="noindex, nofollow" />
     <title>BadmintonCard · Atelier</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='-96%20-96%20192%20192'%3e%3crect%20x='-96'%20y='-96'%20width='192'%20height='192'%20fill='%2329184c'%20rx='40'/%3e%3cg%20transform='rotate(42)'%3e%3cpath%20d='M-62-49L-45-49L-24%2019H-33Q-39%2019-42%2014L-72-31Q-80-43-68-47ZM62-49L45-49L24%2019H33Q39%2019%2042%2014L72-31Q80-43%2068-47Z'%20fill='%23ba90ff'/%3e%3cpath%20d='M-43-63L-24-69L-12%2018H-20L-50-50Q-54-60-43-63ZM43-63L24-69L12%2018H20L50-50Q54-60%2043-63ZM-10-78Q-20-78-19-66L-7%2018H7L19-66Q20-78%2010-78ZM-31%2044H31Q30%2074%200%2074Q-29%2074-31%2044Z'%20fill='white'/%3e%3cpath%20d='M-32%2025H32V37H-32Z'%20fill='%23a87cff'/%3e%3c/g%3e%3c/svg%3e" />
-    <script type="module" crossorigin src="./assets/index-BbHk29LH.js"><\/script>
+    <script type="module" crossorigin src="./assets/index-C025HP9z.js"><\/script>
     <link rel="modulepreload" crossorigin href="./assets/three-BhQXMwNY.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-5g-YRo4F.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-_UPKGzgj.css">
   </head>
   <body>
     <div id="root"></div>
