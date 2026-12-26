@@ -4,8 +4,37 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { pack } from '../atelier/pack.mjs'
+import { cloudflareConfig } from '../atelier/cloudflare.mjs'
 
 const sha = 'a'.repeat(40)
+const cloud = {
+  WORKERS_CI_BRANCH: 'atelier', WORKERS_CI_COMMIT_SHA: sha,
+  ATELIER_D1_ID: '11111111-2222-4333-8444-555555555555',
+}
+const sql = ['0000_superb_warbound', '0001_presence_chat']
+  .map(name => readFileSync(new URL('./online/drizzle/' + name + '.sql', import.meta.url), 'utf8'))
+  .join('')
+
+test('Cloudflare livre le jeu et les duels sur le même Worker de test', () => {
+  const config = cloudflareConfig(cloud, sql)
+  assert.equal(config.name, 'badmintoncard-atelier')
+  assert.equal(config.vars.ATELIER_SOURCE, sha)
+  assert.equal(config.preview_urls, false)
+  assert.equal(config.assets.binding, 'ASSETS')
+  assert.deepEqual(config.d1_databases, [
+    { binding: 'DB', database_name: 'badmintoncard-atelier', database_id: cloud.ATELIER_D1_ID },
+  ])
+})
+
+test('Cloudflare refuse les autres branches, une base factice et un schéma inconnu', () => {
+  for (const branch of ['main', 'atelier-site', '', undefined])
+    assert.throws(() => cloudflareConfig({ ...cloud, WORKERS_CI_BRANCH: branch }, sql), /branche/)
+  for (const id of [undefined, '00000000-0000-0000-0000-000000000000', 'DB'])
+    assert.throws(() => cloudflareConfig({ ...cloud, ATELIER_D1_ID: id }, sql), /ATELIER_D1_ID/)
+  assert.throws(() => cloudflareConfig({ ...cloud, WORKERS_CI_COMMIT_SHA: 'HEAD' }, sql), /Git/)
+  assert.throws(() => cloudflareConfig(cloud, sql + 'SELECT 1;'), /migration/)
+})
+
 function setup(t) {
   const root = mkdtempSync(join(tmpdir(), 'bc-pack-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))

@@ -37,6 +37,12 @@ async function post(rooms, op, args = {}) {
 }
 try {
   assert.equal(await (await worker.fetch(new Request('https://atelier.invalid/'), {})).text(), publicPage)
+  const env = { ATELIER_SOURCE: 'a'.repeat(40) }
+  const home = await worker.fetch(new Request('https://atelier.invalid/'), env)
+  assert.equal(home.headers.get('x-atelier-source'), env.ATELIER_SOURCE)
+  const version = await worker.fetch(new Request('https://atelier.invalid/atelier-version.json'), env)
+  assert.equal(version.headers.get('cache-control'), 'no-store')
+  assert.deepEqual(await version.json(), { source: env.ATELIER_SOURCE, server: 'current' })
   const { code } = await post(a, 'create', { name: 'Lou', token: 'a'.repeat(64), private: false, goal: 5 })
   assert.equal((await post(a, 'list')).matches[0].code, code)
   assert.deepEqual((await post(b, 'list')).matches, [])
