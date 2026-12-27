@@ -1,7 +1,7 @@
 import type { Entry, Face } from './engine'
 
 export const levels = {
-  beginner: { name: 'Débutant', detail: 'Il varie les coups et tente peu de combinaisons.' },
+  beginner: { name: 'Débutant', detail: 'Il renvoie souvent des coups faciles et tente peu de combinaisons.' },
   intermediate: { name: 'Intermédiaire', detail: 'Il combine ses cartes et garde son Joker en réserve.' },
   expert: { name: 'Expert', detail: 'Il mémorise les cartes jouées et anticipe vos retours.' },
 }
@@ -52,6 +52,16 @@ export function createOpponent(cards: Record<number, Face[]>, legal: (top: Face,
   const replies = new Map(faces.map((top) => [top, faces.filter((f) => legal(top, f))]))
   const outs = faces.filter((f) => f.move === 'calledOut')
 
+  // Ordinary shots that leave the most cards to answer, judging by this hand only.
+  function easiest(turn: Turn) {
+    const regular = turn.moves.filter((f) => f.from)
+    const returns = regular.map(
+      (face) => new Set(replies.get(face)!.map((f) => f.id).filter((id) => !turn.hand.includes(id))).size,
+    )
+    const most = Math.max(...returns)
+    return regular.filter((_, i) => returns[i] === most)
+  }
+
   function expert(turn: Turn): Choice {
     const { unseen, unknownStock } = unseenCards(turn, ids)
     const hand = new Set(turn.hand)
@@ -94,8 +104,9 @@ export function createOpponent(cards: Record<number, Face[]>, legal: (top: Face,
   return (turn: Turn, difficulty: Difficulty, random: () => number): Choice => {
     const pick = (list: Face[]) => list[Math.floor(random() * list.length)]
     if (difficulty === 'beginner') {
-      const face = pick(turn.moves)
-      return { face, bonus: face.from && random() < 0.3 ? turn.bonus : undefined }
+      const easy = random() < 0.5 ? easiest(turn) : []
+      const face = pick(easy.length ? easy : turn.moves)
+      return { face, bonus: face.from && random() < 0.1 ? turn.bonus : undefined }
     }
     const certain = turn.moves.find((f) => f.move === 'calledOut' || f.move === 'serveOut')
     if (certain) return { face: certain }

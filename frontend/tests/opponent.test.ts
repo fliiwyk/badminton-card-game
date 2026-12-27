@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { cards, computer, formats, newGame, play, step, type Game } from '../src/game/engine'
+import { cards, computer, formats, legal, newGame, play, plays, step, type Game } from '../src/game/engine'
 import { levels, type Difficulty } from '../src/game/opponent'
 
 const difficulties = Object.keys(levels) as Difficulty[]
@@ -56,6 +56,31 @@ test('Débutant peut oublier le bonus, Intermédiaire combine et conserve son Jo
     play(cards[5][1], 46),
   )
   assert.deepEqual(computer(g), play(cards[5][1], 46))
+})
+
+test('Débutant renvoie une fois sur deux le coup le plus facile et garde souvent son bonus', () => {
+  const g = onServe()
+  const answers = (face: (typeof cards)[number][number]) =>
+    Object.values(cards).filter(([f]) => !g.hands[0].includes(f.id) && cards[f.id].some((r) => legal(face, r))).length
+  const counts = plays(g)
+    .filter((f) => f.from)
+    .map(answers)
+  assert.ok(Math.min(...counts) < Math.max(...counts))
+  for (const value of [0, 0.2, 0.49]) {
+    const action = computer(g, 'beginner', () => value)
+    assert.ok(action.type === 'play')
+    assert.equal(answers(cards[action.card][action.face]), Math.max(...counts))
+    assert.equal(action.winPoint, value < 0.1 ? 46 : undefined)
+  }
+  // The other half of the time, any legal shot remains possible.
+  const free = plays(g).map((_, i, all) => {
+    const values = [0.5, (i + 0.5) / all.length, 0.5]
+    return computer(g, 'beginner', () => values.shift()!)
+  })
+  assert.deepEqual(
+    free,
+    plays(g).map((face) => play(face)),
+  )
 })
 
 test('Expert privilégie une attaque et engage le bonus sur un volant de set pour l’un ou l’autre camp', () => {

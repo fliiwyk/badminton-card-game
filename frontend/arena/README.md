@@ -82,7 +82,7 @@ Après un point, la dernière carte jouée s’agrandit à côté du score. Les 
 
 En solo, choisissez le niveau avant de lancer un format. Le choix est enregistré au lancement du match. Annuler préserve le niveau du match en pause. Le bouton **Revanche** conserve le niveau, **Changer de format** permet de le modifier.
 
-- **Débutant** choisit parmi les coups autorisés et utilise occasionnellement Point gagnant.
+- **Débutant** renvoie une fois sur deux le coup ordinaire qui laisse le plus de réponses. Sinon, il choisit au hasard parmi les coups autorisés. Il utilise Point gagnant une fois sur dix.
 - **Intermédiaire** est le niveau par défaut. Il privilégie les coups gagnants et les combinaisons. Il garde son Joker pour un retour difficile.
 - **Expert** mémorise les cartes jouées depuis le début du set. Il estime les retours possibles, anticipe sa prochaine réponse et accepte de dépenser plus facilement une carte spéciale sur un volant de set ou de match.
 
