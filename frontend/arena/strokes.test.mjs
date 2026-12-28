@@ -2,7 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { cards } from '../src/game/engine'
 import { position } from '../src/game/layout'
-import { pose, route, shot } from './strokes.js'
+import { aloft, pose, route, shot } from './strokes.js'
+import { cometPose } from './comet.js'
 import { flamePose } from './flame.js'
 import { goldPose } from './gold-trail.js'
 import { swirlPose } from './swirl.js'
@@ -115,14 +116,14 @@ test('La traînée dorée suit chaque coup avec Point gagnant et disparaît au c
         const frame = pose(combo, progress)
         assert.deepEqual(frame, pose(simple, progress))
         const trail = goldPose(combo, frame)
-        assert.ok(trail && Object.values(trail).every(Number.isFinite))
-        // Check both the tail and the midpoint of the tapered curve.
-        const { tx, ty, cy } = trail
-        const u = (tx - combo.start[0]) / (combo.end[0] - combo.start[0])
-        assert.ok(u >= 0 && u < frame.u)
-        assert.ok(Math.abs(route(combo, u).y - ty) < 1e-8)
-        const mid = route(combo, (u + frame.u) / 2)
-        assert.ok(Math.abs(mid.y - (ty + 2 * cy + frame.y) / 4) < 1e-8)
+        assert.ok(trail.every((p) => Object.values(p).every(Number.isFinite)))
+        // The whole tapered curve stays on the visible path already covered.
+        for (const { x, y } of trail) {
+          const u = (x - combo.start[0]) / (combo.end[0] - combo.start[0])
+          assert.ok(u > -1e-9 && u <= frame.u + 1e-9)
+          assert.ok(Math.abs(aloft(combo, u).y - y) < 1e-6)
+        }
+        assert.deepEqual([trail.at(-1).x, trail.at(-1).y], [frame.seen.x, frame.seen.y])
       }
     }
     const special = shot(cards[53][0], side, cards[10][0])
@@ -186,15 +187,10 @@ test('Seul le Spin fait tournoyer le volant, sur le tracé et dans le temps d’
         }
         const { x, y, u, altitude, path } = pose(plain, t)
         assert.deepEqual([frame.x, frame.y, frame.u, frame.altitude, frame.path], [x, y, u, altitude, path])
-        // The threads stay around the part of the path already covered.
-        const [dx, dy] = [stroke.end[0] - stroke.start[0], stroke.end[1] - stroke.start[1]]
-        const length = Math.hypot(dx, dy)
-        for (const [px, py] of threads.flat()) {
-          const [ax, ay] = [px - stroke.start[0], py - stroke.start[1]]
-          const along = (ax * dx + ay * dy) / length ** 2
-          assert.ok(along > -1e-9 && along <= frame.u + 1e-9)
-          assert.ok(Math.abs(ax * dy - ay * dx) / length < 17.01)
-        }
+        // The threads stay around the part of the visible path already covered.
+        const covered = Array.from({ length: 200 }, (_, i) => aloft(stroke, (frame.u * i) / 199))
+        for (const [px, py] of threads.flat())
+          assert.ok(Math.min(...covered.map((p) => Math.hypot(p.x - px, p.y - py))) < 17.1)
       }
       // The cork sways clearly, yet always leads the shuttle.
       if (face.move === 'spin') assert.ok(sway > 0.4 && sway < 0.7)
@@ -215,7 +211,8 @@ test('Le souffle du smash laisse passer la frappe et se tait à la réception', 
 test('Le freinage, le sommet et l’inclinaison distinguent le dégagé, l’amorti et le drive', () => {
   const [clear, drop, drive] = [cards[9][0], cards[6][1], cards[14][1]].map((f) => shot(f, 1))
   assert.ok(pose(clear, 0.4).altitude > pose(clear, 0.6).altitude)
-  assert.ok(pose(drop, 0.4).altitude < pose(drop, 0.6).altitude)
+  // A drop leaves the racket high, then falls all the way to the net.
+  for (let t = 0.15; t < 1; t += 0.05) assert.ok(pose(drop, t).altitude > pose(drop, t + 0.05).altitude)
   assert.ok(pose(clear, 0.1).pitch < 0 && pose(clear, 0.8).pitch > 0)
   assert.ok(pose(drop, 1).pitch > 2 * pose(drive, 1).pitch)
   for (const stroke of [clear, drop, drive]) {
@@ -228,6 +225,59 @@ test('Le freinage, le sommet et l’inclinaison distinguent le dégagé, l’amo
       last = current
     }
   }
+})
+
+test('La courbe visible monte puis retombe sur la zone, et les coups tendus restent droits', () => {
+  const flat = ['drive', 'attack', 'rush', 'smash']
+  const top = {}
+  for (const face of Object.values(cards)
+    .flat()
+    .filter((f) => f.from))
+    for (const side of [0, 1]) {
+      const stroke = shot(face, side)
+      for (const t of [0, 1]) {
+        const { x, y, seen } = pose(stroke, t)
+        assert.deepEqual([seen.x, Math.abs(seen.y - y) < 1e-9], [x, true])
+      }
+      let best = 0
+      for (let i = 0; i <= 60; i++) {
+        const { x, y, angle, seen } = pose(stroke, i / 60)
+        assert.equal(seen.x, x)
+        assert.ok(Number.isFinite(seen.angle))
+        // Even a clear along the sideline is drawn inside the court.
+        assert.ok(seen.y <= y + 1e-9 && seen.y > 150)
+        if (flat.includes(face.move)) assert.deepEqual(seen, { x, y, angle })
+        best = Math.max(best, y - seen.y)
+      }
+      top[face.move] = best
+    }
+  assert.ok(top.clear > 95 && top.clear > top.lob && top.lob > top.defense && top.defense > top.drop)
+  assert.ok(top.drop > 2 * top.netDrop && top.netDrop > top.short_serv && top.short_serv > 15)
+})
+
+test('La queue de comète suit la vitesse, laisse la place au doré et se referme à la réception', () => {
+  const tail = (stroke, t) => {
+    const comet = cometPose(stroke, pose(stroke, (t * stroke.time) / stroke.ms))
+    return comet && (comet.to - comet.from) * Math.hypot(stroke.end[0] - stroke.start[0], stroke.end[1] - stroke.start[1])
+  }
+  for (const face of Object.values(cards)
+    .flat()
+    .filter((f) => f.from))
+    for (const side of [0, 1]) {
+      const stroke = shot(face, side)
+      assert.equal(tail(stroke, 0), null)
+      assert.equal(tail(stroke, 1), null)
+      assert.equal(cometPose(shot({ ...face, winPoint: 46 }, side), pose(stroke, 0.4)), null)
+      for (const t of [0.05, 0.4, 0.8, 0.99]) {
+        const { from, to, width } = cometPose(stroke, pose(stroke, (t * stroke.time) / stroke.ms))
+        assert.ok(from >= 0 && from < to && to < 1 && width > 0 && width <= 18)
+      }
+      assert.ok(tail(stroke, 0.99) < tail(stroke, 0.8))
+    }
+  const [clear, drop, smash, spin] = [cards[9][0], cards[6][1], cards[12][0], cards[7][0]].map((f) => shot(f, 1))
+  assert.ok(tail(smash, 0.7) > 1.5 * tail(clear, 0.7) && tail(clear, 0.7) > tail(drop, 0.7))
+  assert.ok(cometPose(spin, pose(spin, 0.4)).width < 9)
+  assert.equal(cometPose({ kind: 'joker' }), null)
 })
 
 test('Chaque tracé connaît le joueur qui frappe, y compris un coup contesté ou un service manqué', () => {

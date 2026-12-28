@@ -134,7 +134,7 @@ Dans `paper.js`, une rotation Three.js oriente le recto, le verso et les tranche
 
 `pace.js` regroupe le rythme des échanges. Le service est annoncé pendant 0,95 s avant la frappe. L’ordinateur attend 1,25 s avant de répondre et 0,80 s entre deux pioches de secours. Avec « Réduire les animations », il attend 0,90 s. Tous les vols sont allongés de 25 % par rapport aux durées de référence de `strokes.js`.
 
-La vitesse diminue selon une loi de traînée quadratique le long du tracé imprimé. La durée varie de 7,5 % au maximum selon la distance. La hauteur et la rotation sont stylisées pour la vue du dessus. L’inclinaison suit la montée puis la descente. Le smash pointe d’emblée vers le bas. Ces paramètres visuels ne déterminent jamais le résultat du coup.
+La vitesse diminue selon une loi de traînée quadratique le long du tracé imprimé. La durée varie de 7,5 % au maximum selon la distance. La hauteur et la rotation sont stylisées pour la vue du dessus. Dans `strokes.js`, `rise` règle la hauteur visible de la courbe et `falls` désigne les coups qui retombent dès la frappe. Dans `comet.js`, `memory` règle la durée de vol conservée dans la queue de comète. L’inclinaison suit la montée puis la descente. Le smash pointe d’emblée vers le bas. Ces paramètres visuels ne déterminent jamais le résultat du coup.
 
 Le Spin suit le même tracé et dure aussi longtemps qu’un contre-amorti. Le volant tourne cinq fois sur lui-même et oscille avant de se stabiliser. `swirl.js` dessine les deux fils enroulés derrière les plumes. L’effet s’arrête à l’arrivée et n’apparaît pas avec « Réduire les animations ».
 
@@ -158,7 +158,7 @@ Un clic ou Espace passe le ralenti, Échap le met en pause. Si WebGL 2 manque ou
 
 La scène reconstitue la décision de la carte. La frappe contestée détermine l’inclinaison et la rotation du volant. La position de l’empreinte est illustrative. Le moteur, les zones du jeu papier et la trajectoire sur le plateau restent inchangés.
 
-Avec **Point gagnant**, une traînée dorée suit le volant jusqu’à la réception. Les pointillés dorés restent visibles pendant la réponse adverse, même avec les animations réduites. Pour essayer l’effet, ouvrir **Entraînement → Le slice gagnant** et associer les deux cartes.
+Avec **Point gagnant**, une traînée dorée suit le volant jusqu’à la réception. Le trait doré reste visible pendant la réponse adverse, même avec les animations réduites. Pour essayer l’effet, ouvrir **Entraînement → Le slice gagnant** et associer les deux cartes.
 
 Une traînée de flammes suit les plumes pendant le smash. La carte spéciale **Smash gagnant** et la combinaison **Smash + Point gagnant** produisent une flamme dorée plus longue et un souffle stéréo dans le sens du vol. Les deux peuvent toujours être contrées par un Challenge OUT. La carte spéciale Smash gagnant n’a pas de zone imprimée. Son animation part de la réception et vise le mi-court en face, sans ajouter de zone au moteur.
 

@@ -1,4 +1,4 @@
-import { route } from './strokes'
+import { aloft } from './strokes'
 
 // Two threads wound around the path of a Spin, right behind the feathers.
 // They follow the flight progress, so pauses and resizes stay exact.
@@ -11,7 +11,7 @@ export function swirlPose(stroke, frame) {
   return [1, -1].map((side) =>
     Array.from({ length: 25 }, (_, i) => {
       const k = i / 24
-      const { x, y, angle } = route(stroke, frame.u - span * (1 - k))
+      const { x, y, angle } = aloft(stroke, frame.u - span * (1 - k))
       const turn = frame.roll * 0.45 + ((k * span * distance) / 62) * Math.PI * 2
       // The threads start from a point and open towards the feathers.
       const offset = side * width * Math.sqrt(k) * Math.sin(turn)

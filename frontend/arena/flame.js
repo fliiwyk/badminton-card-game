@@ -44,7 +44,7 @@ export function createFlame(shadow) {
     fire.removeAttribute('display')
     fire.setAttribute(
       'transform',
-      `translate(${frame.x} ${frame.y}) rotate(${(frame.angle * 180) / Math.PI}) translate(-18 0) scale(${length / 100} ${width})`,
+      `translate(${frame.seen.x} ${frame.seen.y}) rotate(${(frame.seen.angle * 180) / Math.PI}) translate(-18 0) scale(${length / 100} ${width})`,
     )
     edge.setAttribute(
       'd',

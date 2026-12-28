@@ -4,23 +4,25 @@ import { flightPace } from './pace.js'
 
 // Relative times in milliseconds, before the common flight pace. The heights are visual cues for the overhead
 // camera. The two zones on the printed card always determine the endpoints.
+// Rise is how far the shuttle is drawn above its shadow, in court units. A flat
+// shot has none and stays straight. A falling shot is high as it leaves the racket.
 const strokes = {
-  short_serv: { time: 690, height: 0.19, drag: 1.15, spin: 0.85 },
-  long_serv: { time: 990, height: 0.86, drag: 1.58, spin: 1.75 },
-  clear: { time: 1090, height: 1, drag: 1.65, spin: 2 },
-  lob: { time: 980, height: 0.91, drag: 1.45, spin: 1.8 },
-  lift: { time: 945, height: 0.96, drag: 1.33, spin: 1.6 },
-  defense: { time: 865, height: 0.74, drag: 1.35, spin: 1.75 },
-  drop: { time: 845, height: 0.32, drag: 2.5, spin: 1.05 },
-  netDrop: { time: 620, height: 0.21, drag: 2.15, spin: 0.7 },
-  spin: { time: 620, height: 0.21, drag: 2.15, spin: 5 },
-  block: { time: 610, height: 0.16, drag: 1.66, spin: 0.8 },
+  short_serv: { time: 690, height: 0.19, rise: 24, drag: 1.15, spin: 0.85 },
+  long_serv: { time: 990, height: 0.86, rise: 92, drag: 1.58, spin: 1.75 },
+  clear: { time: 1090, height: 1, rise: 104, drag: 1.65, spin: 2 },
+  lob: { time: 980, height: 0.91, rise: 96, drag: 1.45, spin: 1.8 },
+  lift: { time: 945, height: 0.96, rise: 98, drag: 1.33, spin: 1.6 },
+  defense: { time: 865, height: 0.74, rise: 78, drag: 1.35, spin: 1.75 },
+  drop: { time: 845, height: 0.32, rise: 78, falls: true, drag: 2.5, spin: 1.05 },
+  netDrop: { time: 620, height: 0.21, rise: 30, drag: 2.15, spin: 0.7 },
+  spin: { time: 620, height: 0.21, rise: 30, drag: 2.15, spin: 5 },
+  block: { time: 610, height: 0.16, rise: 20, drag: 1.66, spin: 0.8 },
   drive: { time: 525, height: 0.07, drag: 0.48, spin: 1.6 },
   attack: { time: 495, height: 0.14, drag: 0.85, spin: 1.55 },
   rush: { time: 435, height: 0.09, drag: 0.75, spin: 1.55 },
   smash: { time: 435, height: 0.15, drag: 1.14, spin: 2.5 },
   winningSmash: { time: 385, height: 0.13, drag: 1.25, spin: 2.6 },
-  slice: { time: 800, height: 0.32, drag: 1.84, spin: 4.75 },
+  slice: { time: 800, height: 0.32, rise: 52, falls: true, drag: 1.84, spin: 4.75 },
 }
 // The printed card keeps its own drawing. On the court, the centre of a deep
 // shuttle rests here so that its cork, about 28 units ahead, lands inside the
@@ -63,8 +65,8 @@ export function shot(face, receiver, previous) {
   return { kind, ...profile, player: 1 - receiver, time, start, end, curve, impact, fire, golden, ms: time + impact }
 }
 
-// Quadratic Bézier, truncated at u using de Casteljau. The guide, the preview,
-// the nose of the shuttle and the direction arrow all use this same curve.
+// Quadratic Bézier, truncated at u using de Casteljau. The preview, the shadow
+// and the direction arrow use this printed path on the ground.
 export function route({ start, end, curve }, u) {
   const dx = end[0] - start[0],
     dy = end[1] - start[1]
@@ -76,26 +78,51 @@ export function route({ start, end, curve }, u) {
     : `M${start}L${x} ${y}`
   return { x, y, angle, path }
 }
+// Integrate quadratic drag along the printed path, from a share of the flight
+// time to a share of the distance.
+export function travel({ drag }, t) {
+  return t >= 1 ? 1 : Math.log1p(Math.expm1(drag) * Math.max(0, t)) / drag
+}
+// High clears rise early and a net shot crosses the tape near its top.
+const skewOf = ({ kind, height, impact }) =>
+  impact ? 0.5 : kind === 'netDrop' || kind === 'spin' ? 0.45 : height * 0.29
+// Share of the full height, from 0 at both ends. The receiving zone is a racket
+// contact, not a bounce on the floor.
+function climb(stroke, u) {
+  if (stroke.falls) return (1 - Math.exp(-11 * u)) * (1 - u ** 2.6)
+  const t = Math.expm1(stroke.drag * u) / Math.expm1(stroke.drag)
+  return 4 * t * (1 - t) * (1 + skewOf(stroke) * (1 - 2 * t))
+}
+// The path as the player sees it, lifted above the ground. The comet, the
+// trails and the nose of the shuttle all follow this curve.
+export function aloft(stroke, u) {
+  const { rise = 0 } = stroke
+  const ground = route(stroke, u)
+  if (!rise) return { x: ground.x, y: ground.y, angle: ground.angle }
+  const high = (v) => route(stroke, v).y - rise * climb(stroke, v)
+  const [a, b] = [Math.max(0, u - 0.002), Math.min(1, u + 0.002)]
+  const angle = Math.atan2(high(b) - high(a), route(stroke, b).x - route(stroke, a).x)
+  return { x: ground.x, y: high(u), angle }
+}
 export function pose(stroke, progress) {
-  const { time, ms, drag, height, spin, impact, kind } = stroke
+  const { time, ms, drag, height, spin, impact, kind, falls } = stroke
   const t = Math.min(1, (progress * ms) / time)
-  // Integrate quadratic drag along the printed path. Its derivative gives
-  // the ground speed used for pitch, even for the curved end of a slice.
+  // The derivative of the travel gives the ground speed used for pitch, even
+  // for the curved end of a slice.
   const k = Math.expm1(drag)
-  const u = t === 1 ? 1 : Math.log1p(k * t) / drag
+  const u = travel(stroke, t)
   const speed = k / (drag * (1 + k * t))
   const frame = route(stroke, u)
   const dx = stroke.end[0] - stroke.start[0]
   const dy = stroke.end[1] - stroke.start[1] + 4 * stroke.curve * (1 - 2 * u)
   const horizontal = speed * Math.hypot(dx, dy)
-  // High clears rise early, drops hold their height a little longer.
-  // The receiving zone is a racket contact, not a bounce on the floor.
   const soft = kind === 'drop' || kind === 'netDrop' || kind === 'spin'
-  const skew = impact ? 0.5 : soft ? -0.28 : height * 0.29
-  const arc = 4 * t * (1 - t)
-  const taper = 1 + skew * (1 - 2 * t)
-  const altitude = height * arc * taper
-  const vertical = height * (4 * (1 - 2 * t) * taper - 2 * skew * arc)
+  const altitude = height * climb(stroke, u)
+  const skew = skewOf(stroke)
+  // A falling shot never points its cork to the sky, not even off the racket.
+  const vertical = falls
+    ? -height * 2.6 * u ** 1.6 * speed
+    : height * (4 * (1 - 2 * t) * (1 + skew * (1 - 2 * t)) - 8 * skew * t * (1 - t))
   const slope = impact ? 0.5 + 0.27 * u : -vertical * 168 / horizontal
   const flightPitch = 1.35 * Math.tanh(slope / 1.35)
   const receive = Math.max(0, (t - 0.84) / 0.16)
@@ -107,5 +134,5 @@ export function pose(stroke, progress) {
   const tumble = kind === 'spin' ? 0.62 * Math.sin(t * Math.PI * 5) * (1 - t) : 0
   const hit = impact ? Math.max(0, (progress * ms - time) / impact) : 0
   const shake = Math.sin(hit * Math.PI * 4) * (1 - hit) ** 2 * (kind === 'winningSmash' ? 4.8 : 3.4)
-  return { ...frame, u, altitude, pitch, roll, tumble, shake }
+  return { ...frame, t, u, seen: aloft(stroke, u), altitude, pitch, roll, tumble, shake }
 }

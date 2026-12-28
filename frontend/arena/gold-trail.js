@@ -1,22 +1,21 @@
-import { route } from './strokes'
+import { aloft } from './strokes'
 
-// A tapered section of the same quadratic as the flight. Its centre never
-// cuts across a slice. Using flight progress keeps pauses and resizes exact.
+// A tapered section of the same curve as the flight. Its centre never cuts
+// across a slice or a clear. Using flight progress keeps pauses and resizes exact.
 export function goldPose(stroke, frame) {
   if (!stroke.golden || !frame || frame.u <= 0 || frame.u >= 1) return null
-  const { x, y, angle, u } = frame
+  const { u } = frame
   const distance = Math.hypot(stroke.end[0] - stroke.start[0], stroke.end[1] - stroke.start[1])
   const fade = Math.min(1, (1 - u) * 7)
   const reach = stroke.fire ? 385 : 265
   const span = Math.min(u, (reach / distance) * Math.sqrt(fade))
-  const tail = route(stroke, u - span)
-  const cx = (x + tail.x) / 2
-  const cy = (y + tail.y) / 2 + 2 * stroke.curve * span * span
   // The wide end sits under the feathers. Leave room for the smash flame.
   const width = (stroke.fire ? 13 : 17) * Math.min(1, (span * distance) / 100) * fade
-  const nx = -Math.sin(angle) * width
-  const ny = Math.cos(angle) * width
-  return { tx: tail.x, ty: tail.y, cx, cy, nx, ny }
+  return Array.from({ length: 21 }, (_, i) => {
+    const k = i / 20
+    const { x, y, angle } = aloft(stroke, u - span * (1 - k))
+    return { k, x, y, nx: -Math.sin(angle) * width, ny: Math.cos(angle) * width }
+  })
 }
 
 export function createGoldTrail(anchor) {
@@ -36,11 +35,15 @@ export function createGoldTrail(anchor) {
       trail.setAttribute('display', visible ? 'inline' : 'none')
     }
     if (!pose) return
-    const { tx, ty, cx, cy, nx, ny } = pose
-    const { x, y, roll } = frame
-    const band = (a, b, left, right) =>
-      `M${tx} ${ty}Q${cx + nx * left} ${cy + ny * left} ${x + nx * a} ${y + ny * a}` +
-      `L${x + nx * b} ${y + ny * b}Q${cx + nx * right} ${cy + ny * right} ${tx} ${ty}Z`
+    const { roll } = frame
+    // Each side leaves the point of the tail, bends by its middle offset and
+    // ends beside the feathers.
+    const side = (middle, end) =>
+      pose.map(({ k, x, y, nx, ny }) => {
+        const offset = 2 * k * (1 - k) * middle + k * k * end
+        return x + nx * offset + ' ' + (y + ny * offset)
+      })
+    const band = (a, b, left, right) => 'M' + [...side(left, a), ...side(right, b).reverse()].join('L') + 'Z'
     // Let the reflection move with the cork's spin. On a smash the flames
     // already draw the two outer streaks.
     const spin = 0.13 * Math.sin(roll * 0.6)
