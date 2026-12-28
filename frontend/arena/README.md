@@ -106,6 +106,8 @@ Le bilan conserve les cartes décisives et compare les deux joueurs. Chaque segm
 
 ## Jouer une carte et piocher
 
+Le tout premier service du match attend le joueur. Un bouton **Jouer** occupe le rond du premier serveur, dans sa couleur. Un clic, Espace ou Entrée le referme et le volant part. En ligne, chacun lance le service sur son écran. Les sets suivants, les échanges rejoués et l’entraînement s’enchaînent sans bouton. Le chrono démarre au service.
+
 Cliquez sur une carte dorée ou faites-la glisser sur le terrain avec la souris ou le doigt. Relâchez-la hors du terrain ou appuyez sur Échap pour annuler le geste. Les touches de 1 à 9 puis 0 sélectionnent les cartes de la main.
 
 « Jouer les coups simples en un clic » est activé par défaut dans les réglages. Un choix déjà mémorisé reste valable. Seule une carte technique avec un unique retour possible et sans Point gagnant disponible part directement. Les cartes spéciales demandent confirmation.
@@ -114,7 +116,7 @@ Avec **Point gagnant** en main, sélectionnez ou glissez votre carte technique. 
 
 Dans un même set, chaque joueur conserve toutes ses cartes d’un échange à l’autre. Le jeu complète uniquement les mains de moins de sept cartes. Sans retour possible, vous pouvez piocher jusqu’à trois fois, même avec dix cartes ou plus. Les cartes s’adaptent à l’espace disponible.
 
-Chaque joueur dispose d’un **Let** par set. Au premier blocage après les pioches, l’échange est rejoué sans point et le même joueur sert de nouveau. Le bouton de la dernière pioche indique « Dernier essai avant Let » tant qu’il est disponible. Hors du choix d’une pioche de secours, cliquer sur la pioche affiche les Let restants. L’historique garde la trace des échanges rejoués. Dès que la dernière pioche se révèle injouable, « Let, point à rejouer » (« Gêne extérieure ») s’affiche pendant 1,9 seconde. Si le Let du set est déjà utilisé, l’animation **Faute** (« Mauvais retour ») dure 2,5 secondes et le point va à l’adversaire. Espace ou Échap permet de passer ces annonces. Elles restent fixes 1,8 seconde si les animations sont réduites. Leur texte et leur rythme se règlent dans `call.js`. Une partie enregistrée avant cette règle reprend avec un Let par joueur.
+Chaque joueur dispose d’un **Let** par set. Au premier blocage après les pioches, l’échange est rejoué sans point et le même joueur sert de nouveau. Le bouton de la dernière pioche indique « Dernier essai avant Let » tant qu’il est disponible. Hors du choix d’une pioche de secours, cliquer sur la pioche affiche les Let restants. L’historique garde la trace des échanges rejoués. Dès que la dernière pioche se révèle injouable, « Let, point à rejouer » (« Gêne extérieure ») s’affiche pendant 3,6 secondes. Si le Let du set est déjà utilisé, l’animation **Faute** (« Mauvais retour ») dure 4,4 secondes et le point va à l’adversaire. Espace ou Échap permet de passer ces annonces. Elles restent fixes pendant la même durée si les animations sont réduites. Leur texte se règle dans `call.js`, leur temps de lecture avec `reading`. Une partie enregistrée avant cette règle reprend avec un Let par joueur.
 
 Le lob permet de renvoyer un service court depuis le bon mi-court. Après un Joker, le joueur choisit un coup technique depuis le mi-court gauche ou droit. Seuls Point gagnant et Smash gagnant ouvrent la possibilité de jouer un Challenge OUT déjà en main. Voir les [règles détaillées](../../REGLES.md).
 

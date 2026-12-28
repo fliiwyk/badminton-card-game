@@ -28,8 +28,11 @@ export function blockedCall(game, names) {
   }
 }
 
-const timing = { let: 1900, fault: 2500 }
-// Share of the fault announcement at which the shuttle meets the net.
+// The movement keeps its own pace. The announcement then holds still, so that
+// the player has time to read who is blocked and what happens to the point.
+const motion = { let: 1900, fault: 2500 }
+export const reading = { let: 3600, fault: 4400 }
+// Share of the movement at which the shuttle meets the net.
 const contact = 0.2
 
 // Side view of the failed return, seen from the player's own half. The cork
@@ -87,12 +90,14 @@ export function callBanner(stage, call, cue, reduced, onFinish) {
     silence = cue('serviceFault', impact - 0.02)
     if (!silence) cue(call.lost ? 'lose' : 'win')
   }
-  function render(t) {
+  function render(progress) {
+    const ms = progress * reading[call.kind]
+    const t = ms / motion[call.kind]
     const start = loop ? 0 : contact
     const enter = ease(t, 0, 0.08)
     const land = ease(t, start, start + 0.11)
     const explain = ease(t, start + 0.17, start + 0.3)
-    layer.style.opacity = enter * (1 - ease(t, 0.91, 1))
+    layer.style.opacity = enter * (1 - ease(ms, reading[call.kind] - 230, reading[call.kind]))
     who.style.transform = `translateY(${-50 * (1 - enter)}%)`
     title.style.opacity = land
     title.style.transform = `skewX(-11deg) scale(${1.35 - 0.35 * land})`
@@ -123,5 +128,5 @@ export function callBanner(stage, call, cue, reduced, onFinish) {
     if (!cancel) onFinish()
   }
   render(reduced ? 0.8 : 0)
-  return { ms: reduced ? 1800 : timing[call.kind], render: reduced ? undefined : render, finish }
+  return { ms: reading[call.kind], render: reduced ? undefined : render, finish }
 }

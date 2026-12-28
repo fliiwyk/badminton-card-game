@@ -8,6 +8,7 @@ import { ownColor } from './toss-scene'
 import { pace } from './pace'
 import { blockedCall, callBanner } from './call'
 import { moneytimeBanner, setBanner, setResult } from './interval'
+import { createKickoff, opensMatch } from './kickoff'
 import { prepareReview, startReview } from './review'
 import { mount } from './skin'
 import { describePoint, revealPoint } from './point'
@@ -97,6 +98,12 @@ document.addEventListener('visibilitychange', () => {
 })
 const online = () => mode === 'online'
 const rivalName = () => (online() ? player[1] : 'l’ordinateur')
+const serverText = () =>
+  local()
+    ? player[game.server] + ' sert'
+    : game.server === 0
+      ? 'Vous servez'
+      : (online() ? player[1] : 'L’ordinateur') + ' sert'
 const local = () => mode === 'duo'
 const training = () => mode === 'training'
 const caption = () =>
@@ -170,6 +177,8 @@ const cue = (kind, motion) => {
 }
 const pose = (id, str) => $(id).setAttribute('transform', str)
 
+let launch = null
+const starter = createKickoff(stage, startMatch)
 const drag = bindDrag({
   cardSprite: cardStage.sprite,
   reduced: () => reduced,
@@ -263,6 +272,7 @@ function layout() {
   if ($('prevName').textContent) sizeLast()
   opening?.resize?.()
   court.resize()
+  if (phase === 'kickoff') starter.place(game.server)
   if (waiting?.render) waiting.render(Math.min(1, waiting.elapsed / waiting.ms))
 }
 function makeHandCard(id) {
@@ -451,7 +461,7 @@ function syncMatch() {
     !inMenu &&
     !training() &&
     !document.hidden &&
-    !['opening', 'point', 'moneytime', 'handoff', 'waiting'].includes(phase) &&
+    !['opening', 'kickoff', 'point', 'moneytime', 'handoff', 'waiting'].includes(phase) &&
     (!modal.open || ['card', 'bonus'].includes(modal.dataset.view))
   timer.run(playing)
   // Keep the music continuous as the screen passes between players.
@@ -583,7 +593,26 @@ function strokeText(f) {
   if (hitter === seat && !service) return f.winPoint !== undefined ? nameOf(f) : ''
   return player[hitter] + ' · ' + nameOf(f) + (f.to ? ' → ' + zones[f.to] : '')
 }
+// The very first service of a match waits for a press on the server's base.
+function kickoff(serve) {
+  if (!opensMatch(game, training())) return serve()
+  court.show(game.top, game.turn, 0)
+  setPhase('kickoff')
+  message(serverText() + ' · Appuyez sur Jouer')
+  launch = serve
+  starter.place(game.server)
+  starter.focus()
+}
+function startMatch() {
+  if (phase !== 'kickoff' || inMenu || modal.open) return
+  cue('click')
+  const serve = launch
+  launch = null
+  serve()
+}
 function receive(done = landed, view, previousShot) {
+  // The player has already seen who serves when the match starts by hand.
+  const lead = phase === 'kickoff' ? pace.launch : pace.serve
   setPhase('flight', view)
   const f = game.top
   const stroke = shot(f, game.turn, previousShot)
@@ -626,7 +655,7 @@ function receive(done = landed, view, previousShot) {
     schedule(stroke.ms, done, draw)
   }
   // Leave time to see who serves, and where, before the first stroke.
-  if (f.move === 'short_serv' || f.move === 'long_serv') schedule(pace.serve, fly)
+  if (f.move === 'short_serv' || f.move === 'long_serv') schedule(lead, fly)
   else fly()
 }
 
@@ -824,7 +853,7 @@ function openSet() {
   const serve = () => {
     opening = null
     if (local()) handoff(true)
-    else receive()
+    else kickoff(receive)
   }
   if (reduced) return serve()
   court.show(game.top, game.turn, 0)
@@ -982,13 +1011,8 @@ function showPoint(animate = false) {
     const line = add('div', '')
     line.className = 'nextServe'
     if (side) add('strong', matchPointLabel(side, player, wins, game.goal), line)
-    const server = local()
-      ? player[game.server] + ' sert'
-      : won
-        ? 'Vous servez'
-        : (online() ? player[1] : 'L’ordinateur') + ' sert'
     line.append(
-      server + (again ? ' de nouveau.' : endSet ? ' au début du prochain set.' : ' au prochain échange.'),
+      serverText() + (again ? ' de nouveau.' : endSet ? ' au début du prochain set.' : ' au prochain échange.'),
     )
   }
   const proceed = () => {
@@ -1318,6 +1342,11 @@ window.addEventListener('keydown', (e) => {
     e.target.onclick?.()
     return
   }
+  if (phase === 'kickoff' && (e.key === ' ' || e.key === 'Enter')) {
+    e.preventDefault()
+    startMatch()
+    return
+  }
   if (!isHuman()) return
   if (e.key === ' ') {
     e.preventDefault()
@@ -1561,7 +1590,7 @@ function handoff(service = false, scores = game.scores) {
   add('p', 'Passez l’écran au joueur ' + (seat + 1) + '. Votre camp est à ' + (seat ? 'droite.' : 'gauche.'))
   button('Voir ma main', () => {
     closePanel(false)
-    if (service) receive(landed, { scores })
+    if (service) kickoff(() => receive(landed, { scores }))
     else {
       setPhase('ready')
       highlight()

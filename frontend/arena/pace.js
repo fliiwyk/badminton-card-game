@@ -1,6 +1,7 @@
 // How easily a rally can be followed, in milliseconds. Tune the rhythm here.
 export const pace = {
   serve: 950, // the server and the target are announced before the service
+  launch: 420, // the first service answers the « Jouer » button without delay
   think: 1250, // the computer waits before answering
   draw: 800, // between two emergency draws by the computer
   place: 620, // an opposing card travels to the table

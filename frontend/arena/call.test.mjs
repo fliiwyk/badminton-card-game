@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { cards, computer, newGame, play, step } from '../src/game/engine'
-import { blockedCall, failedReturn } from './call.js'
+import { blockedCall, failedReturn, reading } from './call.js'
 import { dealLesson } from './lessons.js'
 
 const solo = ['Vous', 'Ordinateur']
@@ -84,6 +84,10 @@ test('Sur des matchs complets, chaque blocage est annoncé une seule fois et dé
     assert.equal(match.phase, 'over')
   }
   assert.ok(seen.let > 0 && seen.fault > 0)
+})
+
+test('Les deux annonces laissent le temps de lire, la faute un peu plus que le Let', () => {
+  assert.ok(reading.let >= 3000 && reading.fault > reading.let && reading.fault <= 5000)
 })
 
 test('Le volant du mauvais retour touche le filet puis retombe de son côté', () => {
