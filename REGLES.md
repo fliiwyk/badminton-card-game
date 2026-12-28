@@ -60,7 +60,7 @@ Le **smash ordinaire** appelle une réponse technique ou un Joker. Le smash acco
 
 - Après avoir joué, complétez votre main jusqu’à sept cartes si nécessaire. Avec sept cartes ou plus, vous ne piochez pas de remplacement.
 - Sans réponse possible, piochez une carte à la fois, jusqu’à trois fois, même si vous avez déjà dix cartes ou plus. La seule limite de taille est le nombre de cartes disponibles. Dès qu’une réponse est possible, jouez. La troisième pioche peut encore sauver l’échange.
-- Si aucune réponse n’est possible et que vous ne pouvez plus piocher, votre **Let** annule l’échange. Si vous l’avez déjà utilisé dans ce set, votre adversaire gagne le point.
+- Si aucune réponse n’est possible et que vous ne pouvez plus piocher, votre **Let** annule l’échange. Si vous l’avez déjà utilisé dans ce set, c’est une **faute** et votre adversaire gagne le point.
 - À la fin de l’échange, la carte de service retourne sous sa pioche et les cartes jouées rejoignent le bas du paquet principal.
 
 ### Let

@@ -493,6 +493,101 @@
     font-size: max(16px, 5vw);
   }
 }
+/* A blocked player hears a Let first, then a return fault. The verdict keeps
+   the red panel of the service fault. A Let stays neutral and pale. */
+#rallyCall {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 20;
+  background: linear-gradient(#0b08166b, #0d0a22d9 35%, #0d0a22e6 63%, #0b081680);
+  color: #fff;
+  overflow: hidden;
+  text-align: center;
+}
+.callBoard {
+  display: grid;
+  justify-items: center;
+  font-size: min(1vw, 1.65dvh, 18px);
+}
+.callWho {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin-bottom: 0.9em;
+  font: 600 max(16px, 2.45em)/1.2 Outfit;
+}
+.callWho b {
+  max-width: 60vw;
+  padding: 0.12em 0.6em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 0.3em;
+  background: var(--player0-soft);
+  color: #201734;
+}
+#rallyCall[data-side='1'] .callWho b {
+  background: var(--player1-soft);
+}
+#rallyCall strong {
+  padding: 0.09em 0.34em 0.15em;
+  white-space: nowrap;
+  font: italic 900 11em/1 Barlow;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  background: #da233d;
+  border-bottom: 0.07em solid #94142a;
+  box-shadow: 0 0.07em 0.2em #07041c80;
+}
+#rallyCall[data-kind='let'] strong {
+  background: #f7f5ff;
+  border-color: #b287ff;
+  color: #201734;
+}
+.callEffect {
+  margin-top: 0.65em;
+  font: 640 max(19px, 3.6em)/1.2 Outfit;
+  letter-spacing: -0.015em;
+}
+.callLoop {
+  width: 11em;
+  margin-bottom: 1.4em;
+  fill: none;
+  stroke: #d3baff;
+  stroke-width: 11;
+  overflow: visible;
+}
+.callLoop path:first-child {
+  stroke-dasharray: 1;
+}
+.callNet {
+  width: 70em;
+  overflow: visible;
+}
+.callMesh {
+  fill: none;
+  stroke: #d9d3ee;
+  stroke-width: 5;
+  stroke-dasharray: 7 4;
+}
+.callTape {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 11;
+}
+.callTail {
+  fill: var(--player0-soft);
+}
+#rallyCall[data-side='1'] .callTail {
+  fill: var(--player1-soft);
+}
+@media (max-aspect-ratio: 1/1) {
+  .callBoard {
+    font-size: min(1.3vw, 1.2dvh);
+  }
+}
 #modal[data-final] .statPeriod {
   display: flex;
   gap: 4px;

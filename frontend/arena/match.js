@@ -6,6 +6,7 @@ import { startDeal } from './deal'
 import { firstService } from './toss'
 import { ownColor } from './toss-scene'
 import { pace } from './pace'
+import { blockedCall, callBanner } from './call'
 import { moneytimeBanner, setBanner, setResult } from './interval'
 import { prepareReview, startReview } from './review'
 import { mount } from './skin'
@@ -498,6 +499,18 @@ function tick(now) {
     finish()
   }
 }
+// The first deuce of a set is announced between the point and its recap.
+function settle() {
+  if (training() || !startsMoneytime(game.scores, game.goal)) return showPoint(true)
+  setPhase('moneytime')
+  message('')
+  opening = moneytimeBanner(stage, game.scores, reduced, () => {
+    opening = null
+    setPhase('point')
+    showPoint(true)
+  })
+  schedule(opening.ms, opening.finish, opening.render)
+}
 function landed(pointSignalled = false) {
   if (training() && game.turn === 1) {
     setPhase('point')
@@ -507,11 +520,18 @@ function landed(pointSignalled = false) {
     schedule(reduced ? 30 : 350, () => lessonResult(ok))
     return
   }
-  if (game.phase === 'let') {
+  // Announce a blocked player as soon as the last card is known.
+  const call = blockedCall(game, player)
+  if (call) {
     setPhase('point')
-    message('Let · On rejoue l’échange')
-    cue('click')
-    schedule(reduced ? 50 : 680, () => showPoint(true))
+    message('')
+    call.lost = !local() && call.side === 0
+    opening = callBanner(stage, call, cue, reduced, () => {
+      opening = null
+      if (call.kind === 'let') showPoint(true)
+      else settle()
+    })
+    schedule(opening.ms, opening.finish, opening.render)
     return
   }
   if (game.phase !== 'rally') {
@@ -524,17 +544,7 @@ function landed(pointSignalled = false) {
           : 'Point pour ' + rivalName(),
     )
     if (!pointSignalled) cue(local() || game.server === 0 ? 'win' : 'lose')
-    schedule(reduced ? 50 : 680, () => {
-      if (training() || !startsMoneytime(game.scores, game.goal)) return showPoint(true)
-      setPhase('moneytime')
-      message('')
-      opening = moneytimeBanner(stage, game.scores, reduced, () => {
-        opening = null
-        setPhase('point')
-        showPoint(true)
-      })
-      schedule(opening.ms, opening.finish, opening.render)
-    })
+    schedule(reduced ? 50 : 680, settle)
   } else if (local() && game.turn !== seat) {
     handoff()
   } else if (online() && game.turn === 1) {
@@ -964,7 +974,7 @@ function showPoint(animate = false) {
   }
   const result = endSet && setResult(game.sets.length, player[game.server], game.scores, game.server)
   if (endSet) title = won && !local() ? 'Point gagné !' : 'Point gagné par ' + result.who
-  if (again) title = 'Let · On rejoue'
+  if (again) title = 'Let, point à rejouer'
   panel('point', title)
 
   if (!over) {
@@ -1130,7 +1140,7 @@ function rules() {
   )
   add(
     'p',
-    'Sans retour possible, piochez jusqu’à trois fois. Si vous restez bloqué, votre Let annule l’échange et on le rejoue sans marquer de point. Vous avez un seul Let par set. Ensuite, votre adversaire marque.',
+    'Sans retour possible, piochez jusqu’à trois fois. Si vous restez bloqué, votre Let annule l’échange et on le rejoue sans marquer de point. Vous avez un seul Let par set. Ensuite, c’est une faute et votre adversaire marque.',
   )
   add(
     'p',

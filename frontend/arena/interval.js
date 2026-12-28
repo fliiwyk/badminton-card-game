@@ -1,15 +1,15 @@
+// Name a player inside a sentence. An online nickname stays as it was typed.
+export function inSentence(name) {
+  if (name === 'Vous') return 'vous'
+  if (name === 'Ordinateur') return 'l’ordinateur'
+  return /^Joueur [12]$/.test(name) ? 'le ' + name.toLowerCase() : name
+}
+
 // The point and the set belong to the same player. Keep their two scores
 // separate, and present the set score in winner-first order on the banner.
 export function setResult(number, name, scores, winner) {
   const set = number === 1 ? 'Premier set' : 'Deuxième set'
-  const who =
-    name === 'Vous'
-      ? 'vous'
-      : name === 'Ordinateur'
-        ? 'l’ordinateur'
-        : /^Joueur [12]$/.test(name)
-          ? 'le ' + name.toLowerCase()
-          : name
+  const who = inSentence(name)
   return {
     set,
     who,
@@ -18,7 +18,7 @@ export function setResult(number, name, scores, winner) {
   }
 }
 
-const ease = (t, a, b) => {
+export const ease = (t, a, b) => {
   const u = Math.min(1, Math.max(0, (t - a) / (b - a)))
   return u * u * (3 - 2 * u)
 }
