@@ -140,6 +140,8 @@ class SpecialCard extends Card {
         return card.current_shot === "clear" || card.current_shot === "lob" || card.current_shot === "lift" || card.current_shot === "defense" || card.current_shot === "long_serv";
       } else if (this.getDescription() === "joker") {
         return card.getType() === "technical" || card.getType() === "serve";
+      } else if (this.getDescription() === "challenge") {
+        return card.getType() === "technical";
       } else if (this.getDescription() === "winPoint") {
         return false;
       }
@@ -215,7 +217,7 @@ const allCards = [
   // special cards
   new SpecialCard(46, "special", false, "winPoint"),
   new SpecialCard(47, "special", false, "winPoint"),
-  new SpecialCard(48, "special", false, "winPoint"),
+  new SpecialCard(48, "special", false, "challenge"),
   new SpecialCard(49, "special", false, "calledOut"),
   new SpecialCard(50, "special", false, "calledOut"),
   new SpecialCard(51, "special", false, "joker"),
@@ -242,6 +244,7 @@ const label = {
   winningSmash: "Smash gagnant",
   winPoint: "Point gagnant",
   calledOut: "Challenge OUT",
+  challenge: "Challenge",
   joker: "Joker"
 };
 function shotName(move, _from, winPoint) {
@@ -299,10 +302,20 @@ function createOpponent(cards2, legal2) {
         }
         continue;
       }
+      if (face.move === "challenge") {
+        const value2 = 0.5 - reserve;
+        if (value2 > best) {
+          best = value2;
+          choice = { face };
+        }
+        continue;
+      }
       const returns = replies2.get(face).filter((f) => unseen.has(f.id));
       const hits = new Set(returns.map((f) => f.id)).size;
       const noReturn = blocked(unseen.size, hits, turn.opposingCount + Math.min(3, unknownStock));
-      const covered = returns.filter((f) => replies2.get(f).some((r) => r.id !== face.id && hand.has(r.id)));
+      const covered = returns.filter(
+        (f) => replies2.get(f).some((r) => r.id !== face.id && r.move !== "challenge" && hand.has(r.id))
+      );
       const followUp = covered.length / Math.max(1, returns.length);
       const value = noReturn + (1 - noReturn) * (0.18 + 0.48 * followUp) - (face.move === "joker" ? reserve : 0);
       if (value > best) {
@@ -329,7 +342,8 @@ function createOpponent(cards2, legal2) {
     const smash = turn.moves.find((f) => f.move === "winningSmash");
     if (smash) return { face: smash };
     const regular = turn.moves.filter((f) => f.from);
-    return regular.length ? { face: pick(regular), bonus: turn.bonus } : { face: turn.moves[0] };
+    if (regular.length) return { face: pick(regular), bonus: turn.bonus };
+    return { face: turn.moves.find((f) => f.move !== "challenge") ?? turn.moves[0] };
   };
 }
 const formats = [5, 8, 15];
@@ -370,6 +384,8 @@ function legal(top, face) {
       return isService(top);
     case "calledOut":
       return false;
+    case "challenge":
+      return !isService(top);
     case "joker":
       return true;
     case "winningSmash":
@@ -473,7 +489,7 @@ function checkBlocked(g) {
 function refill(hand, deck) {
   while (hand.length < 7 && deck.length) hand.push(deck.shift());
 }
-function step(game, action) {
+function step(game, action, random = Math.random) {
   var _a, _b;
   if (action.type === "next" && game.phase === "set") {
     const next = newGame(game.goal, false, game.server);
@@ -519,8 +535,16 @@ function step(game, action) {
       hand.splice(hand.indexOf(bonus), 1);
       g.pile.push(bonus);
     }
-    g.top = face.move === "winningSmash" ? { ...face, smashFrom: game.top.to } : bonus === void 0 ? face : { ...face, winPoint: bonus };
-    g.history.push({ player: p, move: face.move, from: face.from, zone: face.to, winPoint: bonus });
+    const call = face.move !== "challenge" ? void 0 : random() < 0.5 ? "out" : "in";
+    g.top = face.move === "winningSmash" ? { ...face, smashFrom: game.top.to } : call ? { ...face, call } : bonus === void 0 ? face : { ...face, winPoint: bonus };
+    g.history.push({
+      player: p,
+      move: face.move,
+      from: face.from,
+      zone: face.to,
+      winPoint: bonus,
+      ...call && { call }
+    });
     refill(hand, g.deck);
     g.turn = other(p);
     g.draws = 0;
@@ -533,6 +557,13 @@ function step(game, action) {
           g,
           p,
           "Challenge OUT sur " + shotName(game.top.move, game.top.from, game.top.winPoint).toLowerCase()
+        );
+        break;
+      case "challenge":
+        point(
+          g,
+          call === "out" ? p : other(p),
+          "Challenge sur " + shotName(game.top.move).toLowerCase() + " · " + call.toUpperCase()
         );
         break;
       default:
@@ -649,8 +680,8 @@ function view(row, seat, since) {
 async function handle(db, input, now) {
   var _a;
   const { op, code, since } = input;
-  if (["create", "join"].includes(op) && input.protocol !== 2)
-    fail(409, "Actualisez la page pour accéder au nouveau tirage au sort.");
+  if (["create", "join"].includes(op) && input.protocol !== 3)
+    fail(409, "Actualisez la page pour jouer avec les dernières cartes.");
   const query = (sql, ...args) => db.prepare(sql).bind(...args);
   if (op === "list") {
     const { results } = await query(
@@ -933,9 +964,9 @@ const worker = {
     <meta name="robots" content="noindex, nofollow" />
     <title>BadmintonCard · Atelier</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='-96%20-96%20192%20192'%3e%3crect%20x='-96'%20y='-96'%20width='192'%20height='192'%20fill='%2329184c'%20rx='40'/%3e%3cg%20transform='rotate(42)'%3e%3cpath%20d='M-62-49L-45-49L-24%2019H-33Q-39%2019-42%2014L-72-31Q-80-43-68-47ZM62-49L45-49L24%2019H33Q39%2019%2042%2014L72-31Q80-43%2068-47Z'%20fill='%23ba90ff'/%3e%3cpath%20d='M-43-63L-24-69L-12%2018H-20L-50-50Q-54-60-43-63ZM43-63L24-69L12%2018H20L50-50Q54-60%2043-63ZM-10-78Q-20-78-19-66L-7%2018H7L19-66Q20-78%2010-78ZM-31%2044H31Q30%2074%200%2074Q-29%2074-31%2044Z'%20fill='white'/%3e%3cpath%20d='M-32%2025H32V37H-32Z'%20fill='%23a87cff'/%3e%3c/g%3e%3c/svg%3e" />
-    <script type="module" crossorigin src="./assets/index-Cpxx8QDH.js"><\/script>
+    <script type="module" crossorigin src="./assets/index-DO42rjvR.js"><\/script>
     <link rel="modulepreload" crossorigin href="./assets/three-BhQXMwNY.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-Brf7U0wm.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-DwsCC0K2.css">
   </head>
   <body>
     <div id="root"></div>
