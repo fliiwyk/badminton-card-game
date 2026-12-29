@@ -1,5 +1,5 @@
 import { position } from '../src/game/layout'
-import { canChallenge } from '../src/game/engine'
+import { canChallenge, isRuling } from '../src/game/engine'
 import { flightPace } from './pace.js'
 
 // Relative times in milliseconds, before the common flight pace. The heights are visual cues for the overhead
@@ -35,7 +35,7 @@ function point(zone, side) {
 }
 export function shot(face, receiver, previous) {
   const kind = face.move
-  if (kind === 'calledOut') return { kind, ms: 0, challenged: shot(previous, 1 - receiver) }
+  if (isRuling(kind)) return { kind, ms: 0, challenged: shot(previous, 1 - receiver) }
   if (kind === 'serveOut' && previous) {
     const service = shot(previous, 1 - receiver)
     // Keep the failed serve on the server's side when the replay closes.

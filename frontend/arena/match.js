@@ -7,11 +7,13 @@ import { firstService } from './toss'
 import { ownColor } from './toss-scene'
 import { pace } from './pace'
 import { blockedCall, callBanner } from './call'
-import { moneytimeBanner, setBanner, setResult } from './interval'
+import { inSentence, moneytimeBanner, setBanner, setResult } from './interval'
 import { createKickoff, opensMatch } from './kickoff'
 import { prepareReview, startReview } from './review'
 import { mount } from './skin'
 import { describePoint, revealPoint } from './point'
+import { matchPoints } from './rallies'
+import { pointList, rallyRail } from './replay'
 import { matchClock, matchPointLabel, matchStats, setStats, scoreState, startsMoneytime } from './result'
 import { setTable } from '../gymnase/sets'
 import { difficultyPicker } from '../gymnase/difficulty'
@@ -28,6 +30,7 @@ import { shot } from './strokes'
 import { createCardTable, pairDelay } from '../gymnase/card-motion'
 import {
   canChallenge,
+  isRuling,
   cards,
   computer,
   drawsLeft,
@@ -162,7 +165,7 @@ let game = newGame(5, true),
 let phase = 'waiting',
   hovered = null,
   galleryPage = 0
-let courtCenter, stopDrawBeat
+let courtCenter, trayTop, stopDrawBeat
 let timer = matchClock()
 let opening = null,
   replay = null
@@ -249,6 +252,7 @@ function layout() {
       ? Math.min(290, baseHeight * 0.14)
       : Math.min(176, (baseHeight - floorEnd) * 0.32)
     : 0
+  trayTop = floorEnd + strip
   const centerY = narrow ? floorEnd + strip / 2 + 4 : top + zoom * 248
   const sideScale = Math.min(1.04, sideWidth / 225)
   table.configure({
@@ -259,7 +263,7 @@ function layout() {
     header,
     headerTop: tall ? 190 : 0,
     strip,
-    trayTop: floorEnd + strip,
+    trayTop,
     left: { x: narrow ? 310 : 800 - sideX, y: centerY, angle: 0, scale: narrow ? 1 : sideScale },
     right: {
       x: narrow ? 1143 : 800 + sideX,
@@ -352,11 +356,12 @@ function updateBoard({
   rivalCount = game.hands[1 - seat].length,
   stock = game.deck.length,
   scores = game.scores,
+  sets,
 } = {}) {
   const side = training() || phase === 'point' ? '' : scoreState(scores, game.goal)
   // The reducer may already know the result while the shuttle is flying.
-  const index = setNumber(game) - 1
-  const wins = setWins(phase === 'point' ? game.sets : game.sets.slice(0, index))
+  const index = sets ? sets.length : setNumber(game) - 1
+  const wins = setWins(sets ?? (phase === 'point' ? game.sets : game.sets.slice(0, index)))
   stage.dataset.match = side
   stage.toggleAttribute('data-extra', !training() && Math.min(...scores) >= game.goal - 1)
   $('score').classList.toggle('practice', training())
@@ -437,7 +442,8 @@ function highlight() {
 let hallPreview
 function syncHall() {
   const panelOpen = modal.open && !['card', 'bonus'].includes(modal.dataset.view)
-  const reviewing = phase !== 'moneytime' && ['calledOut', 'serveOut'].includes(game.top.move)
+  const reviewing =
+    !['moneytime', 'replay'].includes(phase) && (isRuling(game.top.move) || game.top.move === 'serveOut')
   const onCourt =
     !inMenu &&
     !training() &&
@@ -461,7 +467,7 @@ function syncMatch() {
     !inMenu &&
     !training() &&
     !document.hidden &&
-    !['opening', 'kickoff', 'point', 'moneytime', 'handoff', 'waiting'].includes(phase) &&
+    !['opening', 'kickoff', 'point', 'moneytime', 'handoff', 'waiting', 'replay'].includes(phase) &&
     (!modal.open || ['card', 'bonus'].includes(modal.dataset.view))
   timer.run(playing)
   // Keep the music continuous as the screen passes between players.
@@ -610,6 +616,29 @@ function startMatch() {
   launch = null
   serve()
 }
+// Rulings and service faults cut to the umpire's replay. Without it, the card
+// and the recap are enough to tell the result.
+function umpire(f, stroke, previousShot, winner, done) {
+  const serviceFault = stroke.kind === 'serveOut'
+  if (reduced || !(serviceFault || isRuling(stroke.kind))) return false
+  if (!serviceFault) court.paint(stroke, 1)
+  message('')
+  const kind = serviceFault ? previousShot.move : stroke.challenged.kind
+  const ruling = f.call && { call: f.call, effect: 'Point pour ' + inSentence(player[winner]) }
+  replay = startReview(stage, nameOf(previousShot), kind, cue, skipReview, stroke.kind, ruling)
+  if (!replay) return false
+  reviewMusic(true)
+  schedule(
+    replay.ms,
+    () => {
+      const pointSignalled = finishReview()
+      if (serviceFault) court.paint(stroke, 1)
+      done(pointSignalled)
+    },
+    replay.render,
+  )
+  return true
+}
 function receive(done = landed, view, previousShot) {
   // The player has already seen who serves when the match starts by hand.
   const lead = phase === 'kickoff' ? pace.launch : pace.serve
@@ -617,30 +646,10 @@ function receive(done = landed, view, previousShot) {
   const f = game.top
   const stroke = shot(f, game.turn, previousShot)
   const draw = (t) => court.paint(stroke, t)
-  const serviceFault = stroke.kind === 'serveOut'
-  const review = serviceFault || stroke.kind === 'calledOut'
-  if (review && !reduced) {
-    if (!serviceFault) draw(1)
-    message('')
-    const kind = serviceFault ? previousShot.move : stroke.challenged.kind
-    replay = startReview(stage, nameOf(previousShot), kind, cue, skipReview, stroke.kind)
-    if (replay) {
-      reviewMusic(true)
-      schedule(
-        replay.ms,
-        () => {
-          const pointSignalled = finishReview()
-          if (serviceFault) draw(1)
-          done(pointSignalled)
-        },
-        replay.render,
-      )
-      return
-    }
-  }
+  if (umpire(f, stroke, previousShot, game.server, done)) return
   const hit = () => {
     if (stroke.start) cue('racket', stroke)
-    else if (!review) cue('click')
+    else if (stroke.kind === 'joker') cue('click')
   }
   if (!stroke.ms || reduced) {
     hit()
@@ -768,7 +777,7 @@ function applyMove(action, next) {
     strike()
     return
   }
-  const replayCard = game.top.move === 'calledOut' || game.top.move === 'serveOut'
+  const replayCard = isRuling(game.top.move) || game.top.move === 'serveOut'
   setPhase('placing', { ...view, top: before.top })
   message('')
   cue('paper')
@@ -838,8 +847,7 @@ function startGame(next, nextMode, index, room, reconnect = false, elapsed = 0, 
   checkpoint()
   if (reconnect) {
     setPhase('waiting', local() ? { handIds: [] } : undefined)
-    if (game.top.move !== 'calledOut') court.show(game.top, game.turn)
-    else court.paint({ kind: 'waiting' }, 1)
+    restCourt()
     if (room?.accepted) return awaitOpponent()
     if (local() && game.phase === 'rally') return handoff()
     if (game.phase === 'rally') return landed()
@@ -848,6 +856,11 @@ function startGame(next, nextMode, index, room, reconnect = false, elapsed = 0, 
   }
   if (training()) return lessonBrief()
   openSet()
+}
+// Without the previous stroke, a ruling has no trajectory to show.
+function restCourt() {
+  if (!isRuling(game.top.move)) court.show(game.top, game.turn)
+  else court.paint({ kind: 'waiting' }, 1)
 }
 function openSet() {
   const serve = () => {
@@ -1039,6 +1052,7 @@ function showPoint(animate = false) {
   if (over) {
     const actions = add('div', '')
     actions.className = 'finalActions'
+    button('Revoir les points', () => pointsPanel(), 'sub', actions)
     if (online()) button('Voir les matchs', () => club.leave(true), 'sub', actions)
     else if (career()) {
       if (!won) button('Mon parcours', road, 'sub', actions)
@@ -1070,6 +1084,83 @@ function showPoint(animate = false) {
     opening = setBanner(stage, result, cue, proceed, reduced)
     schedule(opening.ms, opening.finish, opening.render)
   })
+}
+function pointsPanel(chosen) {
+  const points = matchPoints(game)
+  panel('points', 'Revoir les points')
+  content.append(pointList(points, player, chosen, (index) => watchPoint(points, index)))
+  button('Retour au bilan', () => showPoint(), 'sub')
+  content.querySelectorAll('.points button')[points[chosen]?.rank - 1]?.focus()
+}
+// See a point of the finished match again, stroke by stroke. The board goes back
+// to the score of that moment. The match itself never changes.
+function watchPoint(points, index) {
+  const point = points[index]
+  const board = (top, scores) =>
+    setPhase('replay', { top, handIds: [], rivalCount: 0, stock: 0, scores, sets: point.sets })
+  closePanel(false)
+  const go = (to) => () => {
+    opening.finish(true)
+    watchPoint(points, to)
+  }
+  const rail = rallyRail(stage, point, player, {
+    list: () => opening.finish(),
+    again: go(index),
+    next: points[index + 1] && go(index + 1),
+  })
+  opening = {
+    stays: true,
+    resize: () => {
+      const { d, f } = $('board').getScreenCTM()
+      rail.place(trayTop * d + f)
+    },
+    finish(cancel = false) {
+      cancelAnimationFrame(raf)
+      waiting = null
+      finishReview()
+      rail.remove()
+      stage.inert = false
+      opening = null
+      if (cancel) return
+      setPhase('point')
+      restCourt()
+      pointsPanel(index)
+    },
+  }
+  opening.resize()
+  message('')
+  let i = 0
+  const end = (pointSignalled) => {
+    stage.inert = true
+    board(point.steps.findLast((step) => step.face).face, point.score)
+    if (!pointSignalled) cue(local() || point.winner === 0 ? 'win' : 'lose')
+    rail.end()
+  }
+  const next = () => {
+    const step = point.steps[i]
+    if (!step) return end()
+    rail.mark(i++)
+    if (step.draws) {
+      cue('draw')
+      return schedule(pace.draw, next)
+    }
+    const { face, previous } = step
+    const stroke = shot(face, 1 - step.player, previous)
+    board(face, point.before)
+    if (previous) cue('place', { rate: 1 })
+    else court.paint(stroke, 0)
+    // The previous flight stays in place while the new card is read.
+    schedule(previous ? pace.again : pace.serve, () => {
+      if (umpire(face, stroke, previous, point.winner, end)) return
+      if (stroke.start) cue('racket', stroke)
+      if (stroke.ms && !reduced) return schedule(stroke.ms, next, (t) => court.paint(stroke, t))
+      court.paint(stroke, 1)
+      schedule(pace.still, next)
+    })
+  }
+  const last = point.steps.at(-1).face?.move
+  if (!reduced && (isRuling(last) || last === 'serveOut')) prepareReview(last)
+  next()
 }
 function inspectLast() {
   if (phase === 'placing' || phase === 'drawing') return
@@ -1270,7 +1361,7 @@ function pause() {
 }
 function dismiss() {
   if (['point', 'gift', 'handoff', 'brief', 'result'].includes(modal.dataset.view)) return
-  if (modal.dataset.view === 'formats' && game.phase === 'over') {
+  if (['formats', 'points'].includes(modal.dataset.view) && game.phase === 'over') {
     showPoint()
     return
   }
@@ -1324,7 +1415,7 @@ window.addEventListener('keydown', (e) => {
     return
   }
   if (opening) {
-    if (e.key === 'Escape' || e.key === ' ') {
+    if (e.key === 'Escape' || (e.key === ' ' && !opening.stays)) {
       e.preventDefault()
       cancelAnimationFrame(raf)
       waiting = null

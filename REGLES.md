@@ -44,7 +44,20 @@ Sur les cartes, le **lob** part du mi-court, le **lift** du filet et le **dégag
 
 **Exemple.** Vous jouez un slice avec Point gagnant. Si votre adversaire a déjà Challenge OUT en main, il peut le jouer, marquer le point et servir. Sinon, vous gagnez l’échange et servez. Il ne peut ni renvoyer le slice ni piocher pour chercher un OUT.
 
-**Challenge OUT** est réservé à deux situations. Il annule une combinaison avec Point gagnant ou la carte spéciale Smash gagnant. Le joueur qui le pose marque et prend le service. Un coup ordinaire et un OUT sont incontestables.
+**Challenge OUT** est réservé à deux situations. Il annule une combinaison avec Point gagnant ou la carte spéciale Smash gagnant. Le joueur qui le pose marque et prend le service. Personne ne peut contester un OUT.
+
+## Challenge, IN ou OUT
+
+**Challenge conteste un coup technique ordinaire de l’adversaire.** Posez la carte à la place de votre retour. L’arbitre répond au hasard, une chance sur deux.
+
+| Réponse | Effet |
+| --- | --- |
+| **OUT** | Le volant était dehors. Vous marquez et prenez le service. |
+| **IN** | Le volant était bon. Votre adversaire marque et prend le service. |
+
+La carte part dans tous les cas. Challenge ne se joue ni sur un service, ni sur un Joker, ni sur un coup accompagné de Point gagnant, ni sur la carte Smash gagnant. Comme le Joker, elle compte parmi les réponses possibles. Si c’est la seule carte jouable de votre main, vous la jouez au lieu de piocher.
+
+**Avec les cartes physiques,** lancez le jeton du tirage au sort. Convenez d’une face pour IN et de l’autre pour OUT. Dans l’édition 2024, cette carte est l’un des trois Point gagnant. Le paquet compte désormais deux Point gagnant, deux Challenge OUT et un Challenge.
 
 ## Les autres cartes spéciales
 
@@ -54,7 +67,7 @@ Sur les cartes, le **lob** part du mi-court, le **lift** du filet et le **dégag
 | Faute de service | En réponse à un service adverse, court ou long. Le réceptionneur marque immédiatement. |
 | Smash gagnant | Sur un dégagé, un lob, un lift, une défense ou un service long. Seul un Challenge OUT déjà en main peut annuler le point. |
 
-Le **smash ordinaire** appelle une réponse technique ou un Joker. Le smash accompagné de **Point gagnant** et la carte **Smash gagnant** peuvent tous deux être contestés.
+Le **smash ordinaire** appelle une réponse technique, un Joker ou un Challenge. Le smash accompagné de **Point gagnant** et la carte **Smash gagnant** ne craignent que le Challenge OUT.
 
 ## Pioche et fin d’échange en simple
 
@@ -67,7 +80,7 @@ Le **smash ordinaire** appelle une réponse technique ou un Joker. Le smash acco
 
 **Chaque joueur dispose d’un Let par set.** Il s’applique automatiquement la première fois que le joueur reste bloqué après ses pioches, même sur un volant de set ou de match. Personne ne marque et le même joueur sert de nouveau, du même côté, avec la carte de service suivante. Chacun garde ses cartes, y compris celles qui viennent d’être piochées. Un Let non utilisé ne se reporte pas au set suivant.
 
-Le Let ne protège ni d’un Point gagnant, ni d’un Smash gagnant, ni d’une Faute de service, ni d’un Challenge OUT. Il ne demande aucune carte supplémentaire.
+Le Let ne protège ni d’un Point gagnant, ni d’un Smash gagnant, ni d’une Faute de service, ni d’un Challenge OUT, ni de la réponse à un Challenge. Il ne demande aucune carte supplémentaire.
 
 **Entre deux échanges, chaque joueur garde toutes ses cartes en main.** Si vous terminez avec neuf cartes, vous reprenez avec ces mêmes neuf cartes. Après deux coups d’une carte chacun, il vous en reste sept. Au coup suivant, vous passez à six et piochez une carte pour revenir à sept.
 

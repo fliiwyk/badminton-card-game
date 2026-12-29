@@ -56,7 +56,7 @@ export const allCards: (TechnicalShot | SpecialCard)[] = [
 
   new SpecialCard(46, "special", false, "winPoint"),
   new SpecialCard(47, "special", false, "winPoint"),
-  new SpecialCard(48, "special", false, "winPoint"),
+  new SpecialCard(48, "special", false, "challenge"),
   new SpecialCard(49, "special", false, "calledOut"),
   new SpecialCard(50, "special", false, "calledOut"),
   new SpecialCard(51, "special", false, "joker"),

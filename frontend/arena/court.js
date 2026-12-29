@@ -1,6 +1,7 @@
 import shuttleUrl from './media/shuttle-nacre.glb?url'
 import { createShuttle } from '../gymnase/shuttle'
 import { guide, place, targets } from '../gymnase/flight'
+import { isRuling } from '../src/game/engine'
 import { pose, route, shot } from './strokes'
 import { createComet, createTrace } from './comet'
 import { createFlame } from './flame'
@@ -77,8 +78,8 @@ export function createCourt() {
 
   function paint(stroke, t) {
     displayedFace = null
-    const out = stroke.kind === 'calledOut'
-    const flight = out ? stroke.challenged : (stroke.failedService ?? stroke)
+    const ruled = isRuling(stroke.kind)
+    const flight = ruled ? stroke.challenged : (stroke.failedService ?? stroke)
     const visible = Boolean(flight.start)
     model.style.visibility =
       fallback.style.visibility =
@@ -97,7 +98,7 @@ export function createCourt() {
       return
     }
 
-    const frame = pose(flight, out ? 1 : t)
+    const frame = pose(flight, ruled ? 1 : t)
     const { x, y, altitude, seen, shake } = frame
     const sign = Math.sign(flight.end[0] - flight.start[0])
     if (shake) place(mat, sign * shake, shake * 0.55)

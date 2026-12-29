@@ -110,11 +110,14 @@ const jokerRoutes = ['shortLeft', 'midLeft', 'longLeft', 'shortRight', 'midRight
 export const nameOf = (f) => shotName(f.move, f.from, f.winPoint)
 export const cardName = (id) => [...new Set(cards[id].map(nameOf))].join(' / ')
 function special(move) {
-  const label = { winPoint: 'POINT', winningSmash: 'SMASH', calledOut: 'OUT !', serveOut: 'FAUTE' }[move]
+  const label = { winPoint: 'POINT', winningSmash: 'SMASH', calledOut: 'OUT !', challenge: 'IN / OUT', serveOut: 'FAUTE' }[
+    move
+  ]
   const sub = {
     winPoint: 'GAGNANT',
     winningSmash: 'GAGNANT',
     calledOut: 'CHALLENGE',
+    challenge: 'CHALLENGE',
     serveOut: 'DE SERVICE',
   }[move]
   // The net bends around the cork, unlike the painted line on Challenge OUT.
@@ -126,6 +129,10 @@ function special(move) {
     </g>
     <path d="M-4 0H123" stroke="#f8f6ff" stroke-width="14"/>
   </g><g class="whiteBird" transform="translate(109 114) rotate(77) scale(2.03)"><use href="#birdPrint"/></g>`
+  // The shuttle lies across the line, between the good side and the outside.
+  const disputed = `<path d="M0 0H298V68L0 184Z" fill="#a33a4c"/><circle cx="149" cy="126" r="67" fill="#10232a" fill-opacity=".24"/>
+    <path d="M0 184L298 68" stroke="#fff5da" stroke-width="14"/><circle cx="149" cy="126" r="67" fill="none" stroke="#ffda82" stroke-width="7" stroke-dasharray="26 15"/>
+    <circle cx="136" cy="131" r="13" fill="#182f39"/><g class="whiteBird" transform="translate(163 111) rotate(-118) scale(1.6)"><use href="#birdPrint"/></g>`
   const motif =
     move === 'winPoint'
       ? '<path fill="none" stroke="#f8d182" stroke-width="14" d="M92 57H55Q48 134 133 136M206 57H243Q251 134 165 136"/><path fill="#f3bf52" d="M86 34H212Q210 144 160 148V177H191V192H107V177H139V148Q87 142 86 34Z"/><path d="M104 47H117Q116 111 139 133Q106 119 104 47" fill="#fff1be"/>'
@@ -133,11 +140,15 @@ function special(move) {
         ? '<path d="M18 45L207 119L139 123L177 156Z" fill="#e05236"/><g transform="translate(193 139) rotate(126) scale(2.5)" class="whiteBird"><use href="#birdPrint"/></g>'
         : move === 'serveOut'
           ? net
-          : '<path d="M0 184L298 68" stroke="#fff5da" stroke-width="14"/><circle cx="127" cy="93" r="13" fill="#182f39"/><g class="whiteBird" transform="translate(163 79) rotate(-118) scale(1.86)"><use href="#birdPrint"/></g>'
+          : move === 'challenge'
+            ? disputed
+            : '<path d="M0 184L298 68" stroke="#fff5da" stroke-width="14"/><circle cx="127" cy="93" r="13" fill="#182f39"/><g class="whiteBird" transform="translate(163 79) rotate(-118) scale(1.86)"><use href="#birdPrint"/></g>'
   return (
     '<rect width="298" height="412" rx="4" fill="#41876f"/>' +
     motif +
-    '<g font-family="Barlow" font-weight="900" font-style="italic" text-anchor="middle" transform="rotate(-6 149 274)"><text x="149" y="280" font-size="80" fill="#fff4d8">' +
+    '<g font-family="Barlow" font-weight="900" font-style="italic" text-anchor="middle" transform="rotate(-6 149 274)"><text x="149" y="280" font-size="' +
+    (label.length > 6 ? 68 : 80) +
+    '" fill="#fff4d8">' +
     label +
     '</text><text x="149" y="341" font-size="56" fill="#ffda82">' +
     sub +

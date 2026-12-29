@@ -1,6 +1,7 @@
 import { shotName } from '../src/game/labels'
 import { icon } from './home'
 import { setTable } from '../gymnase/sets'
+import { inSentence } from './interval'
 
 // The public top card remains the scoring stroke even if the rally ends on a draw.
 // OUT, on the other hand, is itself the last card. Its target is in the public log.
@@ -33,6 +34,23 @@ export function describePoint(game, names) {
               ' » en annonçant le volant dehors.'
           : game.pointReason,
       )
+    case 'challenge': {
+      const out = top.call === 'out'
+      const challenger = names[out ? server : 1 - server]
+      return {
+        ids: [top.id],
+        title: 'Challenge · ' + top.call.toUpperCase(),
+        detail:
+          (challenger === 'Vous' ? 'Vous avez' : subject(challenger) + ' a') +
+          ' contesté' +
+          (previousName ? ' « ' + previousName + ' »' : ' le coup') +
+          (out
+            ? '. L’arbitre annonce OUT, le volant était dehors.'
+            : '. L’arbitre annonce IN, le volant était bon et ' +
+              inSentence(names[server]) +
+              (names[server] === 'Vous' ? ' marquez.' : ' marque.')),
+      }
+    }
     case 'serveOut':
       return single('Le volant touche le filet et retombe côté serveur. Le réceptionneur marque le point.')
     case 'winningSmash':
@@ -112,7 +130,7 @@ function finalScore(stats, names, score, cards, info) {
     )
     row('Points gagnants', winners, 'Combinaisons gagnantes non contrées et Smash gagnant')
     row('Smashs décisifs', smashes, 'Smashs ayant remporté l’échange, avec ou sans bonus')
-    row('Challenges OUT', outs, 'Challenges OUT réussis')
+    row('Challenges réussis', outs, 'Challenge OUT, et Challenge quand l’arbitre annonce OUT')
     row('Fautes de service', faults, 'Fautes commises au service')
     record.innerHTML = `Plus long échange · <b>${longest} coup${longest > 1 ? 's' : ''}</b>`
   }

@@ -107,7 +107,7 @@ test('La traînée dorée suit chaque coup avec Point gagnant et disparaît au c
       .flat()
       .filter((f) => f.from && f.id > 4)) {
       const simple = shot(face, side)
-      const combo = shot({ ...face, winPoint: 48 }, side)
+      const combo = shot({ ...face, winPoint: 47 }, side)
       assert.equal(goldPose(simple, pose(simple, 0.3)), null)
       assert.equal(goldPose(combo, pose(combo, 0)), null)
       assert.equal(goldPose(combo, pose(combo, combo.time / combo.ms)), null)

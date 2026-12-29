@@ -28,7 +28,7 @@ const b = memoryRooms()
 async function post(rooms, op, args = {}) {
   const request = new Request('https://atelier.invalid/api/duel', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ protocol: 2, op, ...args }),
+    body: JSON.stringify({ protocol: 3, op, ...args }),
   })
   const response = await worker.fetch(request, { DB: rooms.binding })
   const data = await response.json()

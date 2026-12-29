@@ -1,5 +1,5 @@
 import { type CSSProperties } from 'react'
-import { cards, type Face, type Zone } from './game/engine'
+import { cards, isRuling, type Face, type Zone } from './game/engine'
 import { label, shotName } from './game/labels'
 import { onCard, routeColor } from './game/layout'
 import logo from './assets/badmintoncard.svg'
@@ -109,7 +109,7 @@ function Diagram({ face, highlight }: { face: Face; highlight?: boolean }) {
 }
 function Special({ face }: { face: Face }) {
   const { move } = face
-  const out = move === 'calledOut' || move === 'serveOut'
+  const out = move === 'calledOut' || move === 'challenge' || move === 'serveOut'
   if (move === 'joker') return <Diagram face={face} />
   return (
     <div className={'specialArt ' + move}>
@@ -120,7 +120,7 @@ function Special({ face }: { face: Face }) {
         src={move === 'winPoint' ? cup : move === 'winningSmash' ? smash : bird}
         draggable={false}
       />
-      <strong>{move === 'calledOut' ? 'OUT !' : label[move]}</strong>
+      <strong>{move === 'calledOut' ? 'OUT !' : move === 'challenge' ? 'IN / OUT' : label[move]}</strong>
       <i>✦</i>
       <i>✦</i>
     </div>
@@ -145,7 +145,7 @@ export function Card({ face, highlight = false }: { face: Face; highlight?: bool
         <div className="cardTitle">
           {special ? (
             <span>
-              {face.move === 'calledOut' ? 'Challenge' : face.move === 'joker' ? 'Joker' : 'Spéciale'}
+              {isRuling(face.move) ? 'Challenge' : face.move === 'joker' ? 'Joker' : 'Spéciale'}
             </span>
           ) : (
             <span

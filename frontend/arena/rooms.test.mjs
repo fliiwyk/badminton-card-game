@@ -2,7 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { memoryRooms } from '../atelier/memory.mjs'
 import { roomApi } from './online/rooms.js'
-import { computer } from '../src/game/engine'
+import { matchPoints } from './rallies.js'
+import { cards, computer, play } from '../src/game/engine'
 
 function fixture(t) {
   const { db, binding } = memoryRooms()
@@ -11,7 +12,7 @@ function fixture(t) {
     const req = new Request('https://example.test/api/duel', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ op, protocol: 2, ...input }),
+      body: JSON.stringify({ op, protocol: 3, ...input }),
     })
     const response = await roomApi(req, binding)
     const result = await response.json()
@@ -48,7 +49,7 @@ test('Un salon privé reste invisible et les invitations ne donnent aucun accès
 
 test('Un seul invité obtient la dernière place, puis le match public apparaît complet', async (t) => {
   const { post, host, guest } = fixture(t)
-  await post('create', { ...host, protocol: 1 }, 409)
+  await post('create', { ...host, protocol: 2 }, 409)
   for (const goal of [7, 21]) await post('create', { ...host, goal }, 400)
   await post('create', { ...host, name: '<test>' }, 400)
   const { code } = await post('create', host)
@@ -117,6 +118,14 @@ test('Les deux écrans voient chaque action une seule fois du toss au dernier se
       assert.ok(!b.hands[0].some((id) => a.hands[0].includes(id)))
     }
     assert.ok(views[1].game.sets.length >= 2)
+    // Both players can see the same points again, each from their own side.
+    const [mine, theirs] = views.map((v) => matchPoints(v.game))
+    assert.equal(mine.length, theirs.length)
+    for (const [i, point] of mine.entries()) {
+      assert.deepEqual(point.score, theirs[i].score.slice().reverse())
+      assert.deepEqual(point.steps.map((s) => s.face?.id), theirs[i].steps.map((s) => s.face?.id))
+      assert.ok(point.steps.every((s, n) => s.player === 1 - theirs[i].steps[n].player))
+    }
     assert.equal(views[0].rematch, 'available')
     const again = (side) => post('rematch', { ...seats[side], since: revision })
     if (goal === 5) {
@@ -144,6 +153,35 @@ test('Les deux écrans voient chaque action une seule fois du toss au dernier se
     }
     assert.deepEqual((await post('list')).matches, [])
   }
+})
+
+test('En ligne, le serveur tire la réponse du Challenge une fois et les deux écrans la partagent', async (t) => {
+  const { post, host, guest, db } = fixture(t)
+  const { code } = await post('create', host)
+  await post('join', { code, ...guest })
+  const { picker } = JSON.parse(db.prepare('SELECT data FROM matches').get().data)
+  await post('choose', { code, ...(picker ? guest : host), choice: 0 })
+  const row = JSON.parse(db.prepare('SELECT data FROM matches').get().data)
+  // Put an ordinary lift in front of the player who holds Challenge.
+  const side = row.game.turn
+  const pack = [...row.game.hands.flat(), ...row.game.deck].filter((id) => id !== 48 && id !== 33)
+  row.game.hands[side] = [48, ...pack.splice(0, 6)]
+  row.game.hands[1 - side] = pack.splice(0, 7)
+  row.game.deck = pack
+  row.game.pile = [33]
+  row.game.top = cards[33][0]
+  db.prepare('UPDATE matches SET data=?').run(JSON.stringify(row))
+  const [me, you] = side ? [guest, host] : [host, guest]
+  const sent = { code, ...me, since: 1, action: { ...play(cards[48][0]), call: 'out' } }
+  const mine = await post('move', sent)
+  const theirs = await post('watch', { code, ...you, since: 1 })
+  const { call } = mine.game.top
+  assert.ok(['in', 'out'].includes(call))
+  assert.equal(theirs.game.top.call, call)
+  assert.deepEqual(mine.game.scores, call === 'out' ? [1, 0] : [0, 1])
+  assert.deepEqual(theirs.game.scores, [...mine.game.scores].reverse())
+  // Sending the same move again cannot buy a second answer.
+  for (let i = 0; i < 8; i++) assert.equal((await post('move', sent)).game.top.call, call)
 })
 
 test('Le tirage attend deux joueurs, une seule personne choisit et le lancer est unique', async (t) => {

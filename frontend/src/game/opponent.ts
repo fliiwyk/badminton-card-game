@@ -81,11 +81,23 @@ export function createOpponent(cards: Record<number, Face[]>, legal: (top: Face,
         }
         continue
       }
+      // One chance in two, whatever the hands. Prefer any better prospect.
+      if (face.move === 'challenge') {
+        const value = 0.5 - reserve
+        if (value > best) {
+          best = value
+          choice = { face }
+        }
+        continue
+      }
       const returns = replies.get(face)!.filter((f) => unseen.has(f.id))
       const hits = new Set(returns.map((f) => f.id)).size
       const noReturn = blocked(unseen.size, hits, turn.opposingCount + Math.min(3, unknownStock))
       // Look one stroke ahead, removing the physical card just used (both faces).
-      const covered = returns.filter((f) => replies.get(f)!.some((r) => r.id !== face.id && hand.has(r.id)))
+      // A Challenge only covers half of them, so it does not count as a reply.
+      const covered = returns.filter((f) =>
+        replies.get(f)!.some((r) => r.id !== face.id && r.move !== 'challenge' && hand.has(r.id)),
+      )
       const followUp = covered.length / Math.max(1, returns.length)
       const value =
         noReturn + (1 - noReturn) * (0.18 + 0.48 * followUp) - (face.move === 'joker' ? reserve : 0)
@@ -114,6 +126,8 @@ export function createOpponent(cards: Record<number, Face[]>, legal: (top: Face,
     const smash = turn.moves.find((f) => f.move === 'winningSmash')
     if (smash) return { face: smash }
     const regular = turn.moves.filter((f) => f.from)
-    return regular.length ? { face: pick(regular), bonus: turn.bonus } : { face: turn.moves[0] }
+    if (regular.length) return { face: pick(regular), bonus: turn.bonus }
+    // The Joker keeps the rally going. Challenge stakes the point on one answer.
+    return { face: turn.moves.find((f) => f.move !== 'challenge') ?? turn.moves[0] }
   }
 }

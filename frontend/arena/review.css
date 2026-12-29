@@ -84,6 +84,18 @@
     800 4.4em/0.98 Barlow,
     sans-serif;
 }
+.decision span {
+  display: block;
+  padding-top: 0.34em;
+  font:
+    700 1.5em/1 Barlow,
+    sans-serif;
+  letter-spacing: 0.02em;
+}
+#review[data-call='in'] .decision {
+  background: #1f45ad;
+  border-color: #132b70;
+}
 #review[data-move='serveOut'] .decision {
   bottom: 6%;
   white-space: nowrap;

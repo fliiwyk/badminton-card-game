@@ -4,6 +4,7 @@ export const pace = {
   launch: 420, // the first service answers the « Jouer » button without delay
   think: 1250, // the computer waits before answering
   draw: 800, // between two emergency draws by the computer
+  again: 900, // each card stays readable when a point is seen again
   place: 620, // an opposing card travels to the table
   read: 700, // the opposing card stays readable before the shuttle leaves
   still: 900, // the computer waits when animations are reduced

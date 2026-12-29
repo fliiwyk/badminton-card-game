@@ -35,12 +35,16 @@ export function prepareReview(move) {
   return plans.get(take)
 }
 
-export function startReview(stage, name, kind, cue, skip, move) {
+// A Challenge has a ruling, IN or OUT, with the player who wins the point.
+// Its answer holds longer than the replay, as nobody knew it before.
+const reading = 1.3
+export function startReview(stage, name, kind, cue, skip, move, ruling) {
   const shot = prepareReview(move)
   if (!shot) return null
   const service = move === 'serveOut'
   const { renderer, camera, scene, at, duration } = shot
   const { impact, verdict } = service ? net : line
+  const total = duration + (ruling ? reading : 0)
   const screen = document.createElement('div')
   screen.id = 'review'
   screen.dataset.move = move
@@ -59,7 +63,14 @@ export function startReview(stage, name, kind, cue, skip, move) {
     screen.querySelector('.replayFlag b').lastChild.textContent = 'Ralenti'
     screen.querySelector('.decision b').textContent = 'Faute de service'
   }
-  screen.querySelector('span').textContent = name
+  if (ruling) {
+    screen.dataset.call = ruling.call
+    screen.querySelector('.decision b').textContent = ruling.call
+    const effect = document.createElement('span')
+    effect.textContent = ruling.effect
+    screen.querySelector('.decision').append(effect)
+  }
+  screen.querySelector('.replayFlag span').textContent = name
   screen.prepend(renderer.domElement)
   screen.onclick = skip
   const lost = () => {
@@ -106,11 +117,11 @@ export function startReview(stage, name, kind, cue, skip, move) {
       const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(2304000 / (width * height)))
       renderer.setSize(Math.round(width * ratio), Math.round(height * ratio), false)
     }
-    const t = progress * duration
-    at(t, kind)
+    const t = progress * total
+    at(Math.min(t, duration), kind, ruling?.call === 'in')
     renderer.render(scene, camera)
     const start = 110 * (1 - ease(t, 0, 0.165)),
-      end = 110 * (1 - ease(t, duration - 0.18, duration))
+      end = 110 * (1 - ease(t, total - 0.18, total))
     screen.style.clipPath = `polygon(${start - 10}% 100%, ${start}% 0, ${end}% 0, ${end - 10}% 100%)`
     const reveal = ease(t, verdict, verdict + line.revealTime)
     decision.style.opacity = reveal
@@ -134,7 +145,11 @@ export function startReview(stage, name, kind, cue, skip, move) {
     if (!announced && t >= verdict) {
       announced = true
       if (!service) silence()
-      screen.setAttribute('aria-label', service ? 'Faute de service' : 'Volant dehors')
+      const answer = ruling?.call === 'in' ? 'Volant bon' : 'Volant dehors'
+      screen.setAttribute(
+        'aria-label',
+        service ? 'Faute de service' : ruling ? answer + '. ' + ruling.effect : answer,
+      )
     }
   }
   function finish() {
@@ -147,5 +162,5 @@ export function startReview(stage, name, kind, cue, skip, move) {
     return faultSignalled
   }
   render(0)
-  return { ms: duration * 1000, render, silence, finish }
+  return { ms: total * 1000, render, silence, finish }
 }

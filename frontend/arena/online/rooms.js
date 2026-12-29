@@ -128,8 +128,8 @@ function view(row, seat, since) {
 
 async function handle(db, input, now) {
   const { op, code, since } = input
-  if (['create', 'join'].includes(op) && input.protocol !== 2)
-    fail(409, 'Actualisez la page pour accéder au nouveau tirage au sort.')
+  if (['create', 'join'].includes(op) && input.protocol !== 3)
+    fail(409, 'Actualisez la page pour jouer avec les dernières cartes.')
   const query = (sql, ...args) => db.prepare(sql).bind(...args)
   if (op === 'list') {
     const { results } = await query(

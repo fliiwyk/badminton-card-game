@@ -19,6 +19,7 @@ export const label = {
   winningSmash: 'Smash gagnant',
   winPoint: 'Point gagnant',
   calledOut: 'Challenge OUT',
+  challenge: 'Challenge',
   joker: 'Joker',
 } satisfies Record<Move, string>
 export const effects: Record<Special, string> = {
@@ -26,6 +27,8 @@ export const effects: Record<Special, string> = {
     'Gardez cette carte pour plus tard ou ajoutez-la à votre coup technique. Vous marquez, sauf si l’adversaire joue Challenge OUT.',
   calledOut:
     'Contrez un coup accompagné de Point gagnant ou la carte Smash gagnant. Vous devez déjà avoir OUT en main. Vous marquez et prenez le service.',
+  challenge:
+    'Contestez un coup technique ordinaire. L’arbitre répond au hasard, une chance sur deux. OUT, vous marquez. IN, votre adversaire marque.',
   winningSmash:
     'Sur un dégagé, un lob, un lift, une défense ou un service long, vous marquez sauf si l’adversaire joue Challenge OUT.',
   serveOut: 'Le service adverse finit dans le filet. Vous marquez le point et prenez le service.',

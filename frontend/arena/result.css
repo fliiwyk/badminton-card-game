@@ -649,14 +649,14 @@ body:not(.still) #stage[data-phase='kickoff'] #kickoff::after {
     font-size: min(1.3vw, 1.2dvh);
   }
 }
-#modal[data-final] .statPeriod {
+#modal:is([data-final], [data-view='points']) .statPeriod {
   display: flex;
   gap: 4px;
   background: #09051366;
   padding: 3px;
   border-radius: 12px;
 }
-#modal[data-final] #content .statPeriod button {
+#modal:is([data-final], [data-view='points']) #content .statPeriod button {
   flex: 1;
   margin: 0;
   border: 0;
@@ -667,7 +667,7 @@ body:not(.still) #stage[data-phase='kickoff'] #kickoff::after {
   color: var(--dim);
   font-size: clamp(14px, 1.9dvh, 17px);
 }
-#modal[data-final] #content .statPeriod button[aria-pressed='true'] {
+#modal:is([data-final], [data-view='points']) #content .statPeriod button[aria-pressed='true'] {
   color: white;
   background: var(--accent, #7345c4);
 }
@@ -683,8 +683,8 @@ body:not(.still) #stage[data-phase='kickoff'] #kickoff::after {
 #modal[data-final] #content {
   gap: clamp(5px, 0.9dvh, 12px);
 }
-#modal[data-final] .finalActions:has(> :only-child) {
-  grid-template-columns: 1fr;
+#modal[data-final] .finalActions:has(> :nth-child(3)) {
+  grid-template-columns: 1fr 1fr 1fr;
 }
 /* On a phone the decisive cards and their explanation share the same row.
    Leave the final action and the invitation to play again within reach. */

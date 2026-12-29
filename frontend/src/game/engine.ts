@@ -11,7 +11,9 @@ const caps: Record<number, number> = { 5: 10, 8: 15, 15: 21 }
 export const setCap = (goal: number) => caps[goal] ?? 21
 // Rallies each player may have replayed in a set when no draw gives a return.
 export const letsPerSet = 1
-export type Special = 'winPoint' | 'calledOut' | 'joker' | 'serveOut' | 'winningSmash'
+export type Special = 'winPoint' | 'calledOut' | 'challenge' | 'joker' | 'serveOut' | 'winningSmash'
+// The umpire's answer to a Challenge. OUT rewards the challenger, IN the hitter.
+export type Call = 'in' | 'out'
 export type Move = Shot | Special
 export const zones = {
   shortLeft: 'Filet gauche',
@@ -24,7 +26,7 @@ export const zones = {
 export type Zone = keyof typeof zones
 export type Face = { id: number; move: Move; from?: Zone; to?: Zone }
 // A winner is one shot with an optional second physical card, never two turns.
-type PlayedFace = Face & { winPoint?: number; smashFrom?: Zone }
+type PlayedFace = Face & { winPoint?: number; smashFrom?: Zone; call?: Call }
 export type Action =
   | { type: 'play'; card: number; face: number; winPoint?: number }
   | { type: 'draw' | 'next' }
@@ -37,6 +39,7 @@ export type Entry = {
   set?: number
   played?: number[]
   winPoint?: number
+  call?: Call
 }
 export interface Game {
   hands: [number[], number[]]
@@ -81,6 +84,8 @@ function shuffle<T>(input: T[]): T[] {
 export const other = (side: Side): Side => (side === 0 ? 1 : 0)
 const isService = (face: Face) => face.move === 'short_serv' || face.move === 'long_serv'
 export const canChallenge = (face: PlayedFace) => face.winPoint !== undefined || face.move === 'winningSmash'
+// Both cards stop the rally and send the previous shot to the video umpire.
+export const isRuling = (move: Entry['move']) => move === 'calledOut' || move === 'challenge'
 export function legal(top: PlayedFace, face: Face) {
   if (isService(face) || face.move === 'winPoint') return false
   if (canChallenge(top)) return face.move === 'calledOut'
@@ -91,6 +96,8 @@ export function legal(top: PlayedFace, face: Face) {
       return isService(top)
     case 'calledOut':
       return false
+    case 'challenge':
+      return !isService(top)
     case 'joker':
       return true
     case 'winningSmash':
@@ -218,7 +225,7 @@ function refill(hand: number[], deck: number[]) {
 
 // The reducer returns the same object on an invalid command. No card in the
 // shared catalogue ever holds turn-specific state.
-export function step(game: Game, action: Action): Game {
+export function step(game: Game, action: Action, random = Math.random): Game {
   if (action.type === 'next' && game.phase === 'set') {
     const next = newGame(game.goal, false, game.server)
     return { ...next, sets: game.sets, history: [...game.history, ...next.history] }
@@ -265,13 +272,24 @@ export function step(game: Game, action: Action): Game {
       hand.splice(hand.indexOf(bonus), 1)
       g.pile.push(bonus)
     }
+    // Drawn here only, so that both online players receive the same answer.
+    const call = face.move !== 'challenge' ? undefined : random() < 0.5 ? 'out' : 'in'
     g.top =
       face.move === 'winningSmash'
         ? { ...face, smashFrom: game.top.to }
-        : bonus === undefined
-          ? face
-          : { ...face, winPoint: bonus }
-    g.history.push({ player: p, move: face.move, from: face.from, zone: face.to, winPoint: bonus })
+        : call
+          ? { ...face, call }
+          : bonus === undefined
+            ? face
+            : { ...face, winPoint: bonus }
+    g.history.push({
+      player: p,
+      move: face.move,
+      from: face.from,
+      zone: face.to,
+      winPoint: bonus,
+      ...(call && { call }),
+    })
     refill(hand, g.deck)
     g.turn = other(p)
     g.draws = 0
@@ -284,6 +302,13 @@ export function step(game: Game, action: Action): Game {
           g,
           p,
           'Challenge OUT sur ' + shotName(game.top.move, game.top.from, game.top.winPoint).toLowerCase(),
+        )
+        break
+      case 'challenge':
+        point(
+          g,
+          call === 'out' ? p : other(p),
+          'Challenge sur ' + shotName(game.top.move).toLowerCase() + ' · ' + call!.toUpperCase(),
         )
         break
       default:

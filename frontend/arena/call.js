@@ -1,10 +1,10 @@
-import { canChallenge } from '../src/game/engine'
+import { canChallenge, isRuling } from '../src/game/engine'
 import { ease, inSentence } from './interval'
 import { impact } from './service-scene.js'
 
 // A player left without a return spends the Let of the set. Once it is used,
 // the same situation is a return fault and the point goes to the opponent.
-// Faults on serve, Challenge OUT and winning strokes have their own endings.
+// Faults on serve, video rulings and winning strokes have their own endings.
 export function blockedCall(game, names) {
   const { phase, top, turn, server } = game
   if (phase === 'let')
@@ -17,7 +17,7 @@ export function blockedCall(game, names) {
       effect: 'Point à rejouer',
     }
   if (!['point', 'set', 'over'].includes(phase)) return null
-  if (canChallenge(top) || top.move === 'calledOut' || top.move === 'serveOut') return null
+  if (canChallenge(top) || isRuling(top.move) || top.move === 'serveOut') return null
   return {
     kind: 'fault',
     side: 1 - server,

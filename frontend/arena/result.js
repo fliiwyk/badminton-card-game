@@ -1,4 +1,4 @@
-import { hasWon, setCap } from '../src/game/engine'
+import { hasWon, isRuling, setCap } from '../src/game/engine'
 
 // The scoreboard can lag behind the engine while a card is in the air.
 // Always use the scores actually being shown, including in extra points.
@@ -62,7 +62,8 @@ export function matchStats(history) {
     if (move === 'draw') continue
     if (move === 'point') {
       if (last?.player === player) {
-        if (last.move === 'calledOut') outs[player]++
+        // An IN gives the point to the other player, so only a won ruling counts.
+        if (isRuling(last.move)) outs[player]++
         if (last.move === 'winningSmash' || last.move === 'smash') smashes[player]++
         // The receiving player plays Faute de service against the server.
         if (last.move === 'serveOut') faults[1 - player]++

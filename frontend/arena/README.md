@@ -76,7 +76,7 @@ La distribution d’ouverture dure 1,96 seconde. Entre les sets, le jeu affiche 
 
 Le bouton Collection ouvre le Smash de la page 14. Les flèches permettent ensuite de parcourir les 53 cartes. Pendant un échange, cliquer sur le dernier coup donne accès aux réponses possibles et à l’historique.
 
-Après un point, la dernière carte jouée s’agrandit à côté du score. Les deux cartes d’une combinaison restent visibles ensemble. Pour un Challenge OUT, le texte précise quel coup a été contesté. Dans un même set, choisissez « Échange suivant » pour reprendre le jeu. Pour rejoindre le menu en cours de match, ouvrez la pause au moment de choisir une carte. En fin de match, vous pouvez rejouer, changer de format ou quitter. L’option « Réduire les animations » affiche directement ce résultat.
+Après un point, la dernière carte jouée s’agrandit à côté du score. Les deux cartes d’une combinaison restent visibles ensemble. Pour un Challenge OUT ou un Challenge, le texte précise quel coup a été contesté et la réponse de l’arbitre. Dans un même set, choisissez « Échange suivant » pour reprendre le jeu. Pour rejoindre le menu en cours de match, ouvrez la pause au moment de choisir une carte. En fin de match, vous pouvez rejouer, revoir les points, changer de format ou quitter. L’option « Réduire les animations » affiche directement ce résultat.
 
 ## Niveau de l’ordinateur
 
@@ -84,7 +84,7 @@ En solo, choisissez le niveau avant de lancer un format. Le choix est enregistr�
 
 - **Débutant** renvoie une fois sur deux le coup ordinaire qui laisse le plus de réponses. Sinon, il choisit au hasard parmi les coups autorisés. Il utilise Point gagnant une fois sur dix.
 - **Intermédiaire** est le niveau par défaut. Il privilégie les coups gagnants et les combinaisons. Il garde son Joker pour un retour difficile.
-- **Expert** mémorise les cartes jouées depuis le début du set. Il estime les retours possibles, anticipe sa prochaine réponse et accepte de dépenser plus facilement une carte spéciale sur un volant de set ou de match.
+- **Expert** mémorise les cartes jouées depuis le début du set. Il estime les retours possibles, anticipe sa prochaine réponse et accepte de dépenser plus facilement une carte spéciale sur un volant de set ou de match. Il tente Challenge quand ses autres coups lui laissent moins de chances.
 
 Les trois niveaux suivent les mêmes règles. L’ordinateur connaît sa main, la taille de la vôtre, le nombre de cartes dans la pioche et les coups publics. Les cartes qui viennent de retourner sous la pioche sont connues en groupe. Leur ordre reste caché. La mémoire repart de zéro à chaque set.
 
@@ -99,8 +99,10 @@ L’écran de fin d’échange annonce **Volant de set** ou **Volant de match** 
 Le bilan conserve les cartes décisives et compare les deux joueurs. Chaque segment sous le score représente un point dans l’ordre du match, dans la couleur du joueur. Survolez un segment pour retrouver le score à cet instant. Sélectionnez Match ou un set pour comparer les statistiques et isoler les points de la période. Les smashs décisifs comprennent les smashs non retournés, même sans carte bonus. Les fautes de service sont comptées du côté du serveur.
 
 - Les coups comprennent les services, les frappes techniques et le Smash gagnant. Le plus long échange se mesure en coups. Les pioches, le Joker et les décisions d’arbitrage ne sont pas des frappes. Les coups d’un échange rejoué après un Let sont comptés, sans ajouter de segment à la bande des points.
-- Une combinaison avec Point gagnant compte pour un seul coup. Le bilan crédite un point gagnant si la combinaison ou le Smash gagnant aboutissent. Un Challenge OUT réussi crédite uniquement le joueur qui a contesté le coup.
+- Une combinaison avec Point gagnant compte pour un seul coup. Le bilan crédite un point gagnant si la combinaison ou le Smash gagnant aboutissent. Un Challenge OUT, ou un Challenge dont la réponse est OUT, crédite uniquement le joueur qui a contesté le coup. Une réponse IN donne le point sans créditer de coup gagnant.
 - Le chrono cumule les échanges du service au résultat, choix des cartes inclus. Il s’arrête pendant les pauses, les consultations hors du choix de carte, le passage de main en duel, les intervalles entre points et lorsque l’onglet est masqué.
+
+**Revoir les points** ouvre la liste des points du match, set par set, avec le score, le coup décisif et le nombre de coups. Choisissez un point pour revoir l’échange sur le terrain, avec ses cartes, ses trajectoires et ses ralentis. La liste des coups remplace la main et suit l’échange, dans la couleur de chaque joueur. « Point suivant » enchaîne, « Revoir » recommence et Échap ramène à la liste. Les échanges rejoués après un Let n’y figurent pas. Le match n’est pas conservé après le retour au menu ou une revanche.
 
 **Revanche** relance le même mode et le même format avec une nouvelle distribution, un score vierge et le chrono à zéro.
 
@@ -118,7 +120,7 @@ Dans un même set, chaque joueur conserve toutes ses cartes d’un échange à l
 
 Chaque joueur dispose d’un **Let** par set. Au premier blocage après les pioches, l’échange est rejoué sans point et le même joueur sert de nouveau. Le bouton de la dernière pioche indique « Dernier essai avant Let » tant qu’il est disponible. Hors du choix d’une pioche de secours, cliquer sur la pioche affiche les Let restants. L’historique garde la trace des échanges rejoués. Dès que la dernière pioche se révèle injouable, « Let, point à rejouer » (« Gêne extérieure ») s’affiche pendant 3,6 secondes. Si le Let du set est déjà utilisé, l’animation **Faute** (« Mauvais retour ») dure 4,4 secondes et le point va à l’adversaire. Espace ou Échap permet de passer ces annonces. Elles restent fixes pendant la même durée si les animations sont réduites. Leur texte se règle dans `call.js`, leur temps de lecture avec `reading`. Une partie enregistrée avant cette règle reprend avec un Let par joueur.
 
-Le lob permet de renvoyer un service court depuis le bon mi-court. Après un Joker, le joueur choisit un coup technique depuis le mi-court gauche ou droit. Seuls Point gagnant et Smash gagnant ouvrent la possibilité de jouer un Challenge OUT déjà en main. Voir les [règles détaillées](../../REGLES.md).
+Le lob permet de renvoyer un service court depuis le bon mi-court. Après un Joker, le joueur choisit un coup technique depuis le mi-court gauche ou droit. Seuls Point gagnant et Smash gagnant ouvrent la possibilité de jouer un Challenge OUT déjà en main. Challenge répond à tous les autres coups techniques, jamais à un service. Voir les [règles détaillées](../../REGLES.md).
 
 La troisième pioche de secours marque un temps d’arrêt au-dessus du terrain. Après un battement de cœur, votre carte se retourne en 0,90 s et reste visible de face pendant 0,32 s avant de rejoindre la main. La séquence dure 2,16 s au total. Celle de l’ordinateur reste face cachée. Le score reste inchangé à l’écran jusqu’à la fin de la pioche. Les deux premières pioches et les cartes de remplacement gardent leur rythme habituel. Le mode « Réduire les animations » supprime cette attente.
 
@@ -151,6 +153,8 @@ La boucle instrumentale **Courtside Cards** démarre à la première interaction
 La carte se pose avant le départ du volant. Pour lire un dégagé ou un lift, suivez l’écart entre le volant et son ombre. L’amorti ralentit à l’approche du filet, le mi-court reste tendu et le slice dessine la courbe annoncée au survol. Seul un smash fait brièvement vibrer la surface de jeu. « Réduire les animations » affiche directement la position finale.
 
 Pour essayer le ralenti, ouvrir **Entraînement → Le contre** et jouer **Challenge OUT**. La carte se pose à gauche du terrain en 0,60 s. Elle reste visible 1,05 s avant le ralenti de 4,65 s. Cinq battements de cœur accompagnent la descente depuis un mètre de haut. Ils cessent environ 0,2 s avant le contact à 3,12 s. L’empreinte noire apparaît au contact du bouchon avec le sol. Le rebond et le verdict OUT à 3,68 s restent silencieux.
+
+**Challenge** reprend ce ralenti sans dévoiler la réponse. Elle est tirée dans le moteur au moment où la carte est jouée. En ligne, le serveur la tire une seule fois et les deux écrans reçoivent la même. Le volant tombe sur la ligne pour IN, à côté pour OUT. Le bandeau bleu ou rouge indique aussi qui marque et reste affiché 1,3 s de plus. Avec « Réduire les animations », la réponse se lit directement dans le récapitulatif.
 
 Sur un service court ou long, la carte **Faute de service** se pose à gauche en 0,60 s et y reste 0,77 s avant le ralenti de 3,78 s. Le filet se creuse au contact à 1,06 s, puis se détend. Le volant retombe côté serveur. Le verdict apparaît à 2,86 s. Le point revient au réceptionneur.
 

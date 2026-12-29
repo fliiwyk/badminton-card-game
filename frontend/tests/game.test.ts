@@ -173,7 +173,7 @@ test('Let · le serveur bloqué utilise le sien, garde le service et la pioche v
   g.server = 0
   g.turn = 1
   g.hands = [
-    [46, 47, 48],
+    [46, 47, 49],
     [5, 7, 8],
   ]
   g.deck = []
@@ -525,6 +525,8 @@ test('Point gagnant ne peut être joué seul, ni avec un coup interdit, une spé
   assert.equal(step(g, play(cards[52][0], 46)), g)
   assert.equal(step(g, play(cards[53][0], 46)), g)
   assert.equal(step(g, play(cards[5][1], 48)), g)
+  const without = { ...g, hands: [g.hands[0].filter((id) => id !== 47), g.hands[1]] as typeof g.hands }
+  assert.equal(step(without, play(cards[5][1], 47)), without)
   assert.equal(step(g, play(cards[5][1], 5)), g)
   assert.equal(step(g, play(cards[5][1], 51)), g)
   g.top = cards[5][1]
@@ -593,7 +595,7 @@ test('les pages imprimées présentent chaque carte une fois, dans le bon ordre'
       [7, 'winPoint'],
       [15, 'calledOut'],
       [20, 'winPoint'],
-      [43, 'winPoint'],
+      [43, 'challenge'],
       [44, 'calledOut'],
       [45, 'serveOut'],
       [46, 'winningSmash'],

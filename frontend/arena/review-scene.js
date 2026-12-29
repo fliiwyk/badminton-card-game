@@ -10,11 +10,13 @@ export const beats = [0.12, 0.84, 1.49, 2.06, 2.56]
 export const revealTime = 0.14
 export const radius = 0.013
 export const landing = 0.017
+// A shuttle that touches the 40 mm stripe is in. Its whole mark is on the paint.
+export const goodLanding = -0.013
 
 // A macro reconstruction of the card decision, not a second scoring system.
 // Centre of the hemisphere, in metres. After the first touch the cork rebounds
 // and the skirt pitches forward. Shorter shots descend more vertically.
-export function motion(t, kind) {
+export function motion(t, kind, spot = landing) {
   // Start a metre above the mat. Ease into the slowest part of the
   // replay in the last few centimetres, then follow the short rebound.
   // Stretch the approach, keeping the original metre of travel and rebound.
@@ -30,7 +32,7 @@ export function motion(t, kind) {
   const hop = phase * (0.45 + 0.55 * phase)
   const roll = ease(a, 0.63, 0.95)
   const second = Math.sin(roll * Math.PI)
-  const x = landing - vx * before + 0.083 * (hop * (1.16 - 0.16 * hop)) + 0.023 * roll
+  const x = spot - vx * before + 0.083 * (hop * (1.16 - 0.16 * hop)) + 0.023 * roll
   const y = radius + vy * before + 0.073 * hop * (1 - hop) + 0.0022 * second
   const z = -0.024 * before - 0.017 * hop - 0.004 * roll
   const incline = Math.atan2(speed * (1 + 0.64 * before), 0.157 + 0.058 * before)
@@ -61,8 +63,12 @@ export function replayStage(stands, service = false) {
 export function build(stands) {
   const { scene, camera, bird, mat, skirt } = replayStage(stands)
   const aim = new T.Vector3()
-  function at(t, kind = 'lift') {
-    const { x, y, z, tilt, spin, descent } = motion(t, kind)
+  // The answer only shows in the last centimetres. Both landings share the same
+  // camera move, so nothing gives it away earlier.
+  function at(t, kind = 'lift', inside = false) {
+    const spot = inside ? goodLanding : landing
+    const { x, y, z, tilt, spin, descent } = motion(t, kind, spot)
+    mat.material.uniforms.hit.value.x = spot
     bird.position.set(x, y, z)
     bird.rotation.set(-0.14, 0, tilt, 'XZY')
     bird.rotateY(spin)
@@ -73,7 +79,7 @@ export function build(stands) {
     const follow = 1 - ease(t, impact - 0.5, impact)
     const tracking = 0.945 * descent + 0.016 * Math.expm1(-descent / 0.018)
     aim.set(
-      mix(0.007, 0.012, rise) + (x - landing) * 0.91 * follow,
+      mix(0.007, 0.012, rise) + (x - spot) * 0.91 * follow,
       mix(0.046, 0.001, rise) + tracking,
       0.003 + z * follow,
     )

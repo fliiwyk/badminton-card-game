@@ -1,0 +1,186 @@
+/* The list of points, opened from the final score. */
+#modal[data-view='points'] section {
+  width: min(560px, 88vw);
+}
+.pointList {
+  display: grid;
+  gap: 12px;
+}
+.points {
+  display: grid;
+  gap: 7px;
+  max-height: 54dvh;
+  margin: 0;
+  padding: 3px;
+  list-style: none;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #8e77b9 transparent;
+}
+#modal .points button {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 6px 14px;
+  border-left: 5px solid var(--player0);
+  text-align: left;
+}
+#modal .points button[data-side='1'] {
+  border-left-color: var(--player1);
+}
+.points b {
+  font: 800 25px/1 Barlow;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.points strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 610;
+  line-height: 1.15;
+}
+.points small {
+  color: var(--dim);
+  font-size: 15px;
+  font-weight: 420;
+}
+
+/* The point seen again. Its strokes take the place of the hand. */
+#stage[data-phase='replay'] :is(#deck, #prompt, #tools) {
+  visibility: hidden;
+}
+#rally {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(7px, 1.7dvh, 18px);
+  padding: 8px max(14px, 4vw) max(12px, env(safe-area-inset-bottom));
+  color: #fff;
+  text-align: center;
+}
+#rally > * {
+  flex: none;
+}
+#rally h2 {
+  margin: 0;
+  font: italic 900 clamp(23px, 4.4dvh, 42px)/1 Barlow;
+  text-transform: uppercase;
+}
+#rally ol {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  flex: 0 1 auto;
+  min-height: 36px;
+  max-width: 1050px;
+  margin: 0;
+  padding: 2px;
+  list-style: none;
+  overflow: auto;
+  scrollbar-width: none;
+}
+#rally li {
+  padding: 5px 11px;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  background: #2c2242;
+  color: #d5cbe8;
+  font-size: clamp(14px, 1.9dvh, 17px);
+  line-height: 1.15;
+}
+#rally li.played {
+  border-color: var(--player0);
+  color: #fff;
+}
+#rally li.played[data-side='1'] {
+  border-color: var(--player1);
+}
+#rally li[aria-current] {
+  border-color: #fff7dd;
+  background: var(--player0-soft);
+  color: #201734;
+  font-weight: 640;
+}
+#rally li[aria-current][data-side='1'] {
+  background: var(--player1-soft);
+}
+#rally p {
+  margin: 0;
+  max-width: 880px;
+  min-height: 1.3em;
+  font-size: clamp(16px, 2.3dvh, 21px);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+#rally nav {
+  display: flex;
+  justify-content: center;
+  gap: clamp(7px, 1vw, 14px);
+}
+#rally button {
+  min-height: 46px;
+  padding: 8px clamp(10px, 1.7vw, 24px);
+  border: var(--metal);
+  border-radius: 12px;
+  background: #372a4d;
+  color: var(--fg);
+  font-size: clamp(15px, 2.1dvh, 19px);
+  box-shadow: inset 0 1px 0 #ffffff20;
+}
+:root:not([data-theme='violet']) #rally :is(button:not(.confirm), li:not([aria-current])) {
+  background: var(--inset);
+}
+#rally button:hover {
+  border-color: var(--lilac);
+}
+#rally button.confirm {
+  border-color: var(--lilac);
+  background: var(--shine);
+  color: #fff;
+}
+/* Keep the buttons still when the explanation takes a second line. */
+@media (max-aspect-ratio: 1/1) {
+  #rally p {
+    min-height: 2.6em;
+  }
+}
+/* A phone on its side leaves one line for the strokes. */
+@media (max-height: 460px) {
+  #rally {
+    gap: 5px;
+    padding-block: 5px;
+  }
+  #rally h2 {
+    display: none;
+  }
+  #rally ol {
+    flex-wrap: nowrap;
+    justify-content: safe center;
+    min-height: 32px;
+    max-width: 100%;
+  }
+  #rally li {
+    flex: none;
+    padding: 3px 9px;
+  }
+  #rally p {
+    min-height: 0;
+    font-size: 15px;
+    line-height: 1.2;
+  }
+}
+@media (max-height: 640px) {
+  #rally button {
+    min-height: 36px;
+    padding-block: 4px;
+  }
+}

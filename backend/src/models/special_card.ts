@@ -26,6 +26,8 @@ export class SpecialCard extends Card {
         );
       } else if (this.getDescription() === "joker") {
         return card.getType() === "technical" || card.getType() === "serve";
+      } else if (this.getDescription() === "challenge") {
+        return card.getType() === "technical";
       } else if (this.getDescription() === "winPoint") {
         return false;
       }

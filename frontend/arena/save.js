@@ -33,6 +33,19 @@ export function readMatch(storage) {
     // Four former net drops are now spins. Resume on the renamed stroke.
     if (g.top.move === 'netDrop' && cards[g.top.id]?.some((f) => f.move === 'spin' && f.from === g.top.from))
       g.top.move = 'spin'
+    // The third Point gagnant became Challenge. A combination already on the
+    // table trades that card for another Point gagnant.
+    const former = g.top.winPoint
+    if (cards[former]?.[0].move === 'challenge') {
+      const trade = (id) => (id === former ? 46 : id === 46 ? former : id)
+      g.top.winPoint = 46
+      g.hands = g.hands.map((hand) => hand.map(trade))
+      g.deck = g.deck.map(trade)
+      g.pile = g.pile.map(trade)
+      for (const entry of g.history) if (entry.played) entry.played = entry.played.map(trade)
+    }
+    for (const entry of g.history) if (cards[entry.winPoint]?.[0].move === 'challenge') entry.winPoint = 46
+    if (g.top.move === 'challenge' && !['in', 'out'].includes(g.top.call)) return null
     const ids = g.hands.flat().concat(g.deck, g.pile, g.services)
     if (
       ids.length !== 53 ||

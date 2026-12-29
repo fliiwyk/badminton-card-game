@@ -7,6 +7,7 @@ import { difficultyPicker } from './difficulty'
 import { levels } from '../src/game/opponent'
 import {
   canChallenge,
+  isRuling,
   cards,
   computer,
   drawsLeft,
@@ -305,7 +306,7 @@ function receive(done = landed, view) {
   setPhase('flight', view)
   const f = game.top
   const draw = (t) => {
-    if (f.move !== 'calledOut') court.show(f, game.turn, t)
+    if (!isRuling(f.move)) court.show(f, game.turn, t)
   }
   if (!f.from || reduced) {
     draw(1)

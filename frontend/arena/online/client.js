@@ -32,7 +32,7 @@ async function request(op, body = {}) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       cache: 'no-store',
-      body: JSON.stringify({ op, protocol: 2, ...body }),
+      body: JSON.stringify({ op, protocol: 3, ...body }),
       signal: controller.signal,
     })
     const data = await response.json()
