@@ -1,0 +1,35 @@
+{
+  "id": "./",
+  "name": "BadmintonCard · Atelier",
+  "short_name": "BadmintonCard",
+  "description": "Version de test du jeu de cartes de badminton",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#160f24",
+  "theme_color": "#160f24",
+  "categories": [
+    "games",
+    "sports"
+  ],
+  "icons": [
+    {
+      "src": "./assets/icon-192-758cfa6b50.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/icon-512-57fb88fd20.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/icon-mask-512-dc26ffc72b.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
