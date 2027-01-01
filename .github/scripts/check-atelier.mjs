@@ -26,6 +26,8 @@ async function verify() {
   const assets = [...html.matchAll(/(?:src|href)="\.\/(assets\/[\w.-]+)"/g)]
   assert.ok(assets.length > 0)
   for (const [, file] of assets) await check('/' + file, { method: 'HEAD' })
+  // Without these two files the game still runs, but no longer installs.
+  for (const file of ['app.webmanifest', 'sw.js']) await check('/' + file, { method: 'HEAD' })
   // Listing available matches checks D1 without creating a room or logging names.
   const res = await check('/api/duel', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },

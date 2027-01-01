@@ -1,4 +1,5 @@
 import { localDuel } from '../atelier/duel.mjs'
+import { installable } from './install/plugin.mjs'
 import { defineConfig } from 'vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 import { fileURLToPath } from 'node:url'
@@ -14,6 +15,8 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
       fs: { allow: [fileURLToPath(new URL('../../', import.meta.url))] },
     },
+    // The built site, with its service worker. See npm run atelier:installer.
+    preview: { host: '127.0.0.1', port: 5188, strictPort: true },
     build: web
       ? {
           outDir: 'web/dist',
@@ -27,6 +30,6 @@ export default defineConfig(({ mode }) => {
           },
         }
       : { outDir: 'dist', assetsInlineLimit: 4000000 },
-    plugins: web ? [] : [localDuel(), viteSingleFile()],
+    plugins: web ? [localDuel(), installable()] : [localDuel(), viteSingleFile()],
   }
 })

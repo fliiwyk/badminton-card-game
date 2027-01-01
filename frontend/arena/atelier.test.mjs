@@ -45,6 +45,8 @@ function setup(t) {
     writeFileSync(join(input, name), text)
   }
   file('client/index.html', '<b data-atelier>Version de test</b>')
+  file('client/app.webmanifest', '{}')
+  file('client/sw.js', '')
   file('client/assets/ui-A932.css', 'body { color: white; }')
   file('server/index.js', 'export default {}')
   file('server/wrangler.json', '{}')
@@ -59,7 +61,8 @@ test('Livraison de test limitée aux fichiers nécessaires, sans identifiant de 
   const manifest = JSON.parse(readFileSync(join(output, 'atelier.json')))
   assert.equal(manifest.revision, sha)
   assert.deepEqual(Object.keys(manifest.files).sort(), [
-    'client/assets/ui-A932.css', 'client/index.html', 'drizzle/meta/_journal.json', 'server/index.js',
+    'client/app.webmanifest', 'client/assets/ui-A932.css', 'client/index.html', 'client/sw.js',
+    'drizzle/meta/_journal.json', 'server/index.js',
   ])
 })
 test('Le paquet écarte les versions étrangères et les fichiers privés', (t) => {

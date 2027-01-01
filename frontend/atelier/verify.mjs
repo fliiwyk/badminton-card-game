@@ -22,6 +22,15 @@ for (const text of [
 }
 assert.doesNotMatch(offline, /<(?:script|img)\b[^>]*\bsrc=["'](?!data:)/i)
 
+// The installed game needs every file of the build, and only the web version installs.
+const kept = JSON.parse(read(hosted + 'sw.js').match(/= (\{"version".*\})/)[1])
+const built = files.map((file) => file.replaceAll('\\', '/')).filter((file) => /^assets\/./.test(file))
+assert.deepEqual(kept.files.sort(), built.sort())
+assert.ok(publicPage.includes(kept.entry))
+for (const { src } of JSON.parse(read(hosted + 'app.webmanifest')).icons) assert.ok(built.includes(src.slice(2)))
+assert.match(publicPage, /rel="manifest"/)
+assert.doesNotMatch(offline, /rel="manifest"|serviceWorker/)
+
 // Exercise the compiled worker without ever opening a connection to a hosted match.
 const a = memoryRooms()
 const b = memoryRooms()

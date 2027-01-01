@@ -1,6 +1,7 @@
 import workshopPrompt from '../atelier/consigne.txt?raw'
 import { cardName, nameOf } from '../gymnase/artwork'
 import { createCardStage } from './card-stage'
+import { frameBoard, usableScreen, watchEdges } from './safe-area'
 import { contact } from './paper'
 import { startDeal } from './deal'
 import { firstService } from './toss'
@@ -198,15 +199,18 @@ const drag = bindDrag({
   },
 })
 
+const readEdges = watchEdges(() => layout())
 function layout() {
   drag.cancel()
-  const aspect = innerWidth / innerHeight
+  const edges = readEdges()
+  const screen = usableScreen(innerWidth, innerHeight, edges)
+  const aspect = screen.width / screen.height
   const narrow = aspect < 1.12
   const tall = aspect < 0.79
   const boardWidth = narrow ? 1240 : Math.min(2400, Math.max(1550, aspect * 1000))
   const baseHeight = Math.min(2850, Math.max(1000, boardWidth / aspect))
   const start = 800 - boardWidth / 2
-  const viewBox = [start, 0, boardWidth, baseHeight].join(' ')
+  const { unit, midY, viewBox } = frameBoard({ boardWidth, baseHeight }, screen, edges)
   stage.classList.toggle('compact', narrow)
   $('board').setAttribute('viewBox', viewBox)
 
@@ -260,6 +264,8 @@ function layout() {
     tall,
     boardWidth,
     baseHeight,
+    unit,
+    midY,
     header,
     headerTop: tall ? 190 : 0,
     strip,

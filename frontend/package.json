@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "atelier": "npm run arena -- --open",
+    "atelier:installer": "npm run arena:host && vite preview --config arena/vite.config.mjs --mode web --open",
     "atelier:verifier": "npm test && npm run arena:build && npm run arena:host && node atelier/verify.mjs",
     "atelier:cloudflare": "npm run atelier:verifier && node atelier/cloudflare.mjs",
     "arena": "vite --config arena/vite.config.mjs",

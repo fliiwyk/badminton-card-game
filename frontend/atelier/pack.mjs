@@ -24,6 +24,8 @@ export function pack(input, output, revision) {
   const html = readFileSync(join(input, 'client/index.html'), 'utf8')
   if (!html.includes('data-atelier') || !html.includes('Version de test')) throw new Error('Atelier absent')
   add('client/index.html')
+  add('client/app.webmanifest')
+  add('client/sw.js')
   add('server/index.js')
   for (const asset of readdirSync(join(input, 'client/assets')).sort()) {
     if (!/^[a-zA-Z0-9_.-]+\.(?:css|js|mp3|wav|mp4|svg|png|webp|woff2|glb)$/.test(asset))

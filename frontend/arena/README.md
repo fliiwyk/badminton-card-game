@@ -11,6 +11,7 @@ Avec Node.js 22 et npm, depuis le dossier `frontend` après `npm ci`.
 | `npm run arena` | Développement de cette interface |
 | `npm run arena:build` | Fichier autonome `arena/dist/index.html`, à ouvrir par double-clic |
 | `npm run arena:web` | Interface statique dans `arena/web/dist/`, sans service de matchs |
+| `npm run atelier:installer` | Site fabriqué, installable et jouable sans connexion, sur le port 5188 |
 | `npm run arena:host` | Interface et serveur du duel en ligne dans `arena/hosted/dist/` |
 | `npm test` | Règles, coordonnées, parties complètes simulées et défis |
 | `npm run dev` ou `npm run offline` | Interface classique et export classique, indépendants d’Arena |
@@ -18,6 +19,17 @@ Avec Node.js 22 et npm, depuis le dossier `frontend` après `npm ci`.
 Le fichier autonome contient les images, le modèle, les polices, les pistes audio et le code du jeu. Les modes locaux fonctionnent hors connexion. Le bouton Jouer en ligne est masqué dans le fichier autonome de test. Si le navigateur autorise le stockage local, **Reprendre** retrouve le dernier match solo, de carrière ou de duel local, même après fermeture. La sauvegarde contient les mains, le score, la pioche et le temps de jeu. Un nouveau match local utilise le même emplacement, `badminton-match-v1`. Les défis et le mode en ligne le laissent intact. En duel local, les mains restent masquées à la reprise.
 
 La version web charge les ressources séparément avec des noms de fichiers versionnés. Le navigateur peut réutiliser les fichiers inchangés. Les effets audio sont demandés au premier geste avec le son activé. La musique attend que son volume soit actif. Le gymnase ne se charge qu’au premier échange ou à l’essai du curseur, si son réglage est actif. Pour tester cette version localement, exécuter `python3 -m http.server 8080 --bind 127.0.0.1 --directory arena/web/dist` depuis `frontend`, puis ouvrir [le jeu](http://127.0.0.1:8080).
+
+## Installer le jeu sur un téléphone
+
+La version web s’installe depuis le navigateur. Elle s’ouvre alors avec sa propre icône, en plein écran, et les modes locaux fonctionnent sans connexion. Sur Android, utiliser le menu de Chrome puis **Installer l’application** ou **Ajouter à l’écran d’accueil**. Sur iPhone, utiliser **Partager** puis **Sur l’écran d’accueil**. Les duels en ligne demandent toujours une connexion.
+
+- `install/plugin.mjs` ajoute la fiche de l’application, les icônes et `sw.js` à la version web uniquement. Le fichier autonome et l’éditeur local n’en contiennent aucun.
+- `install/sw.js` copie le jeu sur l’appareil après l’ouverture de la page, soit environ 8 Mo. Avec une connexion, la page vient toujours du site. Une nouvelle version est donc visible immédiatement. Sa copie remplace l’ancienne quand le jeu est fermé. `/api/duel` et `/atelier-version.json` ne sont jamais copiés.
+- `safe-area.js` écarte le score, les cartes et les messages de la caméra et de la barre du bas. Sans encoche, le terrain garde exactement sa place.
+- Les icônes reprennent `media/icone.svg`. Celle d’Android laisse une marge pour les découpes rondes.
+
+Pour essayer sur un ordinateur, lancer `npm run atelier:installer`, attendre quelques secondes, arrêter le serveur puis actualiser la page. Le jeu s’ouvre encore.
 
 ## Ouvertures
 

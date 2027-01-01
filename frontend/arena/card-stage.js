@@ -12,9 +12,9 @@ export function createCardStage() {
   document.getElementById('cardMotion').replaceWith(layer)
   const copies = new Map()
   let unit, midY
-  function resize({ boardWidth, baseHeight }) {
-    unit = Math.min(innerWidth / boardWidth, innerHeight / baseHeight)
-    midY = baseHeight / 2
+  function resize(layout) {
+    unit = layout.unit
+    midY = layout.midY
   }
   function sprite(id) {
     const { paper, foil, tint } = sheet({ kind: 'moving', face: id })
