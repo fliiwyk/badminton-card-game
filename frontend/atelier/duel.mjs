@@ -1,5 +1,8 @@
 import { memoryRooms } from './memory.mjs'
 
+// Vite reads this file before the first build, when the server does not exist yet.
+const compiled = new URL('../arena/hosted/dist/server/index.js', import.meta.url).href
+
 function serveRooms(server, answer) {
   const { db, binding } = memoryRooms()
   server.httpServer?.once('close', () => db.close())
@@ -40,6 +43,6 @@ export function localDuel() {
     // The installable preview uses the compiled server, like the public site.
     configurePreviewServer: (server) =>
       serveRooms(server, async (request, db) =>
-        (await import('../arena/hosted/dist/server/index.js')).default.fetch(request, { DB: db })),
+        (await import(compiled)).default.fetch(request, { DB: db })),
   }
 }
